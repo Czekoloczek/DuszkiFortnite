@@ -1034,7 +1034,7 @@ const KONF = (() => {
   const k = window.DUSZKI_KONFIG || {}, url = String(k.supabaseUrl || '').trim().replace(/\/+$/, ''), key = String(k.supabaseKey || '').trim(), own = String(k.ownerId || '').trim().toLowerCase();
   return /^https:\/\/[a-z0-9.-]+$/i.test(url) && key ? {url, key, owner:/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(own) ? own : ''} : null;
 })();
-const ACC = {sb:null, user:null, name:'', avatar:'', state:'off', msg:'', saving:false, busy:false, again:false, queued:false, ready:false, retry:0, timer:0, base:null, seenAt:'', down:false, live:{}, dead:{}};
+const ACC = {sb:null, user:null, name:'', avatar:'', state:'off', msg:'', saving:false, busy:false, again:false, queued:false, ready:false, retry:0, fails:0, timer:0, base:null, seenAt:'', down:false, live:{}, dead:{}};
 const isOwnerAcc = () => !!(ACC.user && KONF && KONF.owner && ACC.user.id === KONF.owner);
 /* Kopia kolekcji konta w tej przeglądarce (z ID konta, ostatnio zsynchronizowanym stanem i czasem z bazy). Zwykła "moja" kolekcja bez konta leży osobno. */
 const loadAccCopy = uid => {
@@ -1780,8 +1780,16 @@ const acctFlush = async () => {
   ACC.busy = false;
   /* Wylogowanie albo inne konto w trakcie zapisu: nie ruszaj już niczego lokalnie. Kopia konta zostaje w przeglądarce i połączy się przy następnym logowaniu. */
   if (error === gone) { ACC.again = false; return; }
-  if (error) { ACC.saving = false; ACC.msg = 'Nie zapisano na koncie. Zmień coś, żeby spróbować ponownie.'; }
-  else if (!ACC.again) { ACC.saving = false; ACC.msg = ''; }
+  /* Nieudany zapis: zmiany czekają w tej przeglądarce, strona ponawia sama po 5, 10, 20, 40 i 60 sekundach. */
+  if (error) {
+    ACC.saving = false; ACC.fails++;
+    if (ACC.fails <= 5) {
+      ACC.msg = 'Nie zapisano na koncie. Ponawiam za chwilę.';
+      clearTimeout(ACC.timer);
+      ACC.timer = setTimeout(() => { if (ACC.user && ACC.ready && !ACC.saving && !ACC.busy) acctQueue(0); }, Math.min(60000, 5000 * Math.pow(2, ACC.fails - 1)));
+    } else ACC.msg = 'Nie zapisano na koncie. Zmień coś albo odśwież stronę, żeby spróbować ponownie.';
+  }
+  else if (!ACC.again) { ACC.saving = false; ACC.msg = ''; ACC.fails = 0; }
   renderSync();
   if (ACC.again) { ACC.again = false; acctFlush(); }
 };
@@ -1844,7 +1852,7 @@ const onSession = async session => {
     const was = !!ACC.user;
     const dirty = was && (ACC.saving || (me && me.uid && ACC.base && canon(me) !== canon(ACC.base)));
     clearTimeout(ACC.timer);
-    Object.assign(ACC, {user:null, state:'off', saving:false, queued:false, again:false, ready:false, base:null, seenAt:''});
+    Object.assign(ACC, {user:null, state:'off', saving:false, queued:false, again:false, ready:false, fails:0, base:null, seenAt:''});
     if (was && !dirty) { try { localStorage.removeItem(LS_ME_ACC); } catch (e) {} }
     if (me && me.uid) { me = loadMeLS(LS_ME); if (VIEW.who === 'me' && !me) VIEW = {who:'owner'}; applyView(); }
     else if (was) { renderWho(); renderSquad(); renderSync(); }
@@ -1852,7 +1860,7 @@ const onSession = async session => {
     return;
   }
   if (ACC.user && ACC.user.id === u.id) { ACC.user = u; return; }
-  ACC.user = u; ACC.name = accName(u); ACC.avatar = accAvatar(u); ACC.state = 'on'; ACC.msg = ''; ACC.ready = false; ACC.retry = 0;
+  ACC.user = u; ACC.name = accName(u); ACC.avatar = accAvatar(u); ACC.state = 'on'; ACC.msg = ''; ACC.ready = false; ACC.retry = 0; ACC.fails = 0;
   if (/[?&]code=/.test(location.search)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
   try { ACC.fresh = localStorage.getItem(LS_LOGIN) === '1'; localStorage.removeItem(LS_LOGIN); } catch (e) {}
   renderAcct(); renderSync();
