@@ -3,8 +3,7 @@
 Strona działa bez kont. Po ich włączeniu w nagłówku pojawia się przycisk **Zaloguj przez Discord**:
 
 - Kolekcja zalogowanej osoby jest taka sama na każdym urządzeniu.
-- Link do kolekcji z konta (`#u=…`) pokazuje zawsze jej aktualny stan. Nie trzeba wysyłać nowego po każdej zmianie.
-- Opcjonalnie właściciel strony może zapisywać kolekcję strony prosto na swoim koncie, bez ręcznego podmieniania `kolekcja.js`.
+- Kolekcja jest prywatna. Jeśli jej właściciel zaznaczy w sekcji **Drużyna** „Pokazuj moją kolekcję osobom z linkiem”, link do niej (`#u=…`) pokazuje zawsze jej aktualny stan.
 
 Logowanie i bazę obsługuje [PocketBase](https://pocketbase.io) na Twoim serwerze: jeden program z bazą SQLite. Strona dalej stoi na GitHub Pages.
 
@@ -21,6 +20,7 @@ Potrzebujesz serwera z Dockerem, subdomeny wskazującej na ten serwer (w przykł
    curl -fsSLO https://fortnite.pierdolnik.xyz/pocketbase/Dockerfile
    curl -fsSLO https://fortnite.pierdolnik.xyz/pocketbase/docker-compose.yml
    curl -fsSL -o pb_migrations/1764720000_duszki.js https://fortnite.pierdolnik.xyz/pocketbase/pb_migrations/1764720000_duszki.js
+   curl -fsSL -o pb_migrations/1764740000_prywatne.js https://fortnite.pierdolnik.xyz/pocketbase/pb_migrations/1764740000_prywatne.js
    ```
 
    Zamiast tego możesz sklonować repozytorium i wejść do jego katalogu `pocketbase/`.
@@ -67,33 +67,27 @@ W repozytorium otwórz [`konfiguracja.js`](konfiguracja.js) i wpisz adres serwer
 
 ```js
 window.DUSZKI_KONFIG = {
-  pocketbaseUrl: "https://pb.pierdolnik.xyz",
-  ownerId: ""
+  pocketbaseUrl: "https://pb.pierdolnik.xyz"
 };
 ```
 
 Zatwierdź zmianę. Po minucie lub dwóch, gdy GitHub opublikuje zmianę, na stronie pojawi się przycisk logowania.
 
-### 7. Tryb właściciela (opcjonalnie)
-
-1. Zaloguj się na stronie przez Discord. Swoje **ID konta** (15 znaków) znajdziesz na stronie w sekcji **Drużyna** albo w panelu PocketBase w kolekcji **users**.
-2. Wpisz je jako `ownerId` w `konfiguracja.js` i zatwierdź.
-3. Od tej pory, gdy jesteś zalogowany, zmiany w kolekcji „Czekoloczek (strona)” zapisują się od razu na Twoim koncie, a odwiedzający widzą je bez podmieniania `kolekcja.js`. Przy pierwszym zalogowaniu w trybie właściciela strona zapisuje na koncie obecny stan z `kolekcja.js` (razem ze zmianami zrobionymi w tej przeglądarce). Jeśli na tym koncie była już Twoja prywatna „Moja kolekcja”, zostanie zastąpiona kolekcją strony, bo w trybie właściciela konto ma jedną kolekcję.
-4. Odwiedzający widzą stan z konta tylko wtedy, gdy zapisano go w trybie właściciela, nie jest pusty i jest nowszy niż `kolekcja.js`. W innym razie widzą `kolekcja.js`. Ten plik nie aktualizuje się sam, więc po włączeniu trybu właściciela pokazuje stan sprzed jego włączenia, dopóki go nie podmienisz.
-
-### 8. Kopie zapasowe i limity (zalecane)
+### 7. Kopie zapasowe i limity (zalecane)
 
 - W panelu w **Settings → Backups** włącz automatyczne kopie zapasowe, np. codziennie, z kilkoma ostatnimi. Wszystkie dane leżą też w katalogu `pb_data`, więc jego kopia to pełna kopia bazy.
 - W **Settings → Rate limits** włącz ograniczenie liczby zapytań.
 
 ## Dobrze wiedzieć
 
-- **Co jest w bazie:** przy koncie nazwa z Discorda, adres awatara i ID konta Discord, bez adresu e-mail i hasła. W tabeli `kolekcje` nazwa kolekcji, jej stan i czas ostatniej zmiany. Kolekcję zobaczy każdy, kto ma do niej link, ale listy wszystkich kolekcji nie da się pobrać. Wszystko widzisz tylko Ty w panelu.
+- **Co jest w bazie:** przy koncie nazwa z Discorda, adres awatara i ID konta Discord, bez adresu e-mail i hasła. W tabeli `kolekcje` nazwa kolekcji, jej stan, czas ostatniej zmiany i to, czy jest udostępniona. Listy wszystkich kolekcji nie da się pobrać. Wszystko widzisz tylko Ty w panelu.
+- **Widoczność:** nowa kolekcja jest prywatna i widzi ją tylko jej właściciel. Przełącznik „Pokazuj moją kolekcję osobom z linkiem” w sekcji **Drużyna** udostępnia ją osobom, które dostaną link `#u=…`; wyłączenie go od razu ją ukrywa. Przy prywatnej kolekcji przycisk udostępniania daje migawkę (`#k=…`), która się nie aktualizuje.
 - **Kilka urządzeń:** przy zapisie i po powrocie do karty strona łączy zmiany. Co zmieniono na tym urządzeniu, wygrywa tutaj, a resztę bierze z konta. Nazwa kolekcji łączy się tak samo.
 - **Nieudany zapis:** zmiany czekają w przeglądarce, a strona sama ponawia zapis przez około dwie minuty. Potem prosi, żeby coś zmienić albo odświeżyć stronę. Zapisane w przeglądarce zmiany trafią na konto przy następnym udanym zapisie.
 - **Pierwsze logowanie:** jeśli konto nie ma jeszcze kolekcji, a w przeglądarce jest zaznaczona „Moja kolekcja”, strona zapyta, czy ją przenieść. Bez zgody nic nie przenosi.
 - **Wylogowanie** działa tylko na tym urządzeniu, telefon i inne przeglądarki zostają zalogowane. Usuwa z przeglądarki kopię kolekcji konta (zostaje na koncie) i przywraca kolekcję zaznaczoną bez logowania, jeśli była. Jeśli jakaś zmiana nie zdążyła się zapisać, kopia zostaje i połączy się z kontem przy następnym logowaniu. Sesja trwa 30 dni i odnawia się przy każdej wizycie.
-- **Gdy serwer nie działa,** logowanie i linki `#u=` nie działają, a odwiedzający widzą kolekcję strony z `kolekcja.js`. Zmiany zalogowanych czekają w przeglądarce.
+- **Gdy serwer nie działa,** logowanie i linki `#u=` nie działają. Zmiany zalogowanych czekają w przeglądarce.
+- **Aktualizacja z wcześniejszej wersji:** jeśli PocketBase stał już przed dodaniem pliku `1764740000_prywatne.js`, pobierz go do `pb_migrations` (polecenie z kroku 1) i uruchom `docker compose restart`. Plik raz ustawia wszystkie istniejące kolekcje jako prywatne.
 - **Aktualizacje PocketBase:** wersja jest przypięta w `pocketbase/Dockerfile` (`PB_VERSION`). PocketBase jest jeszcze przed wersją 1.0, więc przed podbiciem przeczytaj [listę zmian](https://github.com/pocketbase/pocketbase/releases), zrób kopię `pb_data`, a potem uruchom `docker compose up -d --build`.
 - **Usunięcie konta:** w panelu usuń konto z kolekcji `users`. Jego kolekcja zniknie razem z nim.
 - **Wyłączenie kont:** wyczyść `pocketbaseUrl` w `konfiguracja.js`.

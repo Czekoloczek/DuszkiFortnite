@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Duszki Czekoloczka</title>
-<meta name="description" content="Album duszków z Fortnite: kolekcja Czekoloczka z mini-sezonu Treasure Hunters, szanse na drop z plików gry, plan łowów, mapa wyspy, złote dropy z Treasure Hunt, kalkulator opanowania i porównanie kolekcji z drużyną.">
+<meta name="description" content="Album duszków z Fortnite z mini-sezonu Treasure Hunters: Twoja kolekcja, szanse na drop z plików gry, plan łowów, mapa wyspy, złote dropy z Treasure Hunt, kalkulator opanowania i porównanie kolekcji z drużyną.">
 <meta name="theme-color" content="#191e21">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Duszki Czekoloczka">
@@ -311,6 +311,7 @@ table{border-collapse:collapse;width:100%}
 .chk{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--text);cursor:pointer}
 .chk input{width:18px;height:18px;margin:0;accent-color:var(--mythic)}
 .chk input:disabled + span{color:var(--overlay)}
+.share-l{margin:0 0 12px}
 /* złote nagrody: zaznaczanie */
 .gt{width:27px;height:27px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;flex:none;color:var(--text);font:700 14px/1 var(--body);
   background:color-mix(in srgb,var(--crust) 82%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 32%,transparent)}
@@ -743,6 +744,7 @@ main section[id]{scroll-margin-top:64px}
       <h3 id="sq-me-h">Udostępnij kolekcję</h3>
       <p id="sq-me-p"></p>
       <label class="fld" id="me-name-l" hidden><span>Twoja nazwa w drużynie</span><input type="text" id="me-name" maxlength="32" placeholder="np. Kuba" autocomplete="nickname"></label>
+      <label class="chk share-l" id="share-l" hidden><input type="checkbox" id="share-on"><span>Pokazuj moją kolekcję osobom z linkiem</span></label>
       <div class="pending-a">
         <button type="button" class="btn" id="share-link">Kopiuj link</button>
         <button type="button" class="btn ghost" id="share-card" data-card="1">Karta do udostępnienia</button>
@@ -808,7 +810,7 @@ main section[id]{scroll-margin-top:64px}
         <li><a href="https://fortnite.weirdgloop.org/w/Treasure_Hunt">Fortnite Wiki, Treasure Hunt</a>: szanse na nagrody ze skrzyń według Epic Games, nagrody tygodni i zasady. <a href="https://fortnite.weirdgloop.org/w/Power_Hours">Power Hours</a>: Treasure Hours. Plan 5 grudnia: Treasure Hunters Weeks.</li>
         <li>Zapowiedź Epic Games „Final Treasure Hours This Saturday”: godziny ostatnich Treasure Hours (11:20–13:20 czasu wschodniego USA, czyli 17:20–19:20 w Polsce) i ich podbicia.</li>
         <li><a href="https://fortnite-api.com/">fortnite-api.com</a>: obraz wyspy i współrzędne lokacji. Punkty orientacyjne z <a href="https://fortnite.weirdgloop.org/w/Crossbones_Isle/Maps">interaktywnej mapy Fortnite Wiki</a> (wersja 43.00), opisy lokacji z ich stron na wiki.</li>
-        <li><a href="https://fortnite.gg/sprites?id=270842">fortnite.gg</a>: lista duszków i Twoja kolekcja z 1 grudnia. Dla mini-sezonu pokazuje tam 0%, koszt 0 i puste miejsce zdobycia.</li>
+        <li><a href="https://fortnite.gg/sprites">fortnite.gg</a>: lista duszków. Dla mini-sezonu pokazuje tam 0%, koszt 0 i puste miejsce zdobycia.</li>
       </ul>
     </div>
   </div>
@@ -1039,7 +1041,10 @@ const KONF = (() => {
   const ok = /^https:\/\/[a-z0-9.-]+(:\d+)?(\/[A-Za-z0-9._~\/-]*)?$/i.test(url) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(url);
   return ok ? {url, owner:/^[a-z0-9]{15}$/.test(own) ? own : ''} : null;
 })();
-const ACC = {pb:null, user:null, name:'', avatar:'', state:'off', msg:'', saving:false, busy:false, again:false, queued:false, ready:false, retry:0, fails:0, gen:0, timer:0, loadSeq:0, loadTimer:0, base:null, baseName:null, seenAt:'', down:false, live:{}, dead:{}};
+/* Kolekcja strony jest tylko wtedy, gdy kolekcja.js ma duszki albo działa tryb właściciela. Bez niej każdy widzi i zaznacza tylko swoją. */
+const hasSite = () => !!(KONF && KONF.owner) || !!(FILE.ok && (Object.keys(FILE.levels).length || Object.keys(FILE.gold).length));
+const homeView = () => { if (hasSite()) return {who:'owner'}; if (!me) me = Object.assign(cleanState({}), {name:'', at:0}); return {who:'me'}; };
+const ACC = {pb:null, share:false, shareBusy:false, user:null, name:'', avatar:'', state:'off', msg:'', saving:false, busy:false, again:false, queued:false, ready:false, retry:0, fails:0, gen:0, timer:0, loadSeq:0, loadTimer:0, base:null, baseName:null, seenAt:'', down:false, live:{}, dead:{}};
 const isOwnerAcc = () => !!(ACC.user && KONF && KONF.owner && ACC.user.id === KONF.owner);
 /* Kopia kolekcji konta w tej przeglądarce (z ID konta, ostatnio zsynchronizowanym stanem i czasem z bazy). Zwykła "moja" kolekcja bez konta leży osobno. */
 const loadAccCopy = uid => {
@@ -1365,7 +1370,7 @@ const renderSync = () => {
     el.textContent = VIEW.who === 'me'
       ? (stored ? 'Twoja kolekcja, zapisana w tej przeglądarce' : 'Przeglądarka blokuje pamięć strony, zmiany znikną po zamknięciu karty')
       : VIEW.live
-        ? (VIEW.loading ? 'Wczytuję kolekcję z konta…' : VIEW.missing ? (KONF && !ACC.down ? 'Nie udało się wczytać tej kolekcji z konta. Mogła zostać usunięta.' : 'Konta są teraz niedostępne, więc tej kolekcji nie da się wczytać.') : 'Kolekcja na żywo: ' + VIEW.name + (VIEW.at ? ', stan z ' + when(VIEW.at) : ''))
+        ? (VIEW.loading ? 'Wczytuję kolekcję z konta…' : VIEW.missing ? (KONF && !ACC.down ? 'Tej kolekcji nie da się wczytać: właściciel jej nie udostępnia albo już jej nie ma.' : 'Konta są teraz niedostępne, więc tej kolekcji nie da się wczytać.') : 'Kolekcja na żywo: ' + VIEW.name + (VIEW.at ? ', stan z ' + when(VIEW.at) : ''))
         : 'Podgląd kolekcji: ' + VIEW.name + (VIEW.at ? ', link z ' + when(VIEW.at) : '');
     return;
   }
@@ -1733,14 +1738,15 @@ const renderAcct = () => {
 };
 /* Odczyt wiersza: {ok:false} przy błędzie, {ok:true, data} gdy się udało (data = null, gdy wiersza nie ma). */
 const readRow = async uid => {
-  try { const r = await ACC.pb.collection('kolekcje').getOne(uid, {fields:'nazwa,dane,updated'}); return {ok:true, data:{nazwa:r.nazwa, dane:r.dane, updated_at:r.updated}}; }
+  try { const r = await ACC.pb.collection('kolekcje').getOne(uid, {fields:'nazwa,dane,updated,publiczna'}); return {ok:true, data:{nazwa:r.nazwa, dane:r.dane, updated_at:r.updated, publiczna:!!r.publiczna}}; }
   catch (e) { return e && e.status === 404 ? {ok:true, data:null} : {ok:false}; }
 };
 /* Zapis: wiersz istnieje, więc update; nie ma go, więc create z ID konta. Gdy w międzyczasie powstał gdzie indziej, create się nie uda i idzie update. */
 const writeRow = async (uid, body, exists) => {
   const col = ACC.pb.collection('kolekcje'), opt = {fields:'updated'};
   if (exists) return col.update(uid, body, opt);
-  try { return await col.create(Object.assign({id:uid, user:uid}, body), opt); }
+  /* Nowa kolekcja jest prywatna; udostępnia ją dopiero przełącznik. */
+  try { return await col.create(Object.assign({id:uid, user:uid, publiczna:false}, body), opt); }
   catch (e) { if (e && e.status === 400) return col.update(uid, body, opt); throw e; }
 };
 const fetchLive = async uid => {
@@ -1794,12 +1800,15 @@ const acctFlush = async () => {
     if (!same()) throw gone;
     if (!r.ok) throw new Error('odczyt');
     let st = copyState(accTarget()); gen = ACC.gen;
+    if (!owner && r.data) ACC.share = !!r.data.publiczna;
     if (r.data && r.data.updated_at !== ACC.seenAt && (!owner || isSiteRow(r.data))) {
       const merged = merge3(ACC.base, st, rowState(r.data));
       if (canon(merged) !== canon(st)) { applyAccState(merged); st = merged; }
       if (!owner) { const nm = mergeName(me.name, r.data.nazwa); if (nm !== me.name) { me.name = nm; renderWho(); renderSquad(); } }
     }
-    const row = {nazwa:owner ? OWNER_NAME : cut32(me.name || ACC.name), dane:Object.assign({levels:st.levels, gold:st.gold, prog:st.prog}, owner ? {strona:true} : {}), publiczna:true};
+    /* Widoczności zwykły zapis nie zmienia (robi to tylko przełącznik); kolekcja strony jest zawsze publiczna. */
+    const row = {nazwa:owner ? OWNER_NAME : cut32(me.name || ACC.name), dane:Object.assign({levels:st.levels, gold:st.gold, prog:st.prog}, owner ? {strona:true} : {})};
+    if (owner) row.publiczna = true;
     const w = await writeRow(uid, row, !!r.data);
     if (!same()) throw gone;
     ACC.seenAt = w && w.updated || ''; ACC.base = copyState(st); ACC.baseName = row.nazwa;
@@ -1830,6 +1839,7 @@ const acctPull = async () => {
   if (!r.ok || !r.data || r.data.updated_at === ACC.seenAt || (owner && !isSiteRow(r.data))) return;
   const srv = rowState(r.data), merged = merge3(ACC.base, copyState(accTarget()), srv), nm = owner ? '' : mergeName(me.name, r.data.nazwa);
   ACC.seenAt = r.data.updated_at; ACC.base = copyState(srv);
+  if (!owner) ACC.share = !!r.data.publiczna;
   if (owner) Object.assign(FILE, copyState(srv), {at:pbTime(r.data.updated_at) || Date.now(), ok:true, src:'konto'});
   applyAccState(merged);
   if (!owner) { const renamed = nm !== r.data.nazwa; me.name = nm; ACC.baseName = typeof r.data.nazwa === 'string' ? r.data.nazwa : ACC.baseName; writeAccCopy(); renderWho(); renderSquad(); if (renamed && canon(merged) === canon(srv)) { acctQueue(0); return; } }
@@ -1872,7 +1882,7 @@ const acctLoad = async () => {
       else { st = srv || cleanState({}); name = (data && data.nazwa) || ACC.name; }
     }
     me = Object.assign(copyState(st), {name:cut32(String(name || '').trim()) || ACC.name, at:Date.now(), uid:u.id});
-    ACC.seenAt = srvAt; ACC.base = srv ? copyState(srv) : cleanState({}); ACC.baseName = data && typeof data.nazwa === 'string' ? data.nazwa : null;
+    ACC.seenAt = srvAt; ACC.base = srv ? copyState(srv) : cleanState({}); ACC.baseName = data && typeof data.nazwa === 'string' ? data.nazwa : null; ACC.share = !!(data && data.publiczna);
     ACC.ready = true; writeAccCopy();
     if (srv ? canon(me) !== canon(srv) || (data && me.name !== data.nazwa) : !isEmpty(me)) acctQueue(0);
   }
@@ -1893,8 +1903,8 @@ const onSession = async session => {
       if (a && !dirty) { try { localStorage.removeItem(LS_ME_ACC); } catch (e) {} }
     }
     clearTimeout(ACC.timer); clearTimeout(ACC.loadTimer); ACC.loadSeq++;
-    Object.assign(ACC, {user:null, state:'off', saving:false, queued:false, again:false, ready:false, fails:0, base:null, baseName:null, seenAt:''});
-    if (me && me.uid) { me = loadMeLS(LS_ME); if (VIEW.who === 'me' && !me) VIEW = {who:'owner'}; applyView(); }
+    Object.assign(ACC, {user:null, state:'off', saving:false, queued:false, again:false, ready:false, fails:0, base:null, baseName:null, seenAt:'', share:false, shareBusy:false});
+    if (me && me.uid) { me = loadMeLS(LS_ME); if (VIEW.who === 'me' && !me) VIEW = homeView(); applyView(); }
     else if (was) { renderWho(); renderSquad(); renderSync(); }
     renderAcct();
     return;
@@ -1927,6 +1937,24 @@ const acctLogout = async () => {
   /* Wylogowanie dotyczy tylko tej przeglądarki: sesja zapisana tutaj znika, telefon i inne przeglądarki zostają zalogowane. */
   ACC.pb.authStore.clear();
   onSession(null);
+};
+/* Przełącznik „Pokazuj moją kolekcję osobom z linkiem”: zmienia tylko widoczność wiersza na koncie. Gdy wiersza jeszcze nie ma, zakłada go z obecną kolekcją. */
+const setShare = async v => {
+  if (!ACC.user || !ACC.ready || !ACC.pb || isOwnerAcc() || ACC.shareBusy || !me || me.uid !== ACC.user.id) return;
+  const uid = ACC.user.id, col = ACC.pb.collection('kolekcje');
+  ACC.shareBusy = true; renderSquad();
+  let ok = false;
+  try {
+    try { await col.update(uid, {publiczna:v}, {fields:'id'}); ok = true; }
+    catch (e) {
+      if (!(e && e.status === 404)) throw e;
+      await col.create({id:uid, user:uid, nazwa:cut32(me.name || ACC.name), dane:{levels:me.levels, gold:me.gold, prog:me.prog}, publiczna:v}, {fields:'id'}); ok = true;
+    }
+  } catch (e) {}
+  ACC.shareBusy = false;
+  if (ok && ACC.user && ACC.user.id === uid) ACC.share = v;
+  renderSquad();
+  if (!ok) flash($('#share-link'), 'Nie udało się zmienić widoczności. Spróbuj jeszcze raz.');
 };
 const acctDown = msg => {
   ACC.state = 'off'; ACC.down = true; ACC.msg = msg; renderAcct();
@@ -1982,8 +2010,8 @@ window.addEventListener('pagehide', () => { if (ACC.saving && ACC.ready && !ACC.
 
 /* Przełącznik kolekcji i drużyna. */
 const renderWho = () => {
-  const opts = [['owner', OWNER_NAME + (isOwnerAcc() ? ' (strona, Twoje konto)' : ' (strona)')]];
-  if (!isOwnerAcc()) opts.push(['me', me ? 'Moja: ' + (me.name || 'bez nazwy') + (me.uid ? ' (konto)' : '') : 'Moja kolekcja (zacznij)']);
+  const opts = hasSite() ? [['owner', OWNER_NAME + (isOwnerAcc() ? ' (strona, Twoje konto)' : ' (strona)')]] : [];
+  if (!isOwnerAcc()) opts.push(['me', me ? (hasSite() ? 'Moja: ' + (me.name || 'bez nazwy') : 'Moja kolekcja' + (me.name ? ': ' + me.name : '')) + (me.uid ? ' (konto)' : '') : 'Moja kolekcja (zacznij)']);
   squad.forEach(q => opts.push(['f:' + q.id, 'Znajomy: ' + q.name]));
   if (LINKVIEW && !LINKVIEW.id) opts.push(['link', 'Z linku: ' + LINKVIEW.name]);
   const cur = VIEW.who === 'friend' ? (VIEW.id ? 'f:' + VIEW.id : 'link') : VIEW.who;
@@ -1991,17 +2019,17 @@ const renderWho = () => {
   const note = $('#who-note');
   if (VIEW.who === 'friend') {
     note.hidden = false;
-    note.innerHTML = 'Podgląd kolekcji: <b>' + esc(VIEW.name) + '</b>. Tej kolekcji nie zmienisz.' + (VIEW.id ? '' : '<button type="button" class="linkbtn" data-addview="1">Dodaj do drużyny</button>') + '<button type="button" class="linkbtn" data-who="owner">Wróć do kolekcji strony</button>';
+    note.innerHTML = 'Podgląd kolekcji: <b>' + esc(VIEW.name) + '</b>. Tej kolekcji nie zmienisz.' + (VIEW.id ? '' : '<button type="button" class="linkbtn" data-addview="1">Dodaj do drużyny</button>') + (hasSite() ? '<button type="button" class="linkbtn" data-who="owner">Wróć do kolekcji strony</button>' : '<button type="button" class="linkbtn" data-who="me">Wróć do mojej kolekcji</button>');
   } else if (VIEW.who === 'me' && isEmpty(me)) {
     note.hidden = false;
     note.textContent = 'Twoja kolekcja jest pusta. Zaznacz kółkiem w rogu karty duszki, które masz. ' + (ACC.user ? 'Zapisuje się na Twoim koncie Discord.' : 'Zapisuje się w tej przeglądarce.');
   } else note.hidden = true;
 };
 const members = () => {
-  const list = [{id:'owner', name:OWNER_NAME, st:ownerState, tag:'strona'}];
+  const list = hasSite() ? [{id:'owner', name:OWNER_NAME, st:ownerState, tag:'strona'}] : [];
   if (me) list.push({id:'me', name:me.name || 'Ty', st:me, tag:'Twoja'});
   squad.forEach(q => {
-    if (q.uid) { const c = ACC.live[q.uid]; list.push({id:'f:' + q.id, name:(c && c.name) || q.name, st:c ? c.state : cleanState({}), tag:c ? 'na żywo' : !KONF || ACC.down ? 'konta niedostępne' : ACC.dead[q.uid] ? 'nie wczytano' : 'wczytywanie', sq:q.id}); }
+    if (q.uid) { const c = ACC.live[q.uid]; list.push({id:'f:' + q.id, name:(c && c.name) || q.name, st:c ? c.state : cleanState({}), tag:c ? 'na żywo' : !KONF || ACC.down ? 'konta niedostępne' : ACC.dead[q.uid] ? 'niedostępna' : 'wczytywanie', sq:q.id}); }
     else { try { list.push({id:'f:' + q.id, name:q.name, st:decodeState(q.code), tag:'znajomy', sq:q.id}); } catch (e) {} }
   });
   if (LINKVIEW && !LINKVIEW.id) list.push({id:'link', name:LINKVIEW.name, st:LINKVIEW.state, tag:LINKVIEW.live ? 'na żywo, z linku' : 'z linku'});
@@ -2017,7 +2045,7 @@ const renderSquadTable = () => {
   const body = '<tbody>' + MSF.map(f => '<tr><th scope="row">' + tile(f, f.vars[0]) + esc(f.n) + '</th>' + list.map(m => '<td><span class="mg">' + f.vars.map(v => { const l = dl(m.st, v.key); const t = esc(m.name + ': ' + full(f, v) + ', ' + STATE[l].toLowerCase()); return '<i class="pip" role="img" data-fin="' + finOf(f, v) + '" data-l="' + l + '" title="' + t + '" aria-label="' + t + '"></i>'; }).join('') + '</span></td>').join('') + '</tr>').join('') + '</tbody>';
   let any = 0; MSF.forEach(f => f.vars.forEach(v => { if (list.some(m => dl(m.st, v.key))) any++; }));
   $('#sq-table').innerHTML = head + body;
-  $('#sq-sum').textContent = 'Razem w tym zestawieniu: ' + any + ' z 59 wariantów ma co najmniej jedna osoba.' + (list.length < 2 ? (isOwnerAcc() ? ' Dodaj znajomego, żeby porównać.' : ' Dodaj znajomego albo zacznij własną kolekcję, żeby porównać.') : '');
+  $('#sq-sum').textContent = 'Razem w tym zestawieniu: ' + any + ' z 59 wariantów ma co najmniej jedna osoba.' + (list.length < 2 ? (isOwnerAcc() || !hasSite() ? ' Dodaj znajomego, żeby porównać.' : ' Dodaj znajomego albo zacznij własną kolekcję, żeby porównać.') : '');
 };
 const renderSquad = () => {
   const h = $('#sq-me-h'), p = $('#sq-me-p');
@@ -2027,9 +2055,14 @@ const renderSquad = () => {
   const aid = $('#acct-id');
   aid.hidden = !ACC.user;
   if (ACC.user) aid.textContent = 'Konto Discord: ' + ACC.name + '. ID konta: ' + ACC.user.id;
+  const mine = !!(VIEW.who === 'me' && ACC.user && me && me.uid === ACC.user.id && !isOwnerAcc());
+  $('#share-l').hidden = !mine || !ACC.ready;
+  if (!ACC.shareBusy) $('#share-on').checked = !!ACC.share;
+  $('#share-on').disabled = !!ACC.shareBusy;
   if (VIEW.who === 'me') {
     h.textContent = 'Twoja kolekcja';
-    p.textContent = ACC.user ? 'Zapisuje się na Twoim koncie Discord, więc widzisz ją na każdym urządzeniu. Link pokazuje zawsze jej aktualny stan.' : 'Zapisuje się w tej przeglądarce. Link zawiera cały jej stan, więc po zmianach wyślij nowy.' + (KONF ? ' Zaloguj się przez Discord, żeby mieć ją na każdym urządzeniu.' : '');
+    p.textContent = mine ? 'Zapisuje się na Twoim koncie Discord, więc widzisz ją na każdym urządzeniu. ' + (ACC.share ? 'Osoby z linkiem widzą jej aktualny stan.' : 'Widzisz ją tylko Ty. Link z przycisku to migawka obecnego stanu; jeśli chcesz, żeby znajomi widzieli zmiany na żywo, zaznacz pokazywanie poniżej.')
+      : 'Zapisuje się w tej przeglądarce. Link zawiera cały jej stan, więc po zmianach wyślij nowy.' + (KONF ? ' Zaloguj się przez Discord, żeby mieć ją na każdym urządzeniu.' : '');
     if (document.activeElement !== $('#me-name')) $('#me-name').value = me.name || '';
     $('#share-link').textContent = 'Kopiuj link do mojej kolekcji';
   } else if (VIEW.who === 'owner') {
@@ -2038,7 +2071,7 @@ const renderSquad = () => {
     $('#share-link').textContent = 'Kopiuj link do tej kolekcji';
   } else {
     h.textContent = 'Kolekcja: ' + VIEW.name;
-    p.textContent = VIEW.live ? (VIEW.missing ? 'Nie udało się wczytać tej kolekcji z konta.' : 'To kolekcja z konta Discord. Pokazuje stan z chwili otwarcia, a po odświeżeniu strony widać aktualny.') : 'To podgląd kolekcji z linku. Zmiany pojawią się tu dopiero wtedy, gdy dostaniesz nowy link.';
+    p.textContent = VIEW.live ? (VIEW.missing ? 'Tej kolekcji nie da się wczytać: właściciel jej nie udostępnia albo już jej nie ma.' : 'To kolekcja z konta Discord. Pokazuje stan z chwili otwarcia, a po odświeżeniu strony widać aktualny.') : 'To podgląd kolekcji z linku. Zmiany pojawią się tu dopiero wtedy, gdy dostaniesz nowy link.';
     $('#share-link').textContent = 'Kopiuj link do tej kolekcji';
   }
   renderSquadTable();
@@ -2051,6 +2084,7 @@ const applyView = () => {
   renderWho(); render(); renderGoldAll(); renderSquad(); renderSync(); syncPhase();
 };
 const switchTo = val => {
+  if (val === 'owner' && !hasSite()) val = 'me';
   if (val === 'owner') VIEW = {who:'owner'};
   else if (val === 'me') {
     if (isOwnerAcc()) VIEW = {who:'owner'};
@@ -2075,12 +2109,14 @@ const addFriend = lk => {
   return q;
 };
 $('#who-sel').addEventListener('change', e => switchTo(e.target.value));
+$('#share-on').addEventListener('change', e => setShare(e.target.checked));
 $('#me-name').addEventListener('input', e => { if (VIEW.who !== 'me') return; me.name = cut32(e.target.value); saveMe(); renderWho(); renderSquadTable(); renderSummary(); });
 $('#start-me').addEventListener('click', () => { switchTo('me'); $('#me-name').focus(); });
 $('#share-link').addEventListener('click', async e => {
   const btn = e.currentTarget, out = $('#share-out');
   const nm = VIEW.who === 'me' ? ((me && me.name) || (ACC.user ? ACC.name : '')) : viewName();
-  const url = VIEW.who === 'me' && ACC.user && me && me.uid === ACC.user.id ? location.origin + location.pathname + '#u=' + ACC.user.id + (nm ? '&n=' + encodeURIComponent(cut32(nm)) : '')
+  /* Link na żywo tylko do udostępnionej kolekcji z konta; prywatna dostaje migawkę (#k=). */
+  const url = VIEW.who === 'me' && ACC.user && me && me.uid === ACC.user.id && ACC.share ? location.origin + location.pathname + '#u=' + ACC.user.id + (nm ? '&n=' + encodeURIComponent(cut32(nm)) : '')
     : VIEW.who === 'friend' && VIEW.uid ? location.origin + location.pathname + '#u=' + VIEW.uid + (nm ? '&n=' + encodeURIComponent(cut32(nm)) : '')
     : linkFor(curState(), nm);
   out.hidden = false; out.value = url;
@@ -2172,7 +2208,7 @@ window.addEventListener('storage', e => {
       else { localAt = 0; localBase = null; ACC.seenAt = ''; acctPull(); }
     } else loadOverlay(false);
   }
-  if (VIEW.who === 'me' && !me) VIEW = {who:'owner'};
+  if (VIEW.who === 'me' && !me) VIEW = homeView();
   if (VIEW.who === 'friend' && VIEW.id && !squad.some(q => q.id === VIEW.id)) VIEW.id = null;
   if (LINKVIEW && LINKVIEW.id && !squad.some(q => q.id === LINKVIEW.id)) LINKVIEW.id = null;
   applyView();
@@ -2400,7 +2436,8 @@ const drawHero = () => {
 let rz = 0;
 window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawHero, 120); });
 
-if (!readHash() && ui.who === 'me' && me) VIEW = {who:'me'};
+/* Na starcie: bez kolekcji strony każdy widzi swoją (pustą, jeśli zaczyna); z kolekcją strony ostatnio oglądaną. */
+if (!readHash()) { if (!hasSite()) VIEW = homeView(); else if (ui.who === 'me' && me) VIEW = {who:'me'}; }
 applyView(); tick(); setInterval(tick, 30000);
 acctInit();
 drawHero(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawHero);
