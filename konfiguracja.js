@@ -5,5 +5,5 @@
    zapisuje się na Twoim koncie i nie trzeba już ręcznie podmieniać kolekcja.js. */
 window.DUSZKI_KONFIG = {
   pocketbaseUrl: "https://pb.pierdolnik.xyz",
-  ownerId: "lp3nmh5ab9l18rd"
+  ownerId: ""
 };
