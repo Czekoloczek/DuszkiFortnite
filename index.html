@@ -362,6 +362,11 @@ table{border-collapse:collapse;width:100%}
 .sq tbody th{position:sticky;left:0;z-index:1;background:var(--mantle);white-space:nowrap;font-weight:600;width:1%}
 .sq thead th:first-child{width:1%}
 .sq tbody th .tile{width:30px;border-radius:8px;display:inline-grid;vertical-align:middle;margin-right:8px}
+.sq tbody th .gimg{width:30px;height:30px;border-radius:8px;vertical-align:middle;margin-right:8px;object-fit:cover;background:var(--surface0)}
+.sq .sq-sec{position:static;padding-top:18px;font-family:var(--display);font-weight:400;font-size:17px;letter-spacing:.02em;color:var(--gold);white-space:normal;background:transparent}
+.sq .sq-sec small{display:inline;margin-left:8px;font:500 12.5px/1.2 var(--body);letter-spacing:0;color:var(--subtext)}
+.sq .gl{display:inline-block;vertical-align:middle;line-height:1.2}
+.sq .gl small{display:block;font-weight:500;font-size:12.5px;color:var(--subtext)}
 .sq .pip{cursor:default}
 .sq .pip:hover{transform:none}
 #sq-sum{margin:10px 0 0}
@@ -369,7 +374,7 @@ table{border-collapse:collapse;width:100%}
 .who-acts button{border:0;background:none;padding:0;color:var(--other);font:600 12.5px var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .share-out{font:500 13px var(--body);color:var(--text);background:var(--base);border:0;box-shadow:inset 0 0 0 1px var(--surface1);border-radius:10px;padding:8px 10px;width:100%}
 @media (max-width:860px){.sq-grid{grid-template-columns:1fr} .mast-list{grid-template-columns:1fr}}
-@media (max-width:520px){.sq tbody th .tile{display:none} .sq tbody th{white-space:normal;min-width:92px}}
+@media (max-width:520px){.sq tbody th .tile,.sq tbody th .gimg{display:none} .sq tbody th{white-space:normal;min-width:92px} .sq .sq-sec small{display:block;margin:4px 0 0}}
 @media (max-width:640px){.mast-f{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* karta do udostępnienia */
@@ -2061,14 +2066,23 @@ const members = () => {
 const renderSquadTable = () => {
   const list = members(), cur = VIEW.who === 'friend' ? (VIEW.id ? 'f:' + VIEW.id : 'link') : VIEW.who;
   const dl = (st, k) => { const l = st.levels[k] || 0; return l >= 5 ? 5 : l >= 1 ? 1 : 0; };
+  const gl = (st, k) => st.gold && st.gold[k] ? 1 : 0;
   const head = '<thead><tr><th scope="col">Duszek</th>' + list.map(m => {
     let own = 0; MSF.forEach(f => f.vars.forEach(v => { if (dl(m.st, v.key)) own++; }));
-    return '<th scope="col" data-cur="' + (m.id === cur) + '"' + (m.id === cur ? ' tabindex="-1"' : '') + '><b title="' + esc(m.name) + '">' + esc(m.name) + '</b><small>' + m.tag + ', ' + own + ' z 59</small><span class="who-acts">' + (m.id === cur ? '' : '<button type="button" data-who="' + esc(m.id) + '" aria-label="' + esc('Pokaż kolekcję: ' + m.name) + '">pokaż</button>') + (m.sq ? '<button type="button" data-sqdel="' + esc(m.sq) + '" aria-label="' + esc('Usuń z drużyny: ' + m.name) + '">usuń</button>' : '') + '</span></th>';
+    const g = GOLD_ITEMS.filter(x => gl(m.st, x.k)).length;
+    return '<th scope="col" data-cur="' + (m.id === cur) + '"' + (m.id === cur ? ' tabindex="-1"' : '') + '><b title="' + esc(m.name) + '">' + esc(m.name) + '</b><small>' + m.tag + ', ' + own + ' z 59</small><small>złote ' + g + ' z ' + GOLD_ITEMS.length + '</small><span class="who-acts">' + (m.id === cur ? '' : '<button type="button" data-who="' + esc(m.id) + '" aria-label="' + esc('Pokaż kolekcję: ' + m.name) + '">pokaż</button>') + (m.sq ? '<button type="button" data-sqdel="' + esc(m.sq) + '" aria-label="' + esc('Usuń z drużyny: ' + m.name) + '">usuń</button>' : '') + '</span></th>';
   }).join('') + '</tr></thead>';
   const body = '<tbody>' + MSF.map(f => '<tr><th scope="row">' + tile(f, f.vars[0]) + esc(f.n) + '</th>' + list.map(m => '<td><span class="mg">' + f.vars.map(v => { const l = dl(m.st, v.key); const t = esc(m.name + ': ' + full(f, v) + ', ' + STATE[l].toLowerCase()); return '<i class="pip" role="img" data-fin="' + finOf(f, v) + '" data-l="' + l + '" title="' + t + '" aria-label="' + t + '"></i>'; }).join('') + '</span></td>').join('') + '</tr>').join('') + '</tbody>';
+  /* Złote nagrody Treasure Hunt: tydzień w wierszu (strój, dodatek, ekran wczytywania, auto) i osobno Pirate Shop Access. */
+  const gpip = (m, k, label) => { const l = gl(m.st, k), t = esc(m.name + ': ' + label + ', ' + (l ? 'mam' : 'brak')); return '<i class="pip" role="img" data-fin="gold" data-l="' + l + '" title="' + t + '" aria-label="' + t + '"></i>'; };
+  const gname = (w, c) => c === 'outfit' ? w.outfit + ' (złoty strój)' : c === 'extra' ? w.extra[0] + ' (' + w.extra[1] + ')' : c === 'ls' ? w.ls + ' (ekran wczytywania)' : w.car + ' z naklejką ' + (w.decal || 'Golden Llama Crew');
+  const goldBody = '<tbody class="sq-gold"><tr><th scope="rowgroup" class="sq-sec" colspan="' + (list.length + 1) + '">Złote nagrody Treasure Hunt <small>strój, dodatek, ekran wczytywania, auto</small></th></tr>' +
+    WEEKS.map(w => { const [wk, who] = w.n.split(': '); return '<tr><th scope="row" title="' + esc(w.n) + '"><img class="gimg" src="img/zloto/' + w.k + '_outfit.webp" alt="" width="320" height="320" loading="lazy"><span class="gl">' + esc(wk) + '<small>' + esc(who || '') + '</small></span></th>' + list.map(m => '<td><span class="mg">' + ['outfit', 'extra', 'ls', 'car'].map(c => gpip(m, 't_' + w.k + '_' + c, gname(w, c))).join('') + '</span></td>').join('') + '</tr>'; }).join('') +
+    '<tr><th scope="row"><img class="gimg" src="img/zloto/pirateshop.webp" alt="" width="320" height="320" loading="lazy">Pirate Shop Access</th>' + list.map(m => '<td><span class="mg">' + gpip(m, 't_psa', 'Pirate Shop Access') + '</span></td>').join('') + '</tr></tbody>';
   let any = 0; MSF.forEach(f => f.vars.forEach(v => { if (list.some(m => dl(m.st, v.key))) any++; }));
-  $('#sq-table').innerHTML = head + body;
-  $('#sq-sum').textContent = 'Razem w tym zestawieniu: ' + any + ' z 59 wariantów ma co najmniej jedna osoba.' + (list.length < 2 ? (isOwnerAcc() || !hasSite() ? ' Dodaj znajomego, żeby porównać.' : ' Dodaj znajomego albo zacznij własną kolekcję, żeby porównać.') : '');
+  const anyGold = GOLD_ITEMS.filter(x => list.some(m => gl(m.st, x.k))).length;
+  $('#sq-table').innerHTML = head + body + goldBody;
+  $('#sq-sum').textContent = 'Razem w tym zestawieniu: ' + any + ' z 59 wariantów i ' + anyGold + ' z ' + GOLD_ITEMS.length + ' złotych nagród ma co najmniej jedna osoba.' + (list.length < 2 ? (isOwnerAcc() || !hasSite() ? ' Dodaj znajomego, żeby porównać.' : ' Dodaj znajomego albo zacznij własną kolekcję, żeby porównać.') : '');
 };
 const renderSquad = () => {
   const h = $('#sq-me-h'), p = $('#sq-me-p');
