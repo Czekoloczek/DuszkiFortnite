@@ -1865,10 +1865,14 @@ const onSession = async session => {
   const u = session && session.user;
   if (!u) {
     const was = !!ACC.user;
-    const dirty = was && (ACC.saving || (me && me.uid && ACC.base && canon(me) !== canon(ACC.base)));
+    /* Kopię konta usuwa się tylko, gdy jest tego konta i nie ma w niej niezapisanych zmian. Przed wczytaniem konta ocenia się ją po zapisanej w niej bazie. */
+    if (was) {
+      const uid = ACC.user.id, a = loadAccCopy(uid);
+      const dirty = ACC.saving || (ACC.ready ? !!(me && me.uid === uid && ACC.base && canon(me) !== canon(ACC.base)) : !!a && (!a.base || canon(a) !== canon(a.base)));
+      if (a && !dirty) { try { localStorage.removeItem(LS_ME_ACC); } catch (e) {} }
+    }
     clearTimeout(ACC.timer); clearTimeout(ACC.loadTimer); ACC.loadSeq++;
     Object.assign(ACC, {user:null, state:'off', saving:false, queued:false, again:false, ready:false, fails:0, base:null, seenAt:''});
-    if (was && !dirty) { try { localStorage.removeItem(LS_ME_ACC); } catch (e) {} }
     if (me && me.uid) { me = loadMeLS(LS_ME); if (VIEW.who === 'me' && !me) VIEW = {who:'owner'}; applyView(); }
     else if (was) { renderWho(); renderSquad(); renderSync(); }
     renderAcct();
