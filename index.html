@@ -296,6 +296,74 @@ table{border-collapse:collapse;width:100%}
 .notes{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--subtext)}
 .links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:18px;font-size:14px}
 
+/* czyja kolekcja */
+.whobar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px;font-weight:600;color:var(--subtext)}
+.whobar select{font:600 14px var(--body);color:var(--text);background:var(--base);border:0;box-shadow:inset 0 0 0 1px var(--surface1);border-radius:99px;padding:7px 12px;max-width:100%;cursor:pointer}
+.whonote{flex-basis:100%;margin:0;font-size:13.5px;font-weight:500;color:var(--legendary)}
+.whonote b{color:var(--text)}
+.linkbtn{border:0;background:none;padding:0;margin-left:6px;color:var(--other);font:600 13.5px var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.linkbtn:hover{color:var(--text)}
+.st:disabled,.gt:disabled{cursor:default}
+.lvl{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;color:var(--subtext)}
+.lvl select,.mrow select{font:600 13.5px var(--body);color:var(--text);background:var(--base);border:0;box-shadow:inset 0 0 0 1px var(--surface1);border-radius:8px;padding:4px 8px;cursor:pointer}
+.fld{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--subtext);min-width:0}
+.fld input{font:600 15px var(--body);color:var(--text);background:var(--base);border:0;box-shadow:inset 0 0 0 1px var(--surface1);border-radius:12px;padding:9px 11px;width:100%;min-width:0}
+.chk{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--text);cursor:pointer}
+.chk input{width:18px;height:18px;margin:0;accent-color:var(--mythic)}
+.chk input:disabled + span{color:var(--overlay)}
+/* złote nagrody: zaznaczanie */
+.gt{width:27px;height:27px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;flex:none;color:var(--text);font:700 14px/1 var(--body);
+  background:color-mix(in srgb,var(--crust) 82%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 32%,transparent)}
+.gt::before{content:"+"}
+.gt:hover{box-shadow:inset 0 0 0 1.5px var(--text)}
+.gt[aria-pressed="true"]{background:var(--gold);color:var(--crust);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.gt[aria-pressed="true"]::before{content:"✓"}
+.ofw{position:relative}
+.ofw .gt{position:absolute;top:0;right:0}
+.ofw[data-own="true"] .of{filter:drop-shadow(0 0 14px color-mix(in srgb,var(--gold) 55%,transparent)) drop-shadow(0 10px 12px rgba(0,0,0,.45))}
+.wk .wn{display:flex;justify-content:space-between;gap:8px}
+.wk .wn span{color:var(--subtext);font-weight:600;white-space:nowrap}
+.wk li[data-own="true"] b{color:var(--gold)}
+.always figure{position:relative}
+.always .gt{position:absolute;top:8px;right:8px}
+.zl-count{font-size:14px;font-weight:600;color:var(--gold);margin-left:8px}
+.odds-t .own{display:block;font-size:11.5px;font-weight:500;color:var(--subtext)}
+.crow.done{opacity:.45}
+/* opanowanie */
+.mast-f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mast-t{display:flex;flex-wrap:wrap;gap:8px 22px}
+.mast-sum{margin:0;font-size:14.5px;color:var(--subtext)}
+.mast-sum b{color:var(--text)}
+.mast-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.mrow{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 16px 10px 10px;border-radius:18px;background:var(--mantle);border:1px solid var(--surface0);min-width:0}
+.mrow .tile{width:54px;border-radius:12px}
+.mrow > div > b{font-size:14.5px}
+.mrow small{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:4px 0 7px;font-size:13px;color:var(--subtext)}
+.mrow .track i{background:linear-gradient(90deg,var(--legendary),var(--mythic))}
+.mrow .mm{font:400 24px/1 var(--display);color:var(--mythic);text-align:right;padding-top:.1em;white-space:nowrap}
+.mrow .mm small{display:block;margin:2px 0 0;font:600 11.5px var(--body);color:var(--subtext)}
+.mast-total{margin:12px 0 0;font-weight:600}
+/* drużyna */
+.sq-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.sq-wrap{margin-top:14px}
+.sq{min-width:460px;font-size:14px}
+.sq th,.sq td{padding:8px 12px;border-top:1px solid var(--surface0);vertical-align:middle;text-align:left}
+.sq thead th{border-top:0;vertical-align:bottom;font-size:13px}
+.sq thead th b{display:block;font-size:14.5px;color:var(--text);max-width:16ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sq thead th small{display:block;color:var(--subtext);font-weight:500}
+.sq thead th[data-cur="true"] b{color:var(--mythic)}
+.sq tbody th{position:sticky;left:0;z-index:1;background:var(--mantle);white-space:nowrap;font-weight:600;width:1%}
+.sq thead th:first-child{width:1%}
+.sq tbody th .tile{width:30px;border-radius:8px;display:inline-grid;vertical-align:middle;margin-right:8px}
+.sq .pip{cursor:default}
+.sq .pip:hover{transform:none}
+.sq tfoot td{font-size:13px;color:var(--subtext);border-top:1px solid var(--surface1)}
+.who-acts{display:flex;gap:10px;margin-top:4px}
+.who-acts button{border:0;background:none;padding:0;color:var(--other);font:600 12.5px var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.share-out{font:500 13px var(--body);color:var(--text);background:var(--base);border:0;box-shadow:inset 0 0 0 1px var(--surface1);border-radius:10px;padding:8px 10px;width:100%}
+@media (max-width:860px){.sq-grid{grid-template-columns:1fr} .mast-list{grid-template-columns:1fr}}
+@media (max-width:640px){.mast-f{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* nawigacja */
 html{scroll-behavior:smooth}
 main section[id]{scroll-margin-top:64px}
@@ -438,6 +506,7 @@ main section[id]{scroll-margin-top:64px}
   <div class="hero-in">
     <div class="hero-main">
       <p class="eyebrow">Fortnite, mini-sezon Treasure Hunters</p>
+      <div class="whobar"><label for="who-sel">Kolekcja</label><select id="who-sel"></select><p class="whonote" id="who-note" hidden></p></div>
       <h1>Duszki Czekoloczka</h1>
       <div class="score">
         <p><b class="n-own" id="h-own">12</b><span>z <span id="h-tot">59</span> zebranych</span></p>
@@ -456,7 +525,7 @@ main section[id]{scroll-margin-top:64px}
 </header>
 
 <nav class="toc" aria-label="Sekcje strony"><div class="toc-in">
-  <a href="#plan">Plan łowów</a><a href="#mapa">Mapa</a><a href="#zloto">Złote dropy</a><a href="#album">Album</a><a href="#jak">Skąd duszki</a><a href="#zrodla">Źródła</a>
+  <a href="#plan">Plan łowów</a><a href="#mapa">Mapa</a><a href="#zloto">Złote dropy</a><a href="#album">Album</a><a href="#opanowanie">Opanowanie</a><a href="#druzyna">Drużyna</a><a href="#jak">Skąd duszki</a><a href="#zrodla">Źródła</a>
 </div></nav>
 
 <main class="wrap">
@@ -524,7 +593,7 @@ main section[id]{scroll-margin-top:64px}
     <div class="cr" id="zl-out"></div>
     <p class="fine">Szansa, że w tylu skrzyniach trafisz co najmniej jedną taką nagrodę. Każda skrzynia losuje osobno.</p>
   </div>
-  <h3 class="zl-h">Złote nagrody tygodni</h3>
+  <h3 class="zl-h">Złote nagrody tygodni<span class="zl-count" id="gold-count"></span></h3>
   <div class="weeks" id="weeks"></div>
   <h3 class="zl-h">Zawsze w puli</h3>
   <div class="always" id="always"></div>
@@ -595,6 +664,52 @@ main section[id]{scroll-margin-top:64px}
     <p>Kliknij kartę, żeby zobaczyć, skąd wypada duszek i z jaką szansą. Kółko w rogu karty zmienia status. Procent to szansa z najlepszej skrzyni dla tego wyglądu, ✦ to koszt przywołania w Pyle Duszków.</p>
   </div>
   <div id="list"></div>
+</section>
+
+<section id="opanowanie" aria-labelledby="h-opan">
+  <h2 id="h-opan">Opanowanie</h2>
+  <p class="lede">Ile PD brakuje duszkom z tej kolekcji do 5. poziomu i ile to mniej więcej meczów. Ustaw poziom każdego duszka, a niżej to, jak zwykle grasz.</p>
+  <div class="panel">
+    <div class="mast-f">
+      <label class="fld"><span>Eliminacje na mecz</span><input type="number" id="mx-el" min="0" max="40" step="1" inputmode="numeric"></label>
+      <label class="fld"><span>Powalenia</span><input type="number" id="mx-kn" min="0" max="40" step="1" inputmode="numeric"></label>
+      <label class="fld"><span>Asysty</span><input type="number" id="mx-as" min="0" max="40" step="1" inputmode="numeric"></label>
+      <label class="fld"><span>Otwarte pojemniki</span><input type="number" id="mx-co" min="0" max="150" step="1" inputmode="numeric"></label>
+    </div>
+    <div class="mast-t">
+      <label class="chk"><input type="checkbox" id="mx-bots"><span>Lobby z botami, ćwierć PD</span></label>
+      <label class="chk"><input type="checkbox" id="mx-gw"><span>Podwójne PD Złotego Tygodnia, do 5 grudnia 15:00</span></label>
+    </div>
+    <p class="mast-sum" id="mx-sum"></p>
+  </div>
+  <div class="mast-list" id="mast-list"></div>
+  <p class="mast-total" id="mast-total"></p>
+  <p class="fine">Do 5. poziomu trzeba 450, 600, 1&nbsp;100 i 2&nbsp;100 PD, razem 4&nbsp;250. Pojemnik daje 75 PD, powalenie 100, eliminacja 200, asysta 75, a w lobby z botami ćwierć tego. Złoty wariant daje potrójny bonus PD za eliminacje. Kalkulator liczy od początku ustawionego poziomu i zakłada, że rozwijasz jednego duszka naraz.</p>
+</section>
+
+<section id="druzyna" aria-labelledby="h-druzyna">
+  <h2 id="h-druzyna">Drużyna</h2>
+  <p class="lede">Porównaj kolekcje ze znajomymi. Każdy może zaznaczyć swoje duszki jako własną kolekcję i wysłać link. Link zawiera cały stan kolekcji, więc po zmianach trzeba wysłać nowy.</p>
+  <div class="sq-grid">
+    <div class="panel">
+      <h3 id="sq-me-h">Udostępnij kolekcję</h3>
+      <p id="sq-me-p"></p>
+      <label class="fld" id="me-name-l" hidden><span>Twoja nazwa w drużynie</span><input type="text" id="me-name" maxlength="32" placeholder="np. Kuba" autocomplete="nickname"></label>
+      <div class="pending-a">
+        <button type="button" class="btn" id="share-link">Kopiuj link</button>
+        <button type="button" class="btn ghost" id="share-card">Karta do udostępnienia</button>
+        <button type="button" class="btn ghost" id="start-me">Zacznij własną kolekcję</button>
+      </div>
+      <input type="text" class="share-out" id="share-out" readonly hidden aria-label="Link do kolekcji">
+    </div>
+    <div class="panel">
+      <h3>Dodaj znajomego</h3>
+      <label class="fld"><span>Link od znajomego</span><input type="url" id="sq-link" placeholder="https://fortnite.pierdolnik.xyz/#k=…"></label>
+      <div class="pending-a"><button type="button" class="btn" id="sq-add">Dodaj do drużyny</button></div>
+      <p class="fine" id="sq-msg" role="status"></p>
+    </div>
+  </div>
+  <div class="tablewrap sq-wrap"><table class="sq" id="sq-table"></table></div>
 </section>
 
 <section id="jak" aria-labelledby="h-how">
@@ -806,22 +921,45 @@ const clean = o => {
   }
   return out;
 };
+/* Złote nagrody Treasure Hunt, które da się mieć: po cztery z każdego tygodnia i żeton Pirate Shop Access. */
+const GOLD_ITEMS = [];
+['w1', 'w2', 'w3', 'w4', 'w5'].forEach(w => ['outfit', 'extra', 'ls', 'car'].forEach(c => GOLD_ITEMS.push({k:'t_' + w + '_' + c, w, c})));
+GOLD_ITEMS.push({k:'t_psa', w:'', c:'psa'});
+const GOLD_SET = new Set(GOLD_ITEMS.map(g => g.k));
+const cleanGold = o => { const out = {}; if (o && typeof o === 'object') for (const k of Object.keys(o)) if (GOLD_SET.has(k) && o[k]) out[k] = 1; return out; };
+/* Poziom posiadanego duszka, 2–4. Poziom 1 i opanowanie (5) wynikają z levels. */
+const cleanProg = (o, lev) => { const out = {}; if (o && typeof o === 'object') for (const k of Object.keys(o)) { const n = Math.round(Number(o[k])); if (lev[k] === 1 && n >= 2 && n <= 4) out[k] = n; } return out; };
+const cleanState = o => { const lev = clean(o && o.levels); return {levels:lev, gold:cleanGold(o && o.gold), prog:cleanProg(o && o.prog, lev)}; };
+const copyState = st => ({levels:Object.assign({}, st.levels), gold:Object.assign({}, st.gold), prog:Object.assign({}, st.prog)});
 
-/* Kolekcja: plik kolekcja.js z repozytorium to stan, który widzi każdy. Zmiana statusu zapisuje się w tej przeglądarce
-   i obowiązuje tu, dopóki plik w repozytorium nie będzie nowszy. 1 = mam, 5 = opanowany. */
-const LS_UI = 'duszki-ui', LS_DATA = 'duszki-kolekcja';
+/* Kolekcja właściciela strony: plik kolekcja.js z repozytorium to stan, który widzi każdy. Zmiana zapisuje się w tej przeglądarce
+   i obowiązuje tu, dopóki plik w repozytorium nie będzie nowszy. levels: 1 = mam, 5 = opanowany; gold: złote nagrody; prog: poziom 2–4. */
+const LS_UI = 'duszki-ui', LS_DATA = 'duszki-kolekcja', LS_ME = 'duszki-moja', LS_SQUAD = 'duszki-druzyna', LS_MX = 'duszki-opanowanie';
+const OWNER_NAME = 'Czekoloczek';
 const FILE = (() => {
   const k = window.KOLEKCJA;
-  if (k === undefined) return {levels:{}, at:0, ok:false, why:'Nie udało się wczytać pliku kolekcja.js (brak pliku albo błąd w nim), kolekcja jest pusta'};
-  if (!k || typeof k !== 'object' || !k.levels || typeof k.levels !== 'object') return {levels:{}, at:0, ok:false, why:'Plik kolekcja.js ma zły format, kolekcja jest pusta'};
-  return {levels:clean(k.levels), at:typeof k.updatedAt === 'string' ? Date.parse(k.updatedAt) || 0 : 0, ok:true};
+  if (k === undefined) return Object.assign(cleanState({}), {at:0, ok:false, why:'Nie udało się wczytać pliku kolekcja.js (brak pliku albo błąd w nim), kolekcja jest pusta'});
+  if (!k || typeof k !== 'object' || !k.levels || typeof k.levels !== 'object') return Object.assign(cleanState({}), {at:0, ok:false, why:'Plik kolekcja.js ma zły format, kolekcja jest pusta'});
+  return Object.assign(cleanState(k), {at:typeof k.updatedAt === 'string' ? Date.parse(k.updatedAt) || 0 : 0, ok:true});
 })();
-let levels = Object.assign({}, FILE.levels), localAt = 0, stored = true;
+let ownerState = copyState(FILE), localAt = 0, stored = true;
 try {
   const c = JSON.parse(localStorage.getItem(LS_DATA) || 'null'), at = c ? Date.parse(c.updatedAt) || 0 : 0;
-  if (c && c.levels && at > FILE.at) { levels = clean(c.levels); localAt = at; }
+  if (c && c.levels && at > FILE.at) { ownerState = cleanState(c); localAt = at; }
   else if (c) localStorage.removeItem(LS_DATA);
 } catch (e) {}
+/* Czyja kolekcja jest na ekranie: owner = właściciel strony, me = moja w tej przeglądarce, friend = znajomego (tylko podgląd). */
+let me = null;
+try { const m = JSON.parse(localStorage.getItem(LS_ME) || 'null'); if (m && typeof m === 'object') me = Object.assign(cleanState(m), {name:String(m.name || '').slice(0, 32), at:Date.parse(m.updatedAt) || 0}); } catch (e) {}
+let squad = [];
+try {
+  const q = JSON.parse(localStorage.getItem(LS_SQUAD) || '[]');
+  if (Array.isArray(q)) squad = q.filter(x => x && typeof x.code === 'string').slice(0, 12).map(x => ({id:String(x.id || '').slice(0, 24) || Math.random().toString(36).slice(2, 10), name:String(x.name || 'Znajomy').slice(0, 32), code:x.code.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 600), at:Number(x.at) || 0}));
+} catch (e) {}
+let VIEW = {who:'owner'}, LINKVIEW = null;
+let levels = ownerState.levels, gold = ownerState.gold, prog = ownerState.prog;
+const curState = () => VIEW.who === 'me' ? me : VIEW.who === 'friend' ? VIEW.state : ownerState;
+const editable = () => VIEW.who !== 'friend';
 
 const ui = {season:'ms', status:'all', variant:'all', sort:'dex', view:'cards', q:''};
 try { Object.assign(ui, JSON.parse(localStorage.getItem(LS_UI) || '{}')); ui.q = ''; } catch (e) {}
@@ -830,7 +968,7 @@ if (!['all','owned','missing','mastered'].includes(ui.status)) ui.status = 'all'
 if (!['all','base','fortune','cursed','gold','other'].includes(ui.variant)) ui.variant = 'all';
 if (!['dex','rare','missing','name'].includes(ui.sort)) ui.sort = 'dex';
 if (!['cards','table'].includes(ui.view)) ui.view = 'cards';
-const saveUi = () => { try { localStorage.setItem(LS_UI, JSON.stringify({season:ui.season, status:ui.status, variant:ui.variant, sort:ui.sort, view:ui.view})); } catch (e) {} };
+const saveUi = () => { try { localStorage.setItem(LS_UI, JSON.stringify({season:ui.season, status:ui.status, variant:ui.variant, sort:ui.sort, view:ui.view, who:VIEW.who === 'me' ? 'me' : 'owner'})); } catch (e) {} };
 
 /* Przedpokaz finału: 5 XII 2026, 13:20 EST = 18:20 UTC = 19:20 w Polsce. Złoty Tydzień do 14:00 UTC. */
 const END = Date.UTC(2026, 11, 5, 18, 20), GOLD_END = Date.UTC(2026, 11, 5, 14, 0);
@@ -883,7 +1021,7 @@ const stLabel = (f, v, l) => full(f, v) + ': ' + STATE[l].toLowerCase() + '. Zmi
 const openLabel = (f, v, l) => full(f, v) + ', ' + STATE[l].toLowerCase() + '. Pokaż szczegóły';
 const stBtn = (f, v) => {
   const l = lv(v.key);
-  return '<button type="button" class="st" data-k="' + v.key + '" data-l="' + l + '" title="' + stTitle(l) + '" aria-label="' + esc(stLabel(f, v, l)) + '"></button>';
+  return '<button type="button" class="st" data-k="' + v.key + '" data-l="' + l + '"' + (editable() ? '' : ' disabled') + ' title="' + stTitle(l) + '" aria-label="' + esc(stLabel(f, v, l)) + '"></button>';
 };
 const card = (f, v) => {
   const l = lv(v.key);
@@ -1029,7 +1167,7 @@ const render = () => {
   $('#list').innerHTML = html;
   for (const [id, val] of [['f-season', ui.season], ['f-status', ui.status], ['f-view', ui.view]])
     document.querySelectorAll('#' + id + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === val));
-  renderCount(); renderHero(); renderPlan(); renderMap(); renderGoldSprites();
+  renderCount(); renderHero(); renderPlan(); renderMap(); renderGoldSprites(); renderMast(); renderSquadTable();
   if (openKey) renderModal();
 };
 /* Zmiana jednego statusu bez przebudowy listy, żeby karty nie mrugały. */
@@ -1042,7 +1180,7 @@ const patch = k => {
   document.querySelectorAll('.card-open[data-open="' + k + '"]').forEach(b => b.setAttribute('aria-label', openLabel(e.f, e.v, l)));
   const sp = document.querySelector('.set[data-f="' + e.f.p + '_' + e.f.key + '"] .set-p');
   if (sp) sp.textContent = haveOf(e.f) + ' z ' + e.f.vars.length;
-  renderCount(); renderHero(); renderPlan(); renderMap(); renderGoldSprites();
+  renderCount(); renderHero(); renderPlan(); renderMap(); renderGoldSprites(); renderMast(); renderSquadTable();
   if (openKey) renderModal();
 };
 
@@ -1066,7 +1204,8 @@ const chanceBoxes = (f, v) => {
 const modalHtml = (f, v) => {
   const l = lv(v.key), isM = f.p === 'm';
   let h = '<div class="m-grid"><div class="m-art">' + tile(f, v, 'stage') +
-    '<div class="seg" role="group" aria-label="Status">' + [0, 1, 5].map(x => '<button type="button" data-set="' + x + '" aria-pressed="' + (l === x) + '">' + STATE[x] + '</button>').join('') + '</div>' +
+    '<div class="seg" role="group" aria-label="Status">' + [0, 1, 5].map(x => '<button type="button" data-set="' + x + '" aria-pressed="' + (l === x) + '"' + (editable() ? '' : ' disabled') + '>' + STATE[x] + '</button>').join('') + '</div>' +
+    (isM && l === 1 ? '<label class="lvl">Poziom <select data-prog="' + v.key + '"' + (editable() ? '' : ' disabled') + '>' + [1, 2, 3, 4].map(n => '<option value="' + n + '"' + ((prog[v.key] || 1) === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select> z 5</label>' : '') +
     (f.vars.length > 1 ? '<div class="m-vars">' + f.vars.map(o => '<button type="button" class="mv" data-open="' + o.key + '" data-l="' + lv(o.key) + '" aria-current="' + (o.key === v.key) + '" title="' + esc(full(f, o) + ': ' + STATE[lv(o.key)].toLowerCase()) + '">' + tile(f, o) + '<span>' + o.label + '</span></button>').join('') + '</div>' : '') +
     '</div><div class="m-info"><p class="m-k" data-r="' + f.r + '">' + RAR[f.r] + (isM ? ', numer ' + (f.i + 1) + ' w indeksie duszków' : ', ' + esc(f.s.name)) + '</p><h2 id="m-title">' + esc(full(f, v)) + '</h2>';
   if (!isM) return h + '<p class="m-ab">Ten duszek jest wycofany z gry i nie da się go już zdobyć w meczach.</p><p class="m-fx">Status możesz mimo to oznaczyć, jeśli masz go w kolekcji z tamtego sezonu.</p></div></div>';
@@ -1104,11 +1243,26 @@ const step = d => {
   renderModal(); $('#sheet').scrollTop = 0;
 };
 
-/* Zapis: zmiany zostają w tej przeglądarce. Żeby zobaczył je każdy, trzeba wkleić wygenerowany plik do kolekcja.js w repozytorium. */
-const diffCount = () => { let n = 0; for (const k of new Set(Object.keys(levels).concat(Object.keys(FILE.levels)))) if ((levels[k] || 0) !== (FILE.levels[k] || 0)) n++; return n; };
+/* Zapis. Kolekcja strony: zmiany zostają w tej przeglądarce, dopóki nie trafią do kolekcja.js w repozytorium.
+   Moja kolekcja: zapis w tej przeglądarce. Kolekcja znajomego: tylko podgląd. */
+const diffCount = () => {
+  let n = 0;
+  const cmp = (a, b) => { for (const k of new Set(Object.keys(a).concat(Object.keys(b)))) if ((a[k] || 0) !== (b[k] || 0)) n++; };
+  cmp(ownerState.levels, FILE.levels); cmp(ownerState.gold, FILE.gold); cmp(ownerState.prog, FILE.prog);
+  return n;
+};
 const when = t => new Date(t).toLocaleString('pl-PL', {day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'});
 const renderSync = () => {
-  const n = diffCount(), el = $('#sync');
+  const el = $('#sync');
+  if (VIEW.who !== 'owner') {
+    $('#pending').hidden = true;
+    el.dataset.s = VIEW.who === 'me' ? (stored ? 'ok' : 'warn') : '';
+    el.textContent = VIEW.who === 'me'
+      ? (stored ? 'Twoja kolekcja, zapisana w tej przeglądarce' : 'Przeglądarka blokuje pamięć strony, zmiany znikną po zamknięciu karty')
+      : 'Podgląd kolekcji: ' + VIEW.name + (VIEW.at ? ', link z ' + when(VIEW.at) : '');
+    return;
+  }
+  const n = diffCount();
   $('#pending').hidden = !n;
   if (n) {
     el.textContent = ''; el.dataset.s = '';
@@ -1119,27 +1273,58 @@ const renderSync = () => {
   } else if (FILE.ok) { el.textContent = 'Stan kolekcji z repozytorium' + (FILE.at ? ': ' + when(FILE.at) : ''); el.dataset.s = 'ok'; }
   else { el.textContent = FILE.why; el.dataset.s = 'warn'; }
 };
+const saveMe = () => {
+  me.at = Date.now();
+  try { localStorage.setItem(LS_ME, JSON.stringify({name:me.name, levels:me.levels, gold:me.gold, prog:me.prog, updatedAt:new Date(me.at).toISOString()})); stored = true; } catch (e) { stored = false; }
+  if (window.ACCOUNT && typeof window.ACCOUNT.changed === 'function') window.ACCOUNT.changed();
+  renderSync();
+};
 const persist = () => {
+  if (VIEW.who === 'me') { saveMe(); return; }
+  if (VIEW.who !== 'owner') return;
   try {
-    if (diffCount()) { localAt = Date.now(); localStorage.setItem(LS_DATA, JSON.stringify({levels, updatedAt:new Date(localAt).toISOString()})); }
+    if (diffCount()) { localAt = Date.now(); localStorage.setItem(LS_DATA, JSON.stringify({levels:ownerState.levels, gold:ownerState.gold, prog:ownerState.prog, updatedAt:new Date(localAt).toISOString()})); }
     else { localAt = 0; localStorage.removeItem(LS_DATA); }
     stored = true;
   } catch (e) { stored = false; }
   renderSync();
 };
 const setLevel = (k, l) => {
+  if (!editable()) return;
+  if (l === 1 && lv(k) === 1) return;
   if (l) levels[k] = l; else delete levels[k];
+  if (l !== 1) delete prog[k];
   if (ui.status === 'all' && ui.sort !== 'missing') patch(k); else render();
   persist();
 };
-/* Treść pliku kolekcja.js dla obecnego stanu, w kolejności z gry i z nazwą duszka przy każdym wpisie. */
+const setProg = (k, n) => {
+  if (!editable() || lv(k) !== 1) return;
+  if (n >= 2 && n <= 4) prog[k] = n; else delete prog[k];
+  renderMast(); if (openKey === k) renderModal();
+  persist();
+};
+const setGold = (k, on) => {
+  if (!editable() || !GOLD_SET.has(k)) return;
+  if (on) gold[k] = 1; else delete gold[k];
+  renderGoldAll(); renderSquadTable();
+  persist();
+};
+const goldName = g => {
+  if (g.c === 'psa') return 'Pirate Shop Access';
+  const w = WEEKS.find(x => x.k === g.w);
+  return g.c === 'outfit' ? w.outfit : g.c === 'extra' ? w.extra[0] : g.c === 'ls' ? w.ls : w.car + ' z naklejką ' + (w.decal || 'Golden Llama Crew');
+};
+/* Treść pliku kolekcja.js dla kolekcji strony, w kolejności z gry i z nazwą przy każdym wpisie. */
 const fileText = () => {
-  const rows = [...INDEX.keys()].filter(k => lv(k)).map(k => { const e = INDEX.get(k); return ('    "' + k + '": ' + lv(k) + ',').padEnd(34) + '// ' + full(e.f, e.v); });
+  const o = ownerState, nm = k => { const e = INDEX.get(k); return full(e.f, e.v); };
+  const rows = [...INDEX.keys()].filter(k => o.levels[k]).map(k => ('    "' + k + '": ' + o.levels[k] + ',').padEnd(34) + '// ' + nm(k));
+  const grows = GOLD_ITEMS.filter(g => o.gold[g.k]).map(g => ('    "' + g.k + '": 1,').padEnd(34) + '// ' + goldName(g));
+  const prows = [...INDEX.keys()].filter(k => o.prog[k]).map(k => ('    "' + k + '": ' + o.prog[k] + ',').padEnd(34) + '// ' + nm(k) + ', poziom ' + o.prog[k]);
   return '/* Kolekcja duszków Czekoloczka. Ten plik to stan, który widzi każdy, kto otworzy stronę.\n' +
     '   Aktualizacja: zmień statusy na stronie, kliknij „Kopiuj plik kolekcji” i wklej całość w miejsce tego pliku.\n' +
-    '   Klucz to sezon_duszek_wariant. Sezon: m = mini-sezon Treasure Hunters, 4 = sezon 4, 3 = sezon 3.\n' +
-    '   Wartość: 1 = mam, 5 = opanowany. Brak wpisu = nie mam. */\n' +
-    'window.KOLEKCJA = {\n  "updatedAt": "' + new Date(localAt || FILE.at || Date.now()).toISOString() + '",\n  "levels": {\n' + rows.join('\n') + '\n  }\n};\n';
+    '   levels: klucz sezon_duszek_wariant (m = mini-sezon Treasure Hunters, 4 = sezon 4, 3 = sezon 3); 1 = mam, 5 = opanowany, brak wpisu = nie mam.\n' +
+    '   gold: złote nagrody Treasure Hunt, które masz. prog: poziom posiadanego duszka, od 2 do 4. */\n' +
+    'window.KOLEKCJA = {\n  "updatedAt": "' + new Date(localAt || FILE.at || Date.now()).toISOString() + '",\n  "levels": {\n' + rows.join('\n') + '\n  },\n  "gold": {\n' + grows.join('\n') + '\n  },\n  "prog": {\n' + prows.join('\n') + '\n  }\n};\n';
 };
 const flash = (btn, text) => {
   if (!btn.dataset.t) btn.dataset.t = btn.textContent;
@@ -1212,12 +1397,12 @@ const syncLayers = () => {
 
 /* Złote dropy: szanse Treasure Hunt według Epic Games, w formie 1 na N. gw = Złoty Tydzień, th = Treasure Hours. */
 const TREASURE = [
-  {n:'Złoty strój', s:'seria Golden', p:1562500, gw:781250, th:208333},
-  {n:'Pirate Shop Access', s:'żeton', p:137500, th:91667},
-  {n:'Auto ze złotą naklejką', s:'zestaw', p:7813, th:781},
-  {n:'Złoty kilof albo plecak', p:568},
+  {n:'Złoty strój', s:'seria Golden', p:1562500, gw:781250, th:208333, cat:'outfit'},
+  {n:'Pirate Shop Access', s:'żeton', p:137500, th:91667, cat:'psa'},
+  {n:'Auto ze złotą naklejką', s:'zestaw', p:7813, th:781, cat:'car'},
+  {n:'Złoty kilof albo plecak', p:568, cat:'extra'},
   {n:'Utwór', s:'Jam Track', p:391},
-  {n:'Ekran wczytywania', p:272},
+  {n:'Ekran wczytywania', p:272, cat:'ls'},
   {n:'Gadżet do duszków', p:127}
 ];
 const WEEKS = [
@@ -1246,40 +1431,227 @@ const renderDay = () => {
   const now = Date.now();
   $('#day').innerHTML = DAY.map(d => '<li data-s="' + (now >= (d.end || d.t) ? 'past' : now >= d.t ? 'now' : 'next') + '"><time>' + d.time + (d.until ? '<small>' + d.until + '</small>' : '') + '</time><div><b>' + d.h + '</b><span>' + d.d + '</span></div></li>').join('');
 };
+const goldHave = cat => GOLD_ITEMS.filter(g => g.c === cat && gold[g.k]).length;
+const goldAll = cat => GOLD_ITEMS.filter(g => g.c === cat).length;
 const renderCalc = () => {
   const n = Number($('#zl-n').value);
   $('#zl-n-out').textContent = num(n);
   document.querySelectorAll('#zl-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.zmode === zMode));
   $('#zl-out').innerHTML = TREASURE.map(r => {
     const one = (zMode === 'gw' && r.gw) || (zMode === 'th' && r.th) || r.p, q = 1 - Math.pow(1 - 1 / one, n), half = Math.ceil(Math.log(0.5) / Math.log(1 - 1 / one));
-    return '<div class="crow"><span>' + r.n + '<small>połowa szans po ' + num(half) + ' skrzyniach</small></span><div class="track"><i style="width:max(3px,' + Math.min(100, q * 100).toFixed(4) + '%)"></i></div><b>' + fmtP(q) + '</b></div>';
+    const done = r.cat && goldHave(r.cat) === goldAll(r.cat);
+    return '<div class="crow' + (done ? ' done' : '') + '"><span>' + r.n + '<small>' + (done ? 'masz komplet' : 'połowa szans po ' + num(half) + ' skrzyniach') + '</small></span><div class="track"><i style="width:max(3px,' + Math.min(100, q * 100).toFixed(4) + '%)"></i></div><b>' + fmtP(q) + '</b></div>';
   }).join('');
 };
-const renderGoldStatic = () => {
+const gtBtn = (k, label) => '<button type="button" class="gt" data-g="' + k + '" aria-pressed="' + !!gold[k] + '"' + (editable() ? '' : ' disabled') + ' title="' + (gold[k] ? 'Mam' : 'Nie mam') + '" aria-label="' + esc(label + ': ' + (gold[k] ? 'mam' : 'nie mam') + (editable() ? '. Zmień' : '')) + '"></button>';
+const renderGoldAll = () => {
   const cell = v => v ? '<td class="up">1 na ' + num(v) + '</td>' : '<td class="same">bez zmian</td>';
   $('#odds-t').innerHTML = '<thead><tr><th scope="col">Nagroda</th><th scope="col">Zwykle</th><th scope="col">Złoty Tydzień</th><th scope="col">Treasure Hours</th></tr></thead><tbody>' +
-    TREASURE.map(r => '<tr><th scope="row">' + r.n + (r.s ? ' <small style="font-weight:500;color:var(--overlay)">' + r.s + '</small>' : '') + '</th><td>1 na ' + num(r.p) + '<small>' + fmtP(1 / r.p) + '</small></td>' + cell(r.gw) + cell(r.th) + '</tr>').join('') + '</tbody>';
-  $('#weeks').innerHTML = WEEKS.map(w => '<article class="wk"><p class="wn">' + esc(w.n) + '</p><img class="of" src="img/zloto/' + w.k + '_outfit.webp" alt="' + esc(w.outfit) + '" width="320" height="320" loading="lazy"><h4>' + esc(w.outfit) + '<small>złoty strój</small></h4><ul>' +
-    '<li><img src="img/zloto/' + w.k + '_extra.webp" alt="" width="320" height="320" loading="lazy"><span><b>' + esc(w.extra[0]) + '</b>' + w.extra[1] + '</span></li>' +
-    '<li><img class="ls" src="img/zloto/' + w.k + '_ls.webp" alt="" width="480" height="270" loading="lazy"><span><b>' + esc(w.ls) + '</b>ekran wczytywania</span></li>' +
-    '<li><img src="img/zloto/' + w.carImg + '_car.webp" alt="" width="320" height="320" loading="lazy"><span><b>' + esc(w.car) + '</b>auto z naklejką ' + esc(w.decal || 'Golden Llama Crew') + '</span></li></ul></article>').join('');
-  $('#always').innerHTML = ALWAYS.map(a => '<figure><img src="img/zloto/' + a[0] + '.webp" alt="" width="320" height="320" loading="lazy"><figcaption><b>' + a[1] + '</b>' + a[2] + '</figcaption></figure>').join('');
+    TREASURE.map(r => '<tr><th scope="row">' + r.n + (r.s ? ' <small style="font-weight:500;color:var(--overlay)">' + r.s + '</small>' : '') + (r.cat ? '<span class="own">masz ' + goldHave(r.cat) + ' z ' + goldAll(r.cat) + '</span>' : '') + '</th><td>1 na ' + num(r.p) + '<small>' + fmtP(1 / r.p) + '</small></td>' + cell(r.gw) + cell(r.th) + '</tr>').join('') + '</tbody>';
+  $('#weeks').innerHTML = WEEKS.map(w => {
+    const k = c => 't_' + w.k + '_' + c, have = ['outfit', 'extra', 'ls', 'car'].filter(c => gold[k(c)]).length;
+    return '<article class="wk"><p class="wn">' + esc(w.n) + '<span>' + have + ' z 4</span></p><div class="ofw" data-own="' + !!gold[k('outfit')] + '"><img class="of" src="img/zloto/' + w.k + '_outfit.webp" alt="' + esc(w.outfit) + '" width="320" height="320" loading="lazy">' + gtBtn(k('outfit'), w.outfit) + '</div><h4>' + esc(w.outfit) + '<small>złoty strój</small></h4><ul>' +
+      '<li data-own="' + !!gold[k('extra')] + '"><img src="img/zloto/' + w.k + '_extra.webp" alt="" width="320" height="320" loading="lazy"><span><b>' + esc(w.extra[0]) + '</b>' + w.extra[1] + '</span>' + gtBtn(k('extra'), w.extra[0]) + '</li>' +
+      '<li data-own="' + !!gold[k('ls')] + '"><img class="ls" src="img/zloto/' + w.k + '_ls.webp" alt="" width="480" height="270" loading="lazy"><span><b>' + esc(w.ls) + '</b>ekran wczytywania</span>' + gtBtn(k('ls'), w.ls) + '</li>' +
+      '<li data-own="' + !!gold[k('car')] + '"><img src="img/zloto/' + w.carImg + '_car.webp" alt="" width="320" height="320" loading="lazy"><span><b>' + esc(w.car) + '</b>auto z naklejką ' + esc(w.decal || 'Golden Llama Crew') + '</span>' + gtBtn(k('car'), w.car) + '</li></ul></article>';
+  }).join('');
+  $('#always').innerHTML = ALWAYS.map(a => '<figure><img src="img/zloto/' + a[0] + '.webp" alt="" width="320" height="320" loading="lazy">' + (a[0] === 'pirateshop' ? gtBtn('t_psa', 'Pirate Shop Access') : '') + '<figcaption><b>' + a[1] + '</b>' + a[2] + '</figcaption></figure>').join('');
+  const have = GOLD_ITEMS.filter(g => gold[g.k]).length;
+  $('#gold-count').textContent = 'masz ' + have + ' z ' + GOLD_ITEMS.length;
+  renderCalc();
 };
 const renderGoldSprites = () => {
-  const gold = [];
-  MSF.forEach(f => f.vars.forEach(v => { if (v.code === 'g') gold.push({f, v}); }));
+  const goldv = [];
+  MSF.forEach(f => f.vars.forEach(v => { if (v.code === 'g') goldv.push({f, v}); }));
   const share = x => x.f.pool === 'std' ? TIER[x.f.r].variant : 0;
-  const miss = gold.filter(x => lv(x.v.key) < 1).sort((a, b) => share(b) - share(a) || a.f.i - b.f.i);
-  $('#gold-sprites').innerHTML = '<h3>Twoje złote duszki</h3><div class="gold-prog"><b>' + (gold.length - miss.length) + '</b><span>z ' + gold.length + ' złotych wariantów</span></div>' +
-    (miss.length ? '<p>Brakuje Ci. Procent to udział w zakopanej skrzyni Gold:</p><div class="hits">' + miss.map(x => hit(x, share(x) ? pct1(share(x)) : 'poza pulą')).join('') + '</div>' : '<p>Masz wszystkie złote warianty.</p>');
+  const miss = goldv.filter(x => lv(x.v.key) < 1).sort((a, b) => share(b) - share(a) || a.f.i - b.f.i);
+  $('#gold-sprites').innerHTML = '<h3>Złote duszki w tej kolekcji</h3><div class="gold-prog"><b>' + (goldv.length - miss.length) + '</b><span>z ' + goldv.length + ' złotych wariantów</span></div>' +
+    (miss.length ? '<p>Brakuje. Procent to udział w zakopanej skrzyni Gold:</p><div class="hits">' + miss.map(x => hit(x, share(x) ? pct1(share(x)) : 'poza pulą')).join('') + '</div>' : '<p>Komplet złotych wariantów.</p>');
 };
 $('#zl-n').addEventListener('input', renderCalc);
-renderGoldStatic(); renderCalc(); renderDay();
+renderGoldAll(); renderDay();
 if ('IntersectionObserver' in window) {
   const links = [...document.querySelectorAll('.toc a')];
   const spy = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) links.forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + en.target.id)); }), {rootMargin:'-40% 0px -55% 0px'});
   links.forEach(a => { const el = document.querySelector(a.getAttribute('href')); if (el) spy.observe(el); });
 }
+
+/* Opanowanie: PD do 5. poziomu i szacunek meczów. */
+const XP_STEPS = [450, 600, 1100, 2100];
+const xpLeft = l => XP_STEPS.slice(l - 1).reduce((a, b) => a + b, 0);
+const MX = {el:2, kn:2, as:1, co:10, bots:false, gw:true};
+try { const m = JSON.parse(localStorage.getItem(LS_MX) || '{}'); for (const k of Object.keys(MX)) if (m && typeof m[k] === typeof MX[k]) MX[k] = m[k]; } catch (e) {}
+const perMatch = goldVar => (MX.el * 200 * (goldVar ? 3 : 1) + MX.kn * 100 + MX.as * 75 + MX.co * 75) * (MX.bots ? 0.25 : 1) * (MX.gw && Date.now() < GOLD_END ? 2 : 1);
+const renderMast = () => {
+  const gwOpen = Date.now() < GOLD_END;
+  $('#mx-gw').disabled = !gwOpen; $('#mx-gw').checked = gwOpen && MX.gw; $('#mx-bots').checked = MX.bots;
+  for (const [id, k] of [['mx-el', 'el'], ['mx-kn', 'kn'], ['mx-as', 'as'], ['mx-co', 'co']]) { const i = $('#' + id); if (document.activeElement !== i) i.value = MX[k]; }
+  const base = perMatch(false), gpm = perMatch(true);
+  $('#mx-sum').innerHTML = 'Jeden mecz to około <b>' + num(Math.round(base)) + ' PD</b>' + (gpm !== base ? ', a ze złotym wariantem <b>' + num(Math.round(gpm)) + ' PD</b>' : '') + '.';
+  const rows = [];
+  MSF.forEach(f => f.vars.forEach(v => { if (lv(v.key) === 1) { const l = prog[v.key] || 1, left = xpLeft(l), pm = perMatch(v.code === 'g'); rows.push({f, v, l, left, m:pm > 0 ? Math.ceil(left / pm) : Infinity}); } }));
+  rows.sort((a, b) => a.m - b.m || a.left - b.left || a.f.i - b.f.i);
+  const sel = r => '<select data-prog="' + r.v.key + '"' + (editable() ? '' : ' disabled') + ' aria-label="' + esc('Poziom: ' + full(r.f, r.v)) + '">' + [1, 2, 3, 4].map(n => '<option value="' + n + '"' + (n === r.l ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>';
+  $('#mast-list').innerHTML = rows.length ? rows.map(r => '<div class="mrow">' + tile(r.f, r.v) + '<div><b>' + esc(full(r.f, r.v)) + '</b><small><label>Poziom ' + sel(r) + '</label><span>brakuje ' + num(r.left) + ' PD</span></small><div class="track"><i style="width:' + ((4250 - r.left) / 4250 * 100).toFixed(1) + '%"></i></div></div><b class="mm">' + (isFinite(r.m) ? r.m : '—') + '<small>' + (isFinite(r.m) ? plural(r.m, 'mecz', 'mecze', 'meczów') : 'ustaw grę') + '</small></b></div>').join('')
+    : '<p class="empty">W tej kolekcji nie ma posiadanych, a jeszcze nieopanowanych duszków z mini-sezonu.</p>';
+  const total = rows.reduce((s, r) => s + r.m, 0);
+  $('#mast-total').textContent = !rows.length ? '' : isFinite(total) ? 'Razem około ' + total + ' ' + plural(total, 'mecz', 'mecze', 'meczów') + ' dla ' + rows.length + ' ' + plural(rows.length, 'duszka', 'duszków', 'duszków') + '.' : 'Ustaw, ile zwykle robisz w meczu.';
+};
+const saveMx = () => { try { localStorage.setItem(LS_MX, JSON.stringify(MX)); } catch (e) {} };
+[['mx-el', 'el', 40], ['mx-kn', 'kn', 40], ['mx-as', 'as', 40], ['mx-co', 'co', 150]].forEach(([id, k, max]) => $('#' + id).addEventListener('input', e => { const n = Math.round(Number(e.target.value)); MX[k] = isFinite(n) ? Math.max(0, Math.min(max, n)) : 0; saveMx(); renderMast(); }));
+$('#mx-bots').addEventListener('change', e => { MX.bots = e.target.checked; saveMx(); renderMast(); });
+$('#mx-gw').addEventListener('change', e => { MX.gw = e.target.checked; saveMx(); renderMast(); });
+
+/* Linki do kolekcji: stan zakodowany w adresie strony (#k=...&n=nazwa). Wersja 1: 3 bity na duszka, wersja 2: tylko niezerowe wpisy. */
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const ORDER = [...INDEX.keys()];
+const encodeState = st => {
+  const bits = [], put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push(v >> i & 1); };
+  const vals = ORDER.map(k => { const l = st.levels[k] || 0; return l >= 5 ? 5 : l >= 1 ? (st.prog[k] || 1) : 0; });
+  const nz = []; vals.forEach((v, i) => { if (v) nz.push([i, v]); });
+  const sparse = 9 + nz.length * 12 < ORDER.length * 3;
+  put(sparse ? 2 : 1, 8);
+  if (sparse) { put(nz.length, 9); nz.forEach(([i, v]) => { put(i, 9); put(v, 3); }); } else vals.forEach(v => put(v, 3));
+  GOLD_ITEMS.forEach(g => put(st.gold[g.k] ? 1 : 0, 1));
+  while (bits.length % 24) bits.push(0);
+  let out = '';
+  for (let i = 0; i < bits.length; i += 6) { let v = 0; for (let j = 0; j < 6; j++) v = v << 1 | bits[i + j]; out += B64[v]; }
+  return out.replace(/A+$/, '');
+};
+const decodeState = code => {
+  if (!/^[A-Za-z0-9_-]{2,700}$/.test(code)) throw new Error('kod');
+  const bits = [];
+  for (const ch of code) { const v = B64.indexOf(ch); for (let j = 5; j >= 0; j--) bits.push(v >> j & 1); }
+  let pos = 0;
+  const get = n => { let v = 0; for (let i = 0; i < n; i++) v = v << 1 | (bits[pos++] || 0); return v; };
+  const st = {levels:{}, gold:{}, prog:{}};
+  const set = (i, v) => { const k = ORDER[i]; if (!k || !v) return; if (v >= 5) st.levels[k] = 5; else { st.levels[k] = 1; if (v >= 2) st.prog[k] = v; } };
+  const mode = get(8);
+  if (mode === 1) ORDER.forEach((k, i) => set(i, get(3)));
+  else if (mode === 2) { const n = get(9); for (let j = 0; j < n; j++) { const i = get(9); set(i, get(3)); } }
+  else throw new Error('wersja');
+  GOLD_ITEMS.forEach(g => { if (get(1)) st.gold[g.k] = 1; });
+  return cleanState(st);
+};
+const linkFor = (st, name) => location.origin + location.pathname + '#k=' + encodeState(st) + '&n=' + encodeURIComponent(String(name || '').slice(0, 32));
+const parseLink = str => {
+  const m = /[#&?]k=([A-Za-z0-9_-]+)/.exec(String(str || ''));
+  if (!m) return null;
+  const nm = /[#&?]n=([^&#]*)/.exec(str);
+  let name = '';
+  try { name = nm ? decodeURIComponent(nm[1].replace(/\+/g, ' ')) : ''; } catch (e) {}
+  return {code:m[1], name:name.trim().slice(0, 32), state:decodeState(m[1])};
+};
+const readHash = () => {
+  if (!/(^#|&)k=/.test(location.hash)) return false;
+  let lk; try { lk = parseLink(location.hash); } catch (e) { return false; }
+  if (!lk) return false;
+  const sq = squad.find(s => s.code === lk.code);
+  LINKVIEW = {who:'friend', name:sq ? sq.name : lk.name || 'Znajomy', state:lk.state, code:lk.code, id:sq ? sq.id : null, at:0, link:true};
+  VIEW = LINKVIEW;
+  return true;
+};
+const saveSquad = () => { try { localStorage.setItem(LS_SQUAD, JSON.stringify(squad)); } catch (e) {} };
+const viewName = () => VIEW.who === 'me' ? (me && me.name) || 'Moja kolekcja' : VIEW.who === 'friend' ? VIEW.name : OWNER_NAME;
+const isEmpty = st => !Object.keys(st.levels).length && !Object.keys(st.gold).length;
+
+/* Przełącznik kolekcji i drużyna. */
+const renderWho = () => {
+  const opts = [['owner', OWNER_NAME + ' (strona)'], ['me', me ? 'Moja: ' + (me.name || 'bez nazwy') : 'Moja kolekcja (zacznij)']];
+  squad.forEach(q => opts.push(['f:' + q.id, 'Znajomy: ' + q.name]));
+  if (LINKVIEW && !LINKVIEW.id) opts.push(['link', 'Z linku: ' + LINKVIEW.name]);
+  const cur = VIEW.who === 'friend' ? (VIEW.id ? 'f:' + VIEW.id : 'link') : VIEW.who;
+  $('#who-sel').innerHTML = opts.map(o => '<option value="' + esc(o[0]) + '"' + (o[0] === cur ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('');
+  const note = $('#who-note');
+  if (VIEW.who === 'friend') {
+    note.hidden = false;
+    note.innerHTML = 'Podgląd kolekcji: <b>' + esc(VIEW.name) + '</b>. Tej kolekcji nie zmienisz.' + (VIEW.id ? '' : '<button type="button" class="linkbtn" data-addview="1">Dodaj do drużyny</button>') + '<button type="button" class="linkbtn" data-who="owner">Wróć do kolekcji strony</button>';
+  } else if (VIEW.who === 'me' && isEmpty(me)) {
+    note.hidden = false;
+    note.textContent = 'Twoja kolekcja jest pusta. Zaznacz kółkiem w rogu karty duszki, które masz. Zapisuje się w tej przeglądarce.';
+  } else note.hidden = true;
+};
+const members = () => {
+  const list = [{id:'owner', name:OWNER_NAME, st:ownerState, tag:'strona'}];
+  if (me) list.push({id:'me', name:me.name || 'Ty', st:me, tag:'Twoja'});
+  squad.forEach(q => { try { list.push({id:'f:' + q.id, name:q.name, st:decodeState(q.code), tag:'znajomy', sq:q.id}); } catch (e) {} });
+  if (LINKVIEW && !LINKVIEW.id) list.push({id:'link', name:LINKVIEW.name, st:LINKVIEW.state, tag:'z linku'});
+  return list;
+};
+const renderSquadTable = () => {
+  const list = members(), cur = VIEW.who === 'friend' ? (VIEW.id ? 'f:' + VIEW.id : 'link') : VIEW.who;
+  const dl = (st, k) => { const l = st.levels[k] || 0; return l >= 5 ? 5 : l >= 1 ? 1 : 0; };
+  const head = '<thead><tr><th scope="col">Duszek</th>' + list.map(m => {
+    let own = 0; MSF.forEach(f => f.vars.forEach(v => { if (dl(m.st, v.key)) own++; }));
+    return '<th scope="col" data-cur="' + (m.id === cur) + '"><b title="' + esc(m.name) + '">' + esc(m.name) + '</b><small>' + m.tag + ', ' + own + ' z 59</small><span class="who-acts">' + (m.id === cur ? '' : '<button type="button" data-who="' + esc(m.id) + '">pokaż</button>') + (m.sq ? '<button type="button" data-sqdel="' + esc(m.sq) + '">usuń</button>' : '') + '</span></th>';
+  }).join('') + '</tr></thead>';
+  const body = '<tbody>' + MSF.map(f => '<tr><th scope="row">' + tile(f, f.vars[0]) + esc(f.n) + '</th>' + list.map(m => '<td><span class="mg">' + f.vars.map(v => { const l = dl(m.st, v.key); return '<i class="pip" data-fin="' + finOf(f, v) + '" data-l="' + l + '" title="' + esc(m.name + ': ' + full(f, v) + ', ' + STATE[l].toLowerCase()) + '"></i>'; }).join('') + '</span></td>').join('') + '</tr>').join('') + '</tbody>';
+  let any = 0; MSF.forEach(f => f.vars.forEach(v => { if (list.some(m => dl(m.st, v.key))) any++; }));
+  const foot = '<tfoot><tr><td colspan="' + (list.length + 1) + '">Razem w tym zestawieniu: ' + any + ' z 59 wariantów ma co najmniej jedna osoba.' + (list.length < 2 ? ' Dodaj znajomego albo zacznij własną kolekcję, żeby porównać.' : '') + '</td></tr></tfoot>';
+  $('#sq-table').innerHTML = head + body + foot;
+};
+const renderSquad = () => {
+  const h = $('#sq-me-h'), p = $('#sq-me-p');
+  $('#me-name-l').hidden = VIEW.who !== 'me';
+  $('#start-me').hidden = VIEW.who === 'me';
+  $('#start-me').textContent = me ? 'Przejdź do mojej kolekcji' : 'Zacznij własną kolekcję';
+  if (VIEW.who === 'me') {
+    h.textContent = 'Twoja kolekcja';
+    p.textContent = 'Zapisuje się w tej przeglądarce. Link zawiera cały jej stan, więc po zmianach wyślij nowy.';
+    if (document.activeElement !== $('#me-name')) $('#me-name').value = me.name || '';
+    $('#share-link').textContent = 'Kopiuj link do mojej kolekcji';
+  } else if (VIEW.who === 'owner') {
+    h.textContent = 'Kolekcja strony';
+    p.textContent = 'To kolekcja Czekoloczka. Chcesz zaznaczać własne duszki i porównać się ze znajomymi? Zacznij własną kolekcję, zapisze się w tej przeglądarce.';
+    $('#share-link').textContent = 'Kopiuj link do tej kolekcji';
+  } else {
+    h.textContent = 'Kolekcja: ' + VIEW.name;
+    p.textContent = 'To podgląd kolekcji z linku. Zmiany pojawią się tu dopiero wtedy, gdy dostaniesz nowy link.';
+    $('#share-link').textContent = 'Kopiuj link do tej kolekcji';
+  }
+  renderSquadTable();
+};
+const applyView = () => {
+  const st = curState(); levels = st.levels; gold = st.gold; prog = st.prog;
+  document.body.dataset.view = VIEW.who;
+  shelfSig = '';
+  renderWho(); render(); renderGoldAll(); renderSquad(); renderSync();
+};
+const switchTo = val => {
+  if (val === 'owner') VIEW = {who:'owner'};
+  else if (val === 'me') { if (!me) me = Object.assign(cleanState({}), {name:'', at:0}); VIEW = {who:'me'}; }
+  else if (val === 'link' && LINKVIEW) VIEW = LINKVIEW;
+  else if (val.startsWith('f:')) {
+    const q = squad.find(x => x.id === val.slice(2)); if (!q) return;
+    try { VIEW = {who:'friend', name:q.name, state:decodeState(q.code), code:q.code, id:q.id, at:q.at}; } catch (e) { return; }
+  } else return;
+  saveUi(); applyView();
+};
+const addFriend = (code, name, state) => {
+  const have = squad.find(q => q.code === code);
+  if (have) return have;
+  const q = {id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name:name || 'Znajomy ' + (squad.length + 1), code, at:Date.now()};
+  squad.push(q); if (squad.length > 12) squad.shift(); saveSquad();
+  return q;
+};
+$('#who-sel').addEventListener('change', e => switchTo(e.target.value));
+$('#me-name').addEventListener('input', e => { if (VIEW.who !== 'me') return; me.name = e.target.value.slice(0, 32); saveMe(); renderWho(); renderSquadTable(); });
+$('#start-me').addEventListener('click', () => switchTo('me'));
+$('#share-link').addEventListener('click', async e => {
+  const btn = e.currentTarget, url = linkFor(curState(), viewName()), out = $('#share-out');
+  out.hidden = false; out.value = url;
+  const ok = await copyText(url);
+  if (!ok) { out.focus(); out.select(); }
+  flash(btn, ok ? 'Skopiowano link' : 'Skopiuj link z pola niżej');
+});
+$('#sq-add').addEventListener('click', () => {
+  const msg = $('#sq-msg'), val = $('#sq-link').value.trim();
+  let lk = null; try { lk = parseLink(val); } catch (e) {}
+  if (!lk) { msg.textContent = 'To nie wygląda na link do kolekcji. Powinien zawierać #k=.'; return; }
+  const q = addFriend(lk.code, lk.name, lk.state);
+  $('#sq-link').value = ''; msg.textContent = 'W drużynie: ' + q.name + '.';
+  renderWho(); renderSquadTable();
+});
 
 document.addEventListener('click', e => {
   const t = e.target;
@@ -1296,6 +1668,13 @@ document.addEventListener('click', e => {
   const nav = t.closest('[data-nav]');
   if (nav) { step(Number(nav.dataset.nav)); return; }
   if (t.closest('[data-close]')) { closeModal(); return; }
+  const gtb = t.closest('.gt');
+  if (gtb) { setGold(gtb.dataset.g, gtb.getAttribute('aria-pressed') !== 'true'); const again = document.querySelector('.gt[data-g="' + gtb.dataset.g + '"]'); if (again) again.focus(); return; }
+  const wb = t.closest('[data-who]');
+  if (wb) { switchTo(wb.dataset.who); return; }
+  const sd = t.closest('[data-sqdel]');
+  if (sd) { const id = sd.dataset.sqdel; squad = squad.filter(q => q.id !== id); saveSquad(); if (VIEW.who === 'friend' && VIEW.id === id) switchTo('owner'); else { renderWho(); renderSquadTable(); } return; }
+  if (t.closest('[data-addview]') && VIEW.who === 'friend') { const q = addFriend(VIEW.code, VIEW.name, VIEW.state); VIEW.id = q.id; if (LINKVIEW) LINKVIEW.id = q.id; renderWho(); renderSquad(); return; }
   const pin = t.closest('[data-pin]');
   if (pin) { selectPin(pin.dataset.pin, true); return; }
   const go = t.closest('[data-goto]');
@@ -1313,6 +1692,11 @@ document.addEventListener('click', e => {
     saveUi(); render();
   }
 });
+document.addEventListener('change', e => {
+  const sel = e.target.closest && e.target.closest('select[data-prog]');
+  if (sel) setProg(sel.dataset.prog, Number(sel.value));
+});
+window.addEventListener('hashchange', () => { if (readHash()) applyView(); });
 document.addEventListener('keydown', e => {
   if (!openKey) return;
   if (e.key === 'Escape') closeModal();
@@ -1349,7 +1733,7 @@ $('#p-undo').addEventListener('click', e => {
   const btn = e.currentTarget;
   if (Date.now() - undoArmed > 3000) { undoArmed = Date.now(); flash(btn, 'Na pewno? Kliknij jeszcze raz'); return; }
   undoArmed = 0; clearTimeout(btn._f); btn.textContent = btn.dataset.t || btn.textContent;
-  levels = Object.assign({}, FILE.levels); persist(); render();
+  ownerState = copyState(FILE); persist(); applyView();
 });
 
 /* Karta przechyla się za kursorem, a odblask idzie za nim po folii. */
@@ -1419,7 +1803,8 @@ const drawHero = () => {
 let rz = 0;
 window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawHero, 120); });
 
-render(); tick(); setInterval(tick, 30000);
+if (!readHash() && ui.who === 'me' && me) VIEW = {who:'me'};
+applyView(); tick(); setInterval(tick, 30000);
 drawHero(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawHero);
 window.addEventListener('load', drawHero);
 renderSync();

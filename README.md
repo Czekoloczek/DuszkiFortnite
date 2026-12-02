@@ -14,7 +14,11 @@ Stan, który widzi każdy odwiedzający, jest w pliku [`kolekcja.js`](kolekcja.j
 2. Pod filtrami albumu pojawi się ramka z przyciskiem **Kopiuj plik kolekcji**. Kliknij go.
 3. Otwórz `kolekcja.js` w edytorze GitHuba (przycisk **Otwórz kolekcja.js na GitHubie**), zaznacz wszystko, wklej i zatwierdź. Po około minucie, gdy GitHub opublikuje zmianę, odśwież stronę: ramka zniknie, a nowy stan zobaczy każdy.
 
-Plik można też poprawić ręcznie: `1` to mam, `5` to opanowany, brak wpisu to nie mam.
+Plik można też poprawić ręcznie. Ma trzy części: `levels` to duszki (`1` mam, `5` opanowany, brak wpisu nie mam), `gold` to złote nagrody Treasure Hunt, które masz, a `prog` to poziom posiadanego duszka od 2 do 4.
+
+## Kolekcje znajomych
+
+Każdy może w nagłówku strony przełączyć się na „Moja kolekcja” i zaznaczać swoje duszki, złote nagrody i poziomy. Taka kolekcja zapisuje się w przeglądarce. W sekcji „Drużyna” jest przycisk, który kopiuje link z całym stanem kolekcji (np. `https://fortnite.pierdolnik.xyz/#k=…&n=Kuba`). Kto otworzy link, zobaczy tę kolekcję do podglądu i może dodać ją do drużyny, a tabela pokaże, kto ma które warianty. Link to zdjęcie stanu, więc po zmianach trzeba wysłać nowy.
 
 ## Pliki
 
