@@ -4,6 +4,6 @@
    ownerId: opcjonalnie ID Twojego konta (15 znaków, widać je na stronie po zalogowaniu, w sekcji Drużyna). Wtedy kolekcja strony
    zapisuje się na Twoim koncie i nie trzeba już ręcznie podmieniać kolekcja.js. */
 window.DUSZKI_KONFIG = {
-  pocketbaseUrl: "",
+  pocketbaseUrl: "https://pb.pierdolnik.xyz",
   ownerId: ""
 };
