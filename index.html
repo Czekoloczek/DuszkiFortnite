@@ -1034,7 +1034,7 @@ const KONF = (() => {
   const k = window.DUSZKI_KONFIG || {}, url = String(k.supabaseUrl || '').trim().replace(/\/+$/, ''), key = String(k.supabaseKey || '').trim(), own = String(k.ownerId || '').trim().toLowerCase();
   return /^https:\/\/[a-z0-9.-]+$/i.test(url) && key ? {url, key, owner:/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(own) ? own : ''} : null;
 })();
-const ACC = {sb:null, user:null, name:'', avatar:'', state:'off', msg:'', saving:false, busy:false, again:false, queued:false, ready:false, retry:0, fails:0, timer:0, base:null, seenAt:'', down:false, live:{}, dead:{}};
+const ACC = {sb:null, user:null, name:'', avatar:'', state:'off', msg:'', saving:false, busy:false, again:false, queued:false, ready:false, retry:0, fails:0, timer:0, loadSeq:0, loadTimer:0, base:null, seenAt:'', down:false, live:{}, dead:{}};
 const isOwnerAcc = () => !!(ACC.user && KONF && KONF.owner && ACC.user.id === KONF.owner);
 /* Kopia kolekcji konta w tej przeglądarce (z ID konta, ostatnio zsynchronizowanym stanem i czasem z bazy). Zwykła "moja" kolekcja bez konta leży osobno. */
 const loadAccCopy = uid => {
@@ -1807,15 +1807,18 @@ const acctPull = async () => {
   if (canon(merged) !== canon(srv)) acctQueue(0); else renderSync();
 };
 const acctLoad = async () => {
+  clearTimeout(ACC.loadTimer);
   const u = ACC.user;
   if (!u) return;
-  const owner = isOwnerAcc(), r = await readRow(owner ? KONF.owner : u.id);
-  if (ACC.user !== u) return;
+  /* Supabase po logowaniu zgłasza sesję kilka razy (SIGNED_IN, INITIAL_SESSION), za każdym razem z nowym obiektem użytkownika,
+     więc liczy się ID konta i numer wczytania, nie sam obiekt. */
+  const seq = ++ACC.loadSeq, owner = isOwnerAcc(), r = await readRow(owner ? KONF.owner : u.id);
+  if (seq !== ACC.loadSeq || !ACC.user || ACC.user.id !== u.id) return;
   if (!r.ok) {
     ACC.retry++;
     ACC.msg = owner ? 'Nie udało się wczytać kolekcji strony z konta. Ponawiam.' : 'Nie udało się wczytać kolekcji z konta. Ponawiam.';
     renderSync();
-    setTimeout(acctLoad, Math.min(60000, 2000 * Math.pow(2, ACC.retry)));
+    ACC.loadTimer = setTimeout(acctLoad, Math.min(60000, 2000 * Math.pow(2, ACC.retry)));
     return;
   }
   ACC.retry = 0; ACC.msg = '';
@@ -1851,7 +1854,7 @@ const onSession = async session => {
   if (!u) {
     const was = !!ACC.user;
     const dirty = was && (ACC.saving || (me && me.uid && ACC.base && canon(me) !== canon(ACC.base)));
-    clearTimeout(ACC.timer);
+    clearTimeout(ACC.timer); clearTimeout(ACC.loadTimer); ACC.loadSeq++;
     Object.assign(ACC, {user:null, state:'off', saving:false, queued:false, again:false, ready:false, fails:0, base:null, seenAt:''});
     if (was && !dirty) { try { localStorage.removeItem(LS_ME_ACC); } catch (e) {} }
     if (me && me.uid) { me = loadMeLS(LS_ME); if (VIEW.who === 'me' && !me) VIEW = {who:'owner'}; applyView(); }
