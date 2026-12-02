@@ -1758,10 +1758,11 @@ const acctFlush = async () => {
   if (!ACC.user || !ACC.sb || !ACC.ready) { ACC.saving = false; renderSync(); return; }
   if (ACC.busy) { ACC.again = true; return; }
   ACC.busy = true;
-  const owner = isOwnerAcc(), uid = ACC.user.id;
+  const owner = isOwnerAcc(), uid = ACC.user.id, gone = {}, same = () => !!(ACC.user && ACC.user.id === uid && ACC.ready);
   let error = null;
   try {
     const r = await readRow(uid);
+    if (!same()) throw gone;
     if (!r.ok) throw new Error('odczyt');
     let st = copyState(accTarget());
     if (r.data && r.data.updated_at !== ACC.seenAt && (!owner || isSiteRow(r.data))) {
@@ -1770,12 +1771,15 @@ const acctFlush = async () => {
     }
     const row = {user_id:uid, nazwa:owner ? OWNER_NAME : cut32(me.name || ACC.name), dane:Object.assign({levels:st.levels, gold:st.gold, prog:st.prog}, owner ? {strona:true} : {}), publiczna:true};
     const w = await ACC.sb.from('kolekcje').upsert(row, {onConflict:'user_id'}).select('updated_at').single();
+    if (!same()) throw gone;
     if (w.error) throw w.error;
     ACC.seenAt = w.data && w.data.updated_at || ''; ACC.base = copyState(st);
     if (owner) { Object.assign(FILE, copyState(st), {at:Date.parse(ACC.seenAt) || Date.now(), ok:true, src:'konto'}); if (!ACC.again) { localAt = 0; try { localStorage.removeItem(LS_DATA); } catch (e) {} } }
     else writeAccCopy();
   } catch (e) { error = e; }
   ACC.busy = false;
+  /* Wylogowanie albo inne konto w trakcie zapisu: nie ruszaj już niczego lokalnie. Kopia konta zostaje w przeglądarce i połączy się przy następnym logowaniu. */
+  if (error === gone) { ACC.again = false; return; }
   if (error) { ACC.saving = false; ACC.msg = 'Nie zapisano na koncie. Zmień coś, żeby spróbować ponownie.'; }
   else if (!ACC.again) { ACC.saving = false; ACC.msg = ''; }
   renderSync();
@@ -1784,8 +1788,9 @@ const acctFlush = async () => {
 /* Po powrocie do karty: pobierz zmiany z innych urządzeń i połącz je z lokalnymi. */
 const acctPull = async () => {
   if (!ACC.user || !ACC.ready || ACC.busy || ACC.saving) return;
-  const owner = isOwnerAcc(), r = await readRow(ACC.user.id);
-  if (!r.ok || !r.data || r.data.updated_at === ACC.seenAt || (owner && !isSiteRow(r.data)) || ACC.busy || ACC.saving) return;
+  const owner = isOwnerAcc(), uid = ACC.user.id, seen = ACC.seenAt, r = await readRow(uid);
+  if (!ACC.user || ACC.user.id !== uid || !ACC.ready || ACC.seenAt !== seen || ACC.busy || ACC.saving) return;
+  if (!r.ok || !r.data || r.data.updated_at === ACC.seenAt || (owner && !isSiteRow(r.data))) return;
   const srv = rowState(r.data), merged = merge3(ACC.base, copyState(accTarget()), srv);
   ACC.seenAt = r.data.updated_at; ACC.base = copyState(srv);
   if (owner) Object.assign(FILE, copyState(srv), {at:Date.parse(r.data.updated_at) || Date.now(), ok:true, src:'konto'});
@@ -1815,7 +1820,7 @@ const acctLoad = async () => {
   } else {
     const srv = data ? rowState(data) : null, acc = loadAccCopy(u.id);
     let st, name;
-    if (acc) { st = merge3(acc.base || srv || cleanState({}), acc, srv || cleanState({})); name = acc.name || (data && data.nazwa) || ACC.name; }
+    if (acc) { st = merge3(acc.base || srv || cleanState({}), acc, srv || acc.base || cleanState({})); name = acc.name || (data && data.nazwa) || ACC.name; }
     else if (srv && !isEmpty(srv)) { st = srv; name = data.nazwa || ACC.name; }
     else {
       const anon = loadMeLS(LS_ME);
