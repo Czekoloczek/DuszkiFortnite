@@ -17,7 +17,7 @@ Logowanie i bazę obsługuje [Supabase](https://supabase.com), na darmowym plani
    - **Database password**: kliknij **Generate a password** i zapisz hasło u siebie, strona go nie potrzebuje;
    - **Data access**: **Enable Data API** zostaw zaznaczone, bo przez nie strona czyta i zapisuje kolekcje. **Grant API access to new tables automatically** może zostać odznaczone, bo `supabase.sql` sam daje dostęp do swojej tabeli. **Enable RLS on new tables automatically** warto zaznaczyć;
    - **Postgres Type**: zostaw domyślny **Postgres**.
-2. Kliknij w projekcie przycisk **Connect**. Pokaże **Project URL** (np. `https://abcdefghijklmnop.supabase.co`) i klucz **publishable**. Klucze są też w **Project Settings → API Keys** (publishable, albo anon w zakładce Legacy API Keys). Ten klucz jest jawny z założenia. Nie używaj klucza `secret` ani `service_role`.
+2. Kliknij w projekcie przycisk **Connect**. Okno pokazuje instrukcję dla Next.js, ale niczego nie instaluj ani nie dodawaj plików. Potrzebne są tylko dwie wartości z zakładki `.env.local`: `NEXT_PUBLIC_SUPABASE_URL` to adres projektu (np. `https://abcdefghijklmnop.supabase.co`), a `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to klucz publishable (zaczyna się od `sb_publishable_`). Klucze są też w **Project Settings → API Keys**. Klucz publishable jest jawny z założenia. Nie używaj klucza `secret` (`sb_secret_…`) ani `service_role`.
 
 ### 2. Aplikacja na Discordzie
 
