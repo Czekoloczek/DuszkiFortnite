@@ -1005,6 +1005,8 @@ const FILE = (() => {
   if (!k || typeof k !== 'object' || !k.levels || typeof k.levels !== 'object') return Object.assign(cleanState({}), {at:0, ok:false, why:'Plik kolekcja.js ma zły format, kolekcja jest pusta'});
   return Object.assign(cleanState(k), {at:typeof k.updatedAt === 'string' ? Date.parse(k.updatedAt) || 0 : 0, ok:true});
 })();
+/* Stan z kolekcja.js przy wczytaniu strony: na nim powstały zmiany właściciela zrobione, zanim konto się wczytało. */
+const FILE0 = copyState(FILE), FILE0_AT = FILE.at;
 let ownerState = copyState(FILE), localAt = 0, localBase = null, stored = true;
 const loadOverlay = drop => {
   ownerState = copyState(FILE); localAt = 0; localBase = null;
@@ -1836,7 +1838,7 @@ const acctLoad = async () => {
     ACC.seenAt = srvAt; ACC.base = srv ? copyState(srv) : cleanState({});
     /* Niezapisane zmiany z tej przeglądarki z zapamiętaną bazą łączą się z tym, co jest teraz na koncie. Bez bazy wygrywa nowszy stan. */
     let push;
-    if (hasSrv && localAt && localBase) { ownerState = merge3(localBase, ownerState, srv); push = canon(ownerState) !== canon(srv); }
+    if (hasSrv && localAt && (localBase || !(FILE0_AT > srvT))) { ownerState = merge3(localBase || FILE0, ownerState, srv); push = canon(ownerState) !== canon(srv); }
     else push = !hasSrv || localAt > srvT || (FILE.src !== 'konto' && FILE.at > srvT);
     if (push) { ACC.ready = true; acctQueue(0); }
     else { Object.assign(FILE, copyState(srv), {at:srvT, ok:true, src:'konto'}); ownerState = copyState(srv); localAt = 0; localBase = null; try { localStorage.removeItem(LS_DATA); } catch (e) {} ACC.ready = true; }
@@ -2005,7 +2007,12 @@ const applyView = () => {
 };
 const switchTo = val => {
   if (val === 'owner') VIEW = {who:'owner'};
-  else if (val === 'me') { if (isOwnerAcc()) VIEW = {who:'owner'}; else { if (!me) me = Object.assign(cleanState({}), {name:ACC.user ? ACC.name : '', at:0}); VIEW = {who:'me'}; } }
+  else if (val === 'me') {
+    if (isOwnerAcc()) VIEW = {who:'owner'};
+    /* Konto jeszcze się wczytuje: kolekcja konta otworzy się sama, gdy będzie gotowa (bez zakładania kolekcji bez konta). */
+    else if (!me && ACC.user && !ACC.ready) { ACC.fresh = true; renderWho(); const el = $('#sync'); el.textContent = 'Wczytuję Twoją kolekcję z konta, otworzy się sama…'; el.dataset.s = ''; return; }
+    else { if (!me) me = Object.assign(cleanState({}), {name:'', at:0}); VIEW = {who:'me'}; }
+  }
   else if (val === 'link' && LINKVIEW) VIEW = LINKVIEW;
   else if (val.startsWith('f:')) {
     const q = squad.find(x => x.id === val.slice(2)); if (!q) return;
@@ -2106,11 +2113,20 @@ window.addEventListener('storage', e => {
   const k = e.key;
   if (k !== null && ![LS_ME, LS_ME_ACC, LS_SQUAD, LS_DATA].includes(k)) return;
   if (k === null || k === LS_ME || k === LS_ME_ACC) {
-    if (ACC.user && ACC.ready && !isOwnerAcc()) { const a = loadAccCopy(ACC.user.id); if (a) { me = a; if (a.base) ACC.base = a.base; if (a.seenAt) ACC.seenAt = a.seenAt; } }
+    /* Kopia konta zmieniona w innej karcie: ta karta bierze ją także wtedy, gdy jej konto jeszcze się wczytuje, żeby następny zapis jej nie nadpisał. */
+    if (ACC.user && !isOwnerAcc() && (ACC.ready || (me && me.uid === ACC.user.id))) { const a = loadAccCopy(ACC.user.id); if (a) { me = a; if (ACC.ready) { if (a.base) ACC.base = a.base; if (a.seenAt) ACC.seenAt = a.seenAt; } } }
     else if (!ACC.user) me = me && me.uid ? loadAccCopy(me.uid) || loadMeLS() : loadMeLS();
   }
   if (k === null || k === LS_SQUAD) squad = loadSquadLS();
-  if (k === null || k === LS_DATA) loadOverlay(false);
+  if (k === null || k === LS_DATA) {
+    /* Właściciel w kilku kartach: kopia zapasowa z innej karty przychodzi z bazą, a następny zapis łączy ją z kontem.
+       Gdy inna karta zapisała i usunęła kopię, ta karta pobiera zapisany stan z konta zamiast wracać do swojego starszego stanu. */
+    if (isOwnerAcc() && ACC.ready) {
+      let c = null; try { c = JSON.parse(localStorage.getItem(LS_DATA) || 'null'); } catch (e) {}
+      if (c && c.levels) { loadOverlay(false); if (localBase) ACC.base = copyState(localBase); ACC.seenAt = ''; }
+      else { localAt = 0; localBase = null; ACC.seenAt = ''; acctPull(); }
+    } else loadOverlay(false);
+  }
   if (VIEW.who === 'me' && !me) VIEW = {who:'owner'};
   if (VIEW.who === 'friend' && VIEW.id && !squad.some(q => q.id === VIEW.id)) VIEW.id = null;
   if (LINKVIEW && LINKVIEW.id && !squad.some(q => q.id === LINKVIEW.id)) LINKVIEW.id = null;
