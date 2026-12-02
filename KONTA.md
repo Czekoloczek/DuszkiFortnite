@@ -19,14 +19,14 @@ Logowanie i bazę obsługuje [Supabase](https://supabase.com), na darmowym plani
 
 1. Wejdź na [discord.com/developers/applications](https://discord.com/developers/applications) i kliknij **New Application** (np. „Duszki”).
 2. W **OAuth2 → Redirects** dodaj adres zwrotny z Supabase. Znajdziesz go w Supabase w **Authentication → Sign In / Providers → Discord** jako **Callback URL**. Wygląda tak: `https://abcdefghijklmnop.supabase.co/auth/v1/callback`. Zapisz zmiany.
-3. Skopiuj **Client ID** i **Client Secret** (w **OAuth2**).
+3. Skopiuj **Client ID** i **Client Secret** (w **OAuth2**). Sekret pokaże się po kliknięciu **Reset Secret**. Discord pokazuje go tylko raz, więc od razu wklej go w Supabase (krok 3).
 
 ### 3. Discord w Supabase
 
 1. W Supabase: **Authentication → Sign In / Providers → Discord**. Włącz, wklej Client ID i Client Secret, zapisz.
 2. **Authentication → URL Configuration**:
    - **Site URL**: `https://fortnite.pierdolnik.xyz`
-   - **Redirect URLs**: dodaj `https://fortnite.pierdolnik.xyz/`
+   - **Redirect URLs**: dodaj `https://fortnite.pierdolnik.xyz/**` (gwiazdki obejmują każdą stronę w domenie, np. `/index.html`)
 
 ### 4. Tabela
 
@@ -59,7 +59,7 @@ Zatwierdź zmianę. Po minucie lub dwóch, gdy GitHub opublikuje zmianę, na str
 - **Kilka urządzeń:** przy zapisie i po powrocie do karty strona łączy zmiany. Co zmieniono na tym urządzeniu, wygrywa tutaj, a resztę bierze z konta.
 - **Nieudany zapis:** zmiany czekają w przeglądarce, a strona sama ponawia zapis przez około dwie minuty. Potem prosi, żeby coś zmienić albo odświeżyć stronę. Zapisane w przeglądarce zmiany trafią na konto przy następnym udanym zapisie.
 - **Pierwsze logowanie:** jeśli konto nie ma jeszcze kolekcji, a w przeglądarce jest zaznaczona „Moja kolekcja”, strona zapyta, czy ją przenieść. Bez zgody nic nie przenosi.
-- **Wylogowanie** usuwa z przeglądarki kopię kolekcji konta (zostaje na koncie) i przywraca kolekcję zaznaczoną bez logowania, jeśli była.
-- **Darmowy plan Supabase** może wstrzymać projekt po dłuższym braku ruchu. Wtedy wznawiasz go w panelu Supabase. Dopóki projekt stoi, logowanie i linki `#u=` nie działają (przycisk logowania nadal widać), a odwiedzający widzą kolekcję strony z `kolekcja.js`.
+- **Wylogowanie** działa tylko na tym urządzeniu, telefon i inne przeglądarki zostają zalogowane. Usuwa z przeglądarki kopię kolekcji konta (zostaje na koncie) i przywraca kolekcję zaznaczoną bez logowania, jeśli była. Jeśli jakaś zmiana nie zdążyła się zapisać, kopia zostaje i połączy się z kontem przy następnym logowaniu.
+- **Darmowy plan Supabase** wstrzymuje projekt po około tygodniu bez ruchu. Wtedy wznawiasz go w panelu Supabase. Dopóki projekt stoi, logowanie i linki `#u=` nie działają (przycisk logowania nadal widać), a odwiedzający widzą kolekcję strony z `kolekcja.js`.
 - **Wyłączenie kont:** wyczyść pola w `konfiguracja.js`.
 - **Biblioteka Supabase** ładuje się z jsDelivr w przypiętej wersji 2.119.0, z sumą kontrolną. Przeglądarka odrzuci plik, gdyby ktoś go podmienił.
