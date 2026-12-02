@@ -1,6 +1,6 @@
 # Duszki Czekoloczka
 
-Album duszków (Sprites) z Fortnite: kolekcja z mini-sezonu Treasure Hunters, szanse na drop z plików gry i plan łowów na ostatnie dni sezonu. Sezony 3 i 4 są w albumie jako archiwum.
+Album duszków (Sprites) z Fortnite: kolekcja z mini-sezonu Treasure Hunters, szanse na drop z plików gry, plan łowów na ostatnie dni sezonu, mapa wyspy z bossami i złote dropy z Treasure Hunt (szanse, nagrody tygodni, plan 5 grudnia). Sezony 3 i 4 są w albumie jako archiwum.
 
 Strona: **https://fortnite.pierdolnik.xyz/**
 
@@ -27,6 +27,8 @@ Plik można też poprawić ręcznie: `1` to mam, `5` to opanowany, brak wpisu to
 
 - Wagi pul i szanse: [Royal Arena](https://royal-arena.net/sprites), wersja gry 43.11.
 - Grafiki, koszty, źródła i terminy: [Fortnite Wiki](https://fortnite.weirdgloop.org/w/Sprites).
+- Złote dropy: [Treasure Hunt](https://fortnite.weirdgloop.org/w/Treasure_Hunt) (szanse według Epic Games), [Power Hours](https://fortnite.weirdgloop.org/w/Power_Hours), [Treasure Hunters Weeks](https://fortnite.weirdgloop.org/w/Treasure_Hunters_Weeks).
+- Mapa: obraz wyspy i współrzędne z [fortnite-api.com](https://fortnite-api.com/), punkty z [interaktywnej mapy Fortnite Wiki](https://fortnite.weirdgloop.org/w/Crossbones_Isle/Maps).
 - Stan kolekcji z 1 grudnia 2026: [fortnite.gg](https://fortnite.gg/sprites?id=270842).
 - Kolory: paleta [Evergarden](https://github.com/everviolet/nvim), wariant Winter.
 
