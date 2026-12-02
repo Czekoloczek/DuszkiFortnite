@@ -28,6 +28,7 @@ Plik można też poprawić ręcznie: `1` to mam, `5` to opanowany, brak wpisu to
 - Wagi pul i szanse: [Royal Arena](https://royal-arena.net/sprites), wersja gry 43.11.
 - Grafiki, koszty, źródła i terminy: [Fortnite Wiki](https://fortnite.weirdgloop.org/w/Sprites).
 - Stan kolekcji z 1 grudnia 2026: [fortnite.gg](https://fortnite.gg/sprites?id=270842).
+- Kolory: paleta [Evergarden](https://github.com/everviolet/nvim), wariant Winter.
 
 ## Licencja
 
