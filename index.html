@@ -929,7 +929,7 @@ const renderSync = () => {
     $('#pending-t').textContent = (stored
       ? 'Masz ' + n + ' ' + plural(n, 'zmianę zapisaną', 'zmiany zapisane', 'zmian zapisanych') + ' tylko w tej przeglądarce.'
       : 'Masz ' + n + ' ' + plural(n, 'zmianę', 'zmiany', 'zmian') + ', ale przeglądarka blokuje pamięć strony, więc znikną po zamknięciu karty.') +
-      ' Nikt inny ich nie widzi. Jeśli to Twoja strona, opublikuj je: skopiuj plik kolekcji i wklej go w miejsce kolekcja.js w repozytorium.';
+      ' Nikt inny tego nie widzi. Jeśli to Twoja strona, opublikuj je: skopiuj plik kolekcji i wklej go w miejsce kolekcja.js w repozytorium.';
   } else if (FILE.ok) { el.textContent = 'Stan kolekcji z repozytorium' + (FILE.at ? ': ' + when(FILE.at) : ''); el.dataset.s = 'ok'; }
   else { el.textContent = 'Nie wczytał się plik kolekcja.js, kolekcja jest pusta'; el.dataset.s = 'warn'; }
 };
