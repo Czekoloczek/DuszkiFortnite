@@ -1025,19 +1025,21 @@ const loadSquadLS = () => {
   let squad = [];
   try {
   const q = JSON.parse(localStorage.getItem(LS_SQUAD) || '[]');
-  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  const UUID = /^[a-z0-9]{15}$/;
   if (Array.isArray(q)) squad = q.filter(x => x && (typeof x.code === 'string' || (typeof x.uid === 'string' && UUID.test(x.uid)))).slice(0, 12).map(x => Object.assign({id:String(x.id || '').slice(0, 24) || Math.random().toString(36).slice(2, 10), name:cut32(x.name || 'Znajomy'), at:Number(x.at) || 0}, x.uid && UUID.test(x.uid) ? {uid:x.uid} : {code:String(x.code).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 600)}));
   } catch (e) {}
   return squad;
 };
 let squad = loadSquadLS();
 let VIEW = {who:'owner'}, LINKVIEW = null;
-/* Konta przez Discord (Supabase). Włączone tylko, gdy konfiguracja.js ma adres projektu i klucz publiczny. */
+/* Konta przez Discord (PocketBase na własnym serwerze). Włączone tylko, gdy konfiguracja.js ma adres serwera.
+   Adres musi być https (http tylko dla 127.0.0.1 i localhost, do testów). */
 const KONF = (() => {
-  const k = window.DUSZKI_KONFIG || {}, url = String(k.supabaseUrl || '').trim().replace(/\/+$/, ''), key = String(k.supabaseKey || '').trim(), own = String(k.ownerId || '').trim().toLowerCase();
-  return /^https:\/\/[a-z0-9.-]+$/i.test(url) && key ? {url, key, owner:/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(own) ? own : ''} : null;
+  const k = window.DUSZKI_KONFIG || {}, url = String(k.pocketbaseUrl || '').trim().replace(/\/+$/, ''), own = String(k.ownerId || '').trim().toLowerCase();
+  const ok = /^https:\/\/[a-z0-9.-]+(:\d+)?(\/[A-Za-z0-9._~\/-]*)?$/i.test(url) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/i.test(url);
+  return ok ? {url, owner:/^[a-z0-9]{15}$/.test(own) ? own : ''} : null;
 })();
-const ACC = {sb:null, user:null, name:'', avatar:'', state:'off', msg:'', saving:false, busy:false, again:false, queued:false, ready:false, retry:0, fails:0, gen:0, timer:0, loadSeq:0, loadTimer:0, base:null, baseName:null, seenAt:'', down:false, live:{}, dead:{}};
+const ACC = {pb:null, user:null, name:'', avatar:'', state:'off', msg:'', saving:false, busy:false, again:false, queued:false, ready:false, retry:0, fails:0, gen:0, timer:0, loadSeq:0, loadTimer:0, base:null, baseName:null, seenAt:'', down:false, live:{}, dead:{}};
 const isOwnerAcc = () => !!(ACC.user && KONF && KONF.owner && ACC.user.id === KONF.owner);
 /* Kopia kolekcji konta w tej przeglądarce (z ID konta, ostatnio zsynchronizowanym stanem i czasem z bazy). Zwykła "moja" kolekcja bez konta leży osobno. */
 const loadAccCopy = uid => {
@@ -1046,7 +1048,9 @@ const loadAccCopy = uid => {
   try { const raw = JSON.parse(localStorage.getItem(LS_ME_ACC)); m.base = raw.base ? cleanState(raw.base) : null; m.seenAt = typeof raw.seenAt === 'string' ? raw.seenAt : ''; m.baseName = typeof raw.baseName === 'string' ? raw.baseName : null; } catch (e) {}
   return m;
 };
-try { if (KONF && localStorage.getItem('sb-' + new URL(KONF.url).hostname.split('.')[0] + '-auth-token')) { const a = loadAccCopy(); if (a) me = a; } } catch (e) {}
+/* Zapamiętana sesja PocketBase: od razu pokaż kopię kolekcji tego konta (sesję serwer potwierdzi chwilę później). */
+const LS_PB = 'pocketbase_auth';
+try { if (KONF) { const ses = JSON.parse(localStorage.getItem(LS_PB) || 'null'), id = ses && ses.token && ses.record && ses.record.id; if (id) { const a = loadAccCopy(id); if (a) me = a; } } } catch (e) {}
 let levels = ownerState.levels, gold = ownerState.gold, prog = ownerState.prog;
 const curState = () => VIEW.who === 'me' ? me : VIEW.who === 'friend' ? VIEW.state : ownerState;
 const editable = () => VIEW.who !== 'friend';
@@ -1378,7 +1382,7 @@ const renderSync = () => {
 };
 const saveMe = () => {
   me.at = Date.now();
-  /* Kopia konta (me.uid) zawsze idzie do swojego miejsca, także zanim Supabase potwierdzi sesję. Dopóki konto się nie wczytało,
+  /* Kopia konta (me.uid) zawsze idzie do swojego miejsca, także zanim serwer kont potwierdzi sesję. Dopóki konto się nie wczytało,
      zostaje zapisana wcześniej baza scalania i czas z bazy, inaczej scalanie wzięłoby całą kopię za zmiany z tej przeglądarki. */
   const live = !!(me.uid && ACC.user && ACC.user.id === me.uid && ACC.ready), prev = me.uid && !live ? loadAccCopy(me.uid) : null;
   try {
@@ -1658,8 +1662,8 @@ const parseLink = str => {
   let name = '';
   try { name = nm ? decodeURIComponent(nm[1].replace(/\+/g, ' ')) : ''; } catch (e) {}
   name = cut32(name.trim());
-  const u = /[#&?]u=([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})(?![0-9a-fA-F-])/.exec(s);
-  if (u) return {uid:u[1].toLowerCase(), name};
+  const u = /[#&?]u=([a-z0-9]{15})(?![A-Za-z0-9])/.exec(s);
+  if (u) return {uid:u[1], name};
   const m = /[#&?]k=([A-Za-z0-9_-]+)/.exec(s);
   if (!m) return null;
   return {code:m[1], name, state:decodeState(m[1])};
@@ -1673,7 +1677,7 @@ const readHash = () => {
     const sq = squad.find(q => q.uid === lk.uid), c = ACC.live[lk.uid];
     LINKVIEW = {who:'friend', name:(c && c.name) || (sq && sq.name) || lk.name || 'Znajomy', state:c ? c.state : cleanState({}), uid:lk.uid, id:sq ? sq.id : null, at:c ? c.at : 0, link:true, live:true, loading:!c && !ACC.down && !ACC.dead[lk.uid], missing:!c && (ACC.down || !!ACC.dead[lk.uid])};
     VIEW = LINKVIEW;
-    if (!c && ACC.sb) refreshLive(lk.uid);
+    if (!c && ACC.pb) refreshLive(lk.uid);
     return true;
   }
   const sq = squad.find(q => q.code === lk.code);
@@ -1685,20 +1689,23 @@ const saveSquad = () => { try { localStorage.setItem(LS_SQUAD, JSON.stringify(sq
 const viewName = () => VIEW.who === 'me' ? (me && me.name) || 'Moja kolekcja' : VIEW.who === 'friend' ? VIEW.name : OWNER_NAME;
 const isEmpty = st => !Object.keys(st.levels).length && !Object.keys(st.gold).length;
 
-/* Konta: logowanie przez Discord w Supabase i zapis kolekcji w tabeli kolekcje.
+/* Konta: logowanie przez Discord w PocketBase i zapis kolekcji w tabeli kolekcje (wiersz ma to samo ID co konto).
    Zasady: nic nie zapisuje się, dopóki stan z konta nie zostanie wczytany; przy zapisie i po powrocie do karty zmiany z innych urządzeń
    łączą się z lokalnymi (co się zmieniło tu, wygrywa tu, resztę bierze się z konta); kolekcja strony ma znacznik strona:true. */
-const SB_SRC = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';
-const SB_SRI = 'sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O';
+const PB_SRC = 'https://cdn.jsdelivr.net/npm/pocketbase@0.29.0/dist/pocketbase.umd.js';
+const PB_SRI = 'sha384-UItrc1M+/zfUsKRqPWgUezrxuFV6bCvdLeFP3aj9ZSyErQAWuk/hRkZQCfgXIipd';
+/* Logowanie w toku: stan i weryfikator PKCE do sprawdzenia po powrocie z Discorda. */
 const LS_LOGIN = 'duszki-logowanie';
 const loadSdk = () => new Promise((res, rej) => {
-  if (window.supabase && typeof window.supabase.createClient === 'function') return res();
-  const sc = document.createElement('script'); sc.src = SB_SRC; sc.integrity = SB_SRI; sc.crossOrigin = 'anonymous';
-  sc.onload = () => window.supabase && window.supabase.createClient ? res() : rej(new Error('sdk')); sc.onerror = () => rej(new Error('sdk'));
+  if (typeof window.PocketBase === 'function') return res();
+  const sc = document.createElement('script'); sc.src = PB_SRC; sc.integrity = PB_SRI; sc.crossOrigin = 'anonymous';
+  sc.onload = () => typeof window.PocketBase === 'function' ? res() : rej(new Error('sdk')); sc.onerror = () => rej(new Error('sdk'));
   document.head.appendChild(sc);
 });
-const accName = u => { const m = (u && u.user_metadata) || {}; return cut32(String((m.custom_claims && m.custom_claims.global_name) || m.full_name || m.name || m.user_name || 'Gracz').trim()) || 'Gracz'; };
-const accAvatar = u => { const a = String(((u && u.user_metadata) || {}).avatar_url || ''); return /^https:\/\/cdn\.discordapp\.com\/[A-Za-z0-9_./-]+(\?[A-Za-z0-9=&]*)?$/.test(a) ? a : ''; };
+/* PocketBase podaje czas jako "2026-12-02 18:00:19.033Z"; ze spacją nie każda przeglądarka go odczyta. */
+const pbTime = t => Date.parse(String(t || '').replace(' ', 'T')) || 0;
+const accName = u => cut32(String((u && u.name) || 'Gracz').trim()) || 'Gracz';
+const accAvatar = u => { const a = String((u && u.avatarUrl) || ''); return /^https:\/\/cdn\.discordapp\.com\/[A-Za-z0-9_./-]+(\?[A-Za-z0-9=&]*)?$/.test(a) ? a : ''; };
 const rowState = row => cleanState(row && row.dane);
 const isSiteRow = row => !!(row && row.dane && row.dane.strona === true);
 const canon = st => { const c = cleanState(st), o = {}; for (const part of ['levels', 'gold', 'prog']) o[part] = Object.keys(c[part]).sort().map(k => k + ':' + c[part][k]).join(','); return JSON.stringify(o); };
@@ -1722,18 +1729,26 @@ const renderAcct = () => {
   el.hidden = false;
   if (ACC.state === 'loading') el.innerHTML = '<span class="acct-s">Łączenie z kontem…</span>';
   else if (ACC.user) el.innerHTML = (ACC.avatar ? '<img src="' + esc(ACC.avatar) + '" alt="" width="24" height="24" referrerpolicy="no-referrer">' : '') + '<span class="acct-n">' + esc(ACC.name) + '</span><button type="button" class="linkbtn" data-logout="1">Wyloguj</button>';
-  else el.innerHTML = (ACC.sb ? '<button type="button" class="btn discord" data-login="1">Zaloguj przez Discord</button>' : '') + (ACC.msg ? '<span class="acct-s warn">' + esc(ACC.msg) + '</span>' : '');
+  else el.innerHTML = (ACC.pb ? '<button type="button" class="btn discord" data-login="1">Zaloguj przez Discord</button>' : '') + (ACC.msg ? '<span class="acct-s warn">' + esc(ACC.msg) + '</span>' : '');
 };
 /* Odczyt wiersza: {ok:false} przy błędzie, {ok:true, data} gdy się udało (data = null, gdy wiersza nie ma). */
 const readRow = async uid => {
-  try { const r = await ACC.sb.from('kolekcje').select('nazwa,dane,updated_at').eq('user_id', uid).maybeSingle(); return r.error ? {ok:false} : {ok:true, data:r.data}; } catch (e) { return {ok:false}; }
+  try { const r = await ACC.pb.collection('kolekcje').getOne(uid, {fields:'nazwa,dane,updated'}); return {ok:true, data:{nazwa:r.nazwa, dane:r.dane, updated_at:r.updated}}; }
+  catch (e) { return e && e.status === 404 ? {ok:true, data:null} : {ok:false}; }
+};
+/* Zapis: wiersz istnieje, więc update; nie ma go, więc create z ID konta. Gdy w międzyczasie powstał gdzie indziej, create się nie uda i idzie update. */
+const writeRow = async (uid, body, exists) => {
+  const col = ACC.pb.collection('kolekcje'), opt = {fields:'updated'};
+  if (exists) return col.update(uid, body, opt);
+  try { return await col.create(Object.assign({id:uid, user:uid}, body), opt); }
+  catch (e) { if (e && e.status === 400) return col.update(uid, body, opt); throw e; }
 };
 const fetchLive = async uid => {
-  if (!ACC.sb) return null;
+  if (!ACC.pb) return null;
   const r = await readRow(uid);
   if (!r.ok || !r.data) { ACC.dead[uid] = true; return null; }
   delete ACC.dead[uid];
-  const v = {state:rowState(r.data), name:cut32(String(r.data.nazwa || '').trim()), at:Date.parse(r.data.updated_at) || 0};
+  const v = {state:rowState(r.data), name:cut32(String(r.data.nazwa || '').trim()), at:pbTime(r.data.updated_at)};
   ACC.live[uid] = v;
   return v;
 };
@@ -1745,10 +1760,10 @@ const refreshLive = async uid => {
 };
 /* Dla odwiedzających: kolekcja strony z konta właściciela, tylko oznaczona, niepusta i nowsza niż kolekcja.js. */
 const loadOwnerRow = async () => {
-  if (!ACC.sb || !KONF.owner) return;
+  if (!ACC.pb || !KONF.owner) return;
   const r = await readRow(KONF.owner);
   if (!r.ok || !isSiteRow(r.data)) return;
-  const st = rowState(r.data), at = Date.parse(r.data.updated_at) || 0;
+  const st = rowState(r.data), at = pbTime(r.data.updated_at);
   if (isEmpty(st) || at <= FILE.at || isOwnerAcc()) return;
   Object.assign(FILE, st, {at, ok:true, src:'konto'});
   if (!(localAt > at) && !localBase) { ownerState = copyState(FILE); localAt = 0; try { localStorage.removeItem(LS_DATA); } catch (e) {} }
@@ -1761,7 +1776,7 @@ const applyAccState = st => {
   if (VIEW.who === (isOwnerAcc() ? 'owner' : 'me')) applyView();
 };
 const acctQueue = (delay = 900) => {
-  if (!ACC.user || !ACC.sb) return;
+  if (!ACC.user || !ACC.pb) return;
   ACC.saving = true; ACC.gen++;
   if (!ACC.ready) { ACC.queued = true; renderSync(); return; }
   ACC.msg = '';
@@ -1769,7 +1784,7 @@ const acctQueue = (delay = 900) => {
   renderSync();
 };
 const acctFlush = async () => {
-  if (!ACC.user || !ACC.sb || !ACC.ready) { ACC.saving = false; renderSync(); return; }
+  if (!ACC.user || !ACC.pb || !ACC.ready) { ACC.saving = false; renderSync(); return; }
   if (ACC.busy) { ACC.again = true; return; }
   ACC.busy = true;
   const owner = isOwnerAcc(), uid = ACC.user.id, gone = {}, same = () => !!(ACC.user && ACC.user.id === uid && ACC.ready);
@@ -1784,12 +1799,11 @@ const acctFlush = async () => {
       if (canon(merged) !== canon(st)) { applyAccState(merged); st = merged; }
       if (!owner) { const nm = mergeName(me.name, r.data.nazwa); if (nm !== me.name) { me.name = nm; renderWho(); renderSquad(); } }
     }
-    const row = {user_id:uid, nazwa:owner ? OWNER_NAME : cut32(me.name || ACC.name), dane:Object.assign({levels:st.levels, gold:st.gold, prog:st.prog}, owner ? {strona:true} : {}), publiczna:true};
-    const w = await ACC.sb.from('kolekcje').upsert(row, {onConflict:'user_id'}).select('updated_at').single();
+    const row = {nazwa:owner ? OWNER_NAME : cut32(me.name || ACC.name), dane:Object.assign({levels:st.levels, gold:st.gold, prog:st.prog}, owner ? {strona:true} : {}), publiczna:true};
+    const w = await writeRow(uid, row, !!r.data);
     if (!same()) throw gone;
-    if (w.error) throw w.error;
-    ACC.seenAt = w.data && w.data.updated_at || ''; ACC.base = copyState(st); ACC.baseName = row.nazwa;
-    if (owner) { Object.assign(FILE, copyState(st), {at:Date.parse(ACC.seenAt) || Date.now(), ok:true, src:'konto'}); if (canon(ownerState) === canon(st)) { localAt = 0; localBase = null; try { localStorage.removeItem(LS_DATA); } catch (e) {} } }
+    ACC.seenAt = w && w.updated || ''; ACC.base = copyState(st); ACC.baseName = row.nazwa;
+    if (owner) { Object.assign(FILE, copyState(st), {at:pbTime(ACC.seenAt) || Date.now(), ok:true, src:'konto'}); if (canon(ownerState) === canon(st)) { localAt = 0; localBase = null; try { localStorage.removeItem(LS_DATA); } catch (e) {} } }
     else writeAccCopy();
   } catch (e) { error = e; }
   ACC.busy = false;
@@ -1816,7 +1830,7 @@ const acctPull = async () => {
   if (!r.ok || !r.data || r.data.updated_at === ACC.seenAt || (owner && !isSiteRow(r.data))) return;
   const srv = rowState(r.data), merged = merge3(ACC.base, copyState(accTarget()), srv), nm = owner ? '' : mergeName(me.name, r.data.nazwa);
   ACC.seenAt = r.data.updated_at; ACC.base = copyState(srv);
-  if (owner) Object.assign(FILE, copyState(srv), {at:Date.parse(r.data.updated_at) || Date.now(), ok:true, src:'konto'});
+  if (owner) Object.assign(FILE, copyState(srv), {at:pbTime(r.data.updated_at) || Date.now(), ok:true, src:'konto'});
   applyAccState(merged);
   if (!owner) { const renamed = nm !== r.data.nazwa; me.name = nm; ACC.baseName = typeof r.data.nazwa === 'string' ? r.data.nazwa : ACC.baseName; writeAccCopy(); renderWho(); renderSquad(); if (renamed && canon(merged) === canon(srv)) { acctQueue(0); return; } }
   if (canon(merged) !== canon(srv)) acctQueue(0); else renderSync();
@@ -1825,7 +1839,7 @@ const acctLoad = async () => {
   clearTimeout(ACC.loadTimer);
   const u = ACC.user;
   if (!u) return;
-  /* Supabase po logowaniu zgłasza sesję kilka razy (SIGNED_IN, INITIAL_SESSION), za każdym razem z nowym obiektem użytkownika,
+  /* Sesja bywa zgłaszana kilka razy (zapamiętana, potwierdzona przez serwer, z innej karty), za każdym razem z nowym obiektem konta,
      więc liczy się ID konta i numer wczytania, nie sam obiekt. */
   const seq = ++ACC.loadSeq, owner = isOwnerAcc(), r = await readRow(owner ? KONF.owner : u.id);
   if (seq !== ACC.loadSeq || !ACC.user || ACC.user.id !== u.id) return;
@@ -1839,7 +1853,7 @@ const acctLoad = async () => {
   ACC.retry = 0; ACC.msg = '';
   const data = r.data, srvAt = data ? data.updated_at : '';
   if (owner) {
-    const srv = isSiteRow(data) ? rowState(data) : null, srvT = Date.parse(srvAt) || 0, hasSrv = !!(srv && !isEmpty(srv));
+    const srv = isSiteRow(data) ? rowState(data) : null, srvT = pbTime(srvAt), hasSrv = !!(srv && !isEmpty(srv));
     ACC.seenAt = srvAt; ACC.base = srv ? copyState(srv) : cleanState({});
     /* Niezapisane zmiany z tej przeglądarki z zapamiętaną bazą łączą się z tym, co jest teraz na koncie. Bez bazy wygrywa nowszy stan. */
     let push;
@@ -1885,27 +1899,33 @@ const onSession = async session => {
     renderAcct();
     return;
   }
-  if (ACC.user && ACC.user.id === u.id) { ACC.user = u; return; }
+  if (ACC.user && ACC.user.id === u.id) { ACC.user = u; ACC.name = accName(u); ACC.avatar = accAvatar(u); renderAcct(); return; }
   ACC.user = u; ACC.name = accName(u); ACC.avatar = accAvatar(u); ACC.state = 'on'; ACC.msg = ''; ACC.ready = false; ACC.retry = 0; ACC.fails = 0;
-  if (/[?&]code=/.test(location.search)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
-  try { ACC.fresh = localStorage.getItem(LS_LOGIN) === '1'; localStorage.removeItem(LS_LOGIN); } catch (e) {}
+  ACC.fresh = !!ACC.justIn; ACC.justIn = false;
   renderAcct(); renderSync();
   await acctLoad();
 };
+/* Logowanie: przejście na Discorda i powrót na tę stronę z kodem. Stan i weryfikator PKCE zostają w przeglądarce do sprawdzenia po powrocie. */
 const acctLogin = async () => {
-  if (!ACC.sb) return;
-  try { localStorage.setItem(LS_LOGIN, '1'); } catch (e) {}
-  const {error} = await ACC.sb.auth.signInWithOAuth({provider:'discord', options:{redirectTo:location.origin + location.pathname}});
-  if (error) { ACC.msg = 'Nie udało się zacząć logowania. Spróbuj jeszcze raz.'; renderAcct(); }
+  if (!ACC.pb) return;
+  let p = null;
+  try { const m = await ACC.pb.collection('users').listAuthMethods(); p = m.oauth2 && m.oauth2.enabled ? m.oauth2.providers.find(x => x.name === 'discord') : null; } catch (e) {}
+  if (!p) { ACC.msg = 'Nie udało się zacząć logowania. Spróbuj jeszcze raz.'; renderAcct(); return; }
+  const redirect = location.origin + location.pathname.replace(/index\.html$/, '');
+  try { localStorage.setItem(LS_LOGIN, JSON.stringify({state:p.state, verifier:p.codeVerifier, redirect, at:Date.now()})); }
+  catch (e) { ACC.msg = 'Przeglądarka blokuje pamięć strony, więc logowanie nie zadziała.'; renderAcct(); return; }
+  /* Strona potrzebuje tylko ID i nazwy z Discorda, więc nie prosi o adres e-mail. */
+  const url = new URL(p.authURL + encodeURIComponent(redirect)); url.searchParams.set('scope', 'identify');
+  location.assign(url.toString());
 };
 const acctLogout = async () => {
-  if (!ACC.sb) return;
+  if (!ACC.pb) return;
   clearTimeout(ACC.timer);
   const need = ACC.saving;
   while (ACC.busy) await new Promise(r => setTimeout(r, 50));
   if ((need || ACC.again) && ACC.ready) { ACC.again = false; await acctFlush(); }
-  /* Tylko to urządzenie: domyślny zakres global wylogowałby też telefon i inne przeglądarki. */
-  try { await ACC.sb.auth.signOut({scope:'local'}); } catch (e) {}
+  /* Wylogowanie dotyczy tylko tej przeglądarki: sesja zapisana tutaj znika, telefon i inne przeglądarki zostają zalogowane. */
+  ACC.pb.authStore.clear();
   onSession(null);
 };
 const acctDown = msg => {
@@ -1916,20 +1936,40 @@ const acctDown = msg => {
 };
 const acctInit = async () => {
   if (!KONF) { renderAcct(); return; }
-  const q = new URLSearchParams(location.search), err = q.get('error');
-  if (err) {
-    let mine = false;
-    try { mine = localStorage.getItem(LS_LOGIN) === '1'; localStorage.removeItem(LS_LOGIN); } catch (e) {}
-    if (mine) ACC.msg = err === 'access_denied' ? 'Logowanie anulowane.' : 'Logowanie nie powiodło się. Spróbuj jeszcze raz.';
+  /* Powrót z Discorda: kod albo błąd w adresie. Adres czyści się od razu, żeby odświeżenie nie użyło kodu drugi raz. */
+  const q = new URLSearchParams(location.search), err = q.get('error'), code = q.get('code'), state = q.get('state');
+  let pending = null;
+  try { pending = JSON.parse(localStorage.getItem(LS_LOGIN) || 'null'); } catch (e) {}
+  if (err || code) {
+    try { localStorage.removeItem(LS_LOGIN); } catch (e) {}
     try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    if (err && pending) ACC.msg = err === 'access_denied' ? 'Logowanie anulowane.' : 'Logowanie nie powiodło się. Spróbuj jeszcze raz.';
   }
   ACC.state = 'loading'; renderAcct();
   try { await loadSdk(); } catch (e) { acctDown('Nie udało się wczytać logowania.'); return; }
-  try { ACC.sb = window.supabase.createClient(KONF.url, KONF.key, {auth:{flowType:'pkce', persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}}); }
+  try { ACC.pb = new window.PocketBase(KONF.url); ACC.pb.autoCancellation(false); }
   catch (e) { acctDown('Zła konfiguracja kont.'); return; }
+  const store = ACC.pb.authStore;
+  /* Kod z Discorda wymienia się na sesję tylko wtedy, gdy wraca ten sam losowy stan, który strona zapisała przed wyjściem (ochrona przed podrzuconym logowaniem). */
+  if (code && !err && pending) {
+    if (!state || state !== pending.state || !(Date.now() - (Number(pending.at) || 0) < 900000)) ACC.msg = 'Logowanie nie powiodło się. Spróbuj jeszcze raz.';
+    else {
+      try { await ACC.pb.collection('users').authWithOAuth2Code('discord', code, pending.verifier, pending.redirect); ACC.justIn = true; }
+      catch (e) { ACC.msg = 'Logowanie nie powiodło się. Spróbuj jeszcze raz.'; }
+    }
+  }
   ACC.state = 'off'; renderAcct();
-  /* Supabase radzi nie wołać innych metod klienta wewnątrz tego callbacku, więc reakcja idzie osobno. */
-  ACC.sb.auth.onAuthStateChange((ev, session) => { setTimeout(() => onSession(session), 0); });
+  /* Zmiany sesji (zalogowanie, odświeżenie, wylogowanie, także w innej karcie) obsługuje onSession, osobno od biblioteki. */
+  store.onChange((token, record) => { setTimeout(() => onSession(token && record && record.collectionName === 'users' ? {user:record} : null), 0); });
+  if (store.token && store.record && store.isValid) {
+    const rec = store.record;
+    setTimeout(() => onSession(rec && rec.collectionName === 'users' ? {user:rec} : null), 0);
+    /* Zapamiętaną sesję potwierdza serwer; gdy konta już nie ma albo sesja jest nieważna, strona się wylogowuje. Bez sieci sesja zostaje. */
+    if (!ACC.justIn) ACC.pb.collection('users').authRefresh().catch(e => { if (e && e.status >= 400 && e.status < 500 && e.status !== 429) store.clear(); });
+  } else {
+    if (store.token) store.clear();
+    setTimeout(() => onSession(null), 0);
+  }
   if (KONF.owner) loadOwnerRow();
   if (LINKVIEW && LINKVIEW.live && LINKVIEW.loading) refreshLive(LINKVIEW.uid);
   squad.filter(x => x.uid).forEach(x => fetchLive(x.uid).then(() => { renderWho(); renderSquadTable(); }));
@@ -2021,7 +2061,7 @@ const switchTo = val => {
   else if (val === 'link' && LINKVIEW) VIEW = LINKVIEW;
   else if (val.startsWith('f:')) {
     const q = squad.find(x => x.id === val.slice(2)); if (!q) return;
-    if (q.uid) { const c = ACC.live[q.uid]; VIEW = {who:'friend', name:(c && c.name) || q.name, state:c ? c.state : cleanState({}), uid:q.uid, id:q.id, at:c ? c.at : 0, live:true, loading:!c && !ACC.down, missing:!c && ACC.down}; if (!c && ACC.sb) refreshLive(q.uid); }
+    if (q.uid) { const c = ACC.live[q.uid]; VIEW = {who:'friend', name:(c && c.name) || q.name, state:c ? c.state : cleanState({}), uid:q.uid, id:q.id, at:c ? c.at : 0, live:true, loading:!c && !ACC.down, missing:!c && ACC.down}; if (!c && ACC.pb) refreshLive(q.uid); }
     else { try { VIEW = {who:'friend', name:q.name, state:decodeState(q.code), code:q.code, id:q.id, at:q.at}; } catch (e) { return; } }
   } else return;
   saveUi(); applyView();
@@ -2057,7 +2097,7 @@ $('#sq-add').addEventListener('click', () => {
   if (!q) { msg.textContent = 'Drużyna jest pełna (12 osób). Usuń kogoś, żeby dodać nową osobę.'; return; }
   if (LINKVIEW && !LINKVIEW.id && ((q.code && q.code === LINKVIEW.code) || (q.uid && q.uid === LINKVIEW.uid))) LINKVIEW.id = q.id;
   $('#sq-link').value = ''; msg.textContent = 'W drużynie: ' + q.name + '.';
-  if (q.uid && ACC.sb) refreshLive(q.uid);
+  if (q.uid && ACC.pb) refreshLive(q.uid);
   renderWho(); renderSquad();
 });
 

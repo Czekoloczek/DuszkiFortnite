@@ -29,7 +29,7 @@ Opcjonalne logowanie przez Discord: kolekcja na każdym urządzeniu, linki pokaz
 - `index.html`: cała strona (wygląd, dane o duszkach, logika).
 - `kolekcja.js`: stan kolekcji.
 - `konfiguracja.js`: ustawienia kont (puste = konta wyłączone).
-- `supabase.sql`: tabela i reguły dostępu dla kont.
+- `pocketbase/`: serwer kont na VPS (PocketBase w Dockerze) i plik zakładający tabelę z regułami dostępu.
 - `img/`: grafiki duszków (nazwa pliku to klucz z `levels`), `img/zloto/`: złote nagrody, `img/mapa.webp`: mapa wyspy.
 - `CNAME`: domena strony dla GitHub Pages.
 

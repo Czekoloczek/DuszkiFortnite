@@ -1,0 +1,21 @@
+# Uruchomienie: w tym katalogu `docker compose up -d --build`.
+# PocketBase słucha tylko na 127.0.0.1:8090; na świat wystawia go reverse proxy z HTTPS (np. Caddy albo nginx), patrz KONTA.md.
+# Dane (baza, ustawienia, kopie zapasowe) są w ./pb_data. Tabele zakłada plik z ./pb_migrations przy pierwszym starcie.
+services:
+  pocketbase:
+    build: .
+    restart: unless-stopped
+    command:
+      - /pb/pocketbase
+      - serve
+      - --http=0.0.0.0:8090
+      - --dir=/pb/pb_data
+      - --migrationsDir=/pb/pb_migrations
+      - --automigrate=false
+      # Zapytania przyjmuje tylko od strony (panel /_/ działa niezależnie od tego).
+      - --origins=https://fortnite.pierdolnik.xyz
+    ports:
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - ./pb_data:/pb/pb_data
+      - ./pb_migrations:/pb/pb_migrations:ro
