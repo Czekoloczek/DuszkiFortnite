@@ -57,6 +57,7 @@ Zatwierdź zmianę. Po minucie lub dwóch, gdy GitHub opublikuje zmianę, na str
 
 - **Co jest w bazie:** w tabeli `kolekcje` nazwa (z Discorda, da się zmienić na stronie), stan kolekcji i czas ostatniej zmiany. Awatar nie jest zapisywany. Tabela jest publiczna: każdy, kto ma klucz z `konfiguracja.js`, może pobrać listę wszystkich kolekcji razem z nazwami, nie tylko tę, do której ma link. Supabase Auth zapisuje też adres e-mail i ID konta Discord; widzi je tylko właściciel projektu w panelu Supabase.
 - **Kilka urządzeń:** przy zapisie i po powrocie do karty strona łączy zmiany. Co zmieniono na tym urządzeniu, wygrywa tutaj, a resztę bierze z konta.
+- **Nieudany zapis:** zmiany czekają w przeglądarce, a strona sama ponawia zapis przez około dwie minuty. Potem prosi, żeby coś zmienić albo odświeżyć stronę. Zapisane w przeglądarce zmiany trafią na konto przy następnym udanym zapisie.
 - **Pierwsze logowanie:** jeśli konto nie ma jeszcze kolekcji, a w przeglądarce jest zaznaczona „Moja kolekcja”, strona zapyta, czy ją przenieść. Bez zgody nic nie przenosi.
 - **Wylogowanie** usuwa z przeglądarki kopię kolekcji konta (zostaje na koncie) i przywraca kolekcję zaznaczoną bez logowania, jeśli była.
 - **Darmowy plan Supabase** może wstrzymać projekt po dłuższym braku ruchu. Wtedy wznawiasz go w panelu Supabase. Dopóki projekt stoi, logowanie i linki `#u=` nie działają (przycisk logowania nadal widać), a odwiedzający widzą kolekcję strony z `kolekcja.js`.

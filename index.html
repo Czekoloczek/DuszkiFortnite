@@ -1878,7 +1878,8 @@ const acctLogout = async () => {
   const need = ACC.saving;
   while (ACC.busy) await new Promise(r => setTimeout(r, 50));
   if ((need || ACC.again) && ACC.ready) { ACC.again = false; await acctFlush(); }
-  try { await ACC.sb.auth.signOut(); } catch (e) {}
+  /* Tylko to urządzenie: domyślny zakres global wylogowałby też telefon i inne przeglądarki. */
+  try { await ACC.sb.auth.signOut({scope:'local'}); } catch (e) {}
   onSession(null);
 };
 const acctDown = msg => {
