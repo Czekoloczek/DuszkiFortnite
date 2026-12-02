@@ -1034,7 +1034,7 @@ const KONF = (() => {
   const k = window.DUSZKI_KONFIG || {}, url = String(k.supabaseUrl || '').trim().replace(/\/+$/, ''), key = String(k.supabaseKey || '').trim(), own = String(k.ownerId || '').trim().toLowerCase();
   return /^https:\/\/[a-z0-9.-]+$/i.test(url) && key ? {url, key, owner:/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(own) ? own : ''} : null;
 })();
-const ACC = {sb:null, user:null, name:'', avatar:'', state:'off', msg:'', saving:false, busy:false, again:false, queued:false, ready:false, retry:0, fails:0, timer:0, loadSeq:0, loadTimer:0, base:null, seenAt:'', down:false, live:{}, dead:{}};
+const ACC = {sb:null, user:null, name:'', avatar:'', state:'off', msg:'', saving:false, busy:false, again:false, queued:false, ready:false, retry:0, fails:0, gen:0, timer:0, loadSeq:0, loadTimer:0, base:null, seenAt:'', down:false, live:{}, dead:{}};
 const isOwnerAcc = () => !!(ACC.user && KONF && KONF.owner && ACC.user.id === KONF.owner);
 /* Kopia kolekcji konta w tej przeglądarce (z ID konta, ostatnio zsynchronizowanym stanem i czasem z bazy). Zwykła "moja" kolekcja bez konta leży osobno. */
 const loadAccCopy = uid => {
@@ -1353,6 +1353,7 @@ const renderSync = () => {
   if (VIEW.who !== 'owner') {
     $('#pending').hidden = true;
     if (VIEW.who === 'me' && ACC.user && me && me.uid === ACC.user.id) { const [t, st] = accText('Twoja kolekcja, zapisana na koncie Discord'); el.textContent = t; el.dataset.s = st; return; }
+    if (VIEW.who === 'me' && me && me.uid) { el.dataset.s = ACC.down ? 'warn' : ''; el.textContent = ACC.down ? 'Konto jest teraz niedostępne. Zmiany w kolekcji konta zapisują się w tej przeglądarce i trafią na konto później.' : 'Łączenie z kontem…'; return; }
     el.dataset.s = VIEW.who === 'me' ? (stored ? 'ok' : 'warn') : VIEW.missing ? 'warn' : '';
     el.textContent = VIEW.who === 'me'
       ? (stored ? 'Twoja kolekcja, zapisana w tej przeglądarce' : 'Przeglądarka blokuje pamięć strony, zmiany znikną po zamknięciu karty')
@@ -1374,13 +1375,15 @@ const renderSync = () => {
 };
 const saveMe = () => {
   me.at = Date.now();
-  const acc = ACC.user && me.uid === ACC.user.id;
+  /* Kopia konta (me.uid) zawsze idzie do swojego miejsca, także zanim Supabase potwierdzi sesję. Dopóki konto się nie wczytało,
+     zostaje zapisana wcześniej baza scalania i czas z bazy, inaczej scalanie wzięłoby całą kopię za zmiany z tej przeglądarki. */
+  const live = !!(me.uid && ACC.user && ACC.user.id === me.uid && ACC.ready), prev = me.uid && !live ? loadAccCopy(me.uid) : null;
   try {
-    if (acc) localStorage.setItem(LS_ME_ACC, JSON.stringify({uid:me.uid, name:me.name, levels:me.levels, gold:me.gold, prog:me.prog, updatedAt:new Date(me.at).toISOString(), base:ACC.base, seenAt:ACC.seenAt}));
+    if (me.uid) localStorage.setItem(LS_ME_ACC, JSON.stringify({uid:me.uid, name:me.name, levels:me.levels, gold:me.gold, prog:me.prog, updatedAt:new Date(me.at).toISOString(), base:live ? ACC.base : prev ? prev.base : null, seenAt:live ? ACC.seenAt : prev ? prev.seenAt : ''}));
     else localStorage.setItem(LS_ME, JSON.stringify({name:me.name, levels:me.levels, gold:me.gold, prog:me.prog, updatedAt:new Date(me.at).toISOString()}));
     stored = true;
   } catch (e) { stored = false; }
-  if (acc && !isOwnerAcc()) acctQueue();
+  if (me.uid && ACC.user && ACC.user.id === me.uid && !isOwnerAcc()) acctQueue();
   renderSync();
 };
 const persist = () => {
@@ -1748,7 +1751,7 @@ const applyAccState = st => {
 };
 const acctQueue = (delay = 900) => {
   if (!ACC.user || !ACC.sb) return;
-  ACC.saving = true;
+  ACC.saving = true; ACC.gen++;
   if (!ACC.ready) { ACC.queued = true; renderSync(); return; }
   ACC.msg = '';
   clearTimeout(ACC.timer); ACC.timer = setTimeout(acctFlush, delay);
@@ -1759,12 +1762,12 @@ const acctFlush = async () => {
   if (ACC.busy) { ACC.again = true; return; }
   ACC.busy = true;
   const owner = isOwnerAcc(), uid = ACC.user.id, gone = {}, same = () => !!(ACC.user && ACC.user.id === uid && ACC.ready);
-  let error = null;
+  let error = null, gen = -1;
   try {
     const r = await readRow(uid);
     if (!same()) throw gone;
     if (!r.ok) throw new Error('odczyt');
-    let st = copyState(accTarget());
+    let st = copyState(accTarget()); gen = ACC.gen;
     if (r.data && r.data.updated_at !== ACC.seenAt && (!owner || isSiteRow(r.data))) {
       const merged = merge3(ACC.base, st, rowState(r.data));
       if (canon(merged) !== canon(st)) { applyAccState(merged); st = merged; }
@@ -1774,7 +1777,7 @@ const acctFlush = async () => {
     if (!same()) throw gone;
     if (w.error) throw w.error;
     ACC.seenAt = w.data && w.data.updated_at || ''; ACC.base = copyState(st);
-    if (owner) { Object.assign(FILE, copyState(st), {at:Date.parse(ACC.seenAt) || Date.now(), ok:true, src:'konto'}); if (!ACC.again) { localAt = 0; try { localStorage.removeItem(LS_DATA); } catch (e) {} } }
+    if (owner) { Object.assign(FILE, copyState(st), {at:Date.parse(ACC.seenAt) || Date.now(), ok:true, src:'konto'}); if (canon(ownerState) === canon(st)) { localAt = 0; try { localStorage.removeItem(LS_DATA); } catch (e) {} } }
     else writeAccCopy();
   } catch (e) { error = e; }
   ACC.busy = false;
@@ -1789,7 +1792,7 @@ const acctFlush = async () => {
       ACC.timer = setTimeout(() => { if (ACC.user && ACC.ready && !ACC.saving && !ACC.busy) acctQueue(0); }, Math.min(60000, 5000 * Math.pow(2, ACC.fails - 1)));
     } else ACC.msg = 'Nie zapisano na koncie. Zmień coś albo odśwież stronę, żeby spróbować ponownie.';
   }
-  else if (!ACC.again) { ACC.saving = false; ACC.msg = ''; ACC.fails = 0; }
+  else { ACC.msg = ''; ACC.fails = 0; if (!ACC.again && ACC.gen === gen) ACC.saving = false; }
   renderSync();
   if (ACC.again) { ACC.again = false; acctFlush(); }
 };
@@ -1920,7 +1923,7 @@ window.addEventListener('pagehide', () => { if (ACC.saving && ACC.ready && !ACC.
 /* Przełącznik kolekcji i drużyna. */
 const renderWho = () => {
   const opts = [['owner', OWNER_NAME + (isOwnerAcc() ? ' (strona, Twoje konto)' : ' (strona)')]];
-  if (!isOwnerAcc()) opts.push(['me', me ? 'Moja: ' + (me.name || 'bez nazwy') + (ACC.user ? ' (konto)' : '') : 'Moja kolekcja (zacznij)']);
+  if (!isOwnerAcc()) opts.push(['me', me ? 'Moja: ' + (me.name || 'bez nazwy') + (me.uid ? ' (konto)' : '') : 'Moja kolekcja (zacznij)']);
   squad.forEach(q => opts.push(['f:' + q.id, 'Znajomy: ' + q.name]));
   if (LINKVIEW && !LINKVIEW.id) opts.push(['link', 'Z linku: ' + LINKVIEW.name]);
   const cur = VIEW.who === 'friend' ? (VIEW.id ? 'f:' + VIEW.id : 'link') : VIEW.who;
@@ -2091,7 +2094,7 @@ window.addEventListener('storage', e => {
   if (k !== null && ![LS_ME, LS_ME_ACC, LS_SQUAD, LS_DATA].includes(k)) return;
   if (k === null || k === LS_ME || k === LS_ME_ACC) {
     if (ACC.user && ACC.ready && !isOwnerAcc()) { const a = loadAccCopy(ACC.user.id); if (a) { me = a; if (a.base) ACC.base = a.base; if (a.seenAt) ACC.seenAt = a.seenAt; } }
-    else if (!ACC.user) me = loadMeLS();
+    else if (!ACC.user) me = me && me.uid ? loadAccCopy(me.uid) || loadMeLS() : loadMeLS();
   }
   if (k === null || k === LS_SQUAD) squad = loadSquadLS();
   if (k === null || k === LS_DATA) loadOverlay(false);
