@@ -12,7 +12,11 @@ Logowanie i bazę obsługuje [Supabase](https://supabase.com), na darmowym plani
 
 ### 1. Projekt w Supabase
 
-1. Załóż konto na supabase.com i utwórz nowy projekt (dowolna nazwa, region najlepiej w Europie). Hasło bazy zapisz u siebie, strona go nie potrzebuje.
+1. Załóż konto na supabase.com i utwórz nowy projekt:
+   - nazwa dowolna, region **Europe**, repozytorium GitHub niepotrzebne;
+   - **Database password**: kliknij **Generate a password** i zapisz hasło u siebie, strona go nie potrzebuje;
+   - **Data access**: **Enable Data API** zostaw zaznaczone, bo przez nie strona czyta i zapisuje kolekcje. **Grant API access to new tables automatically** może zostać odznaczone, bo `supabase.sql` sam daje dostęp do swojej tabeli. **Enable RLS on new tables automatically** warto zaznaczyć;
+   - **Postgres Type**: zostaw domyślny **Postgres**.
 2. Kliknij w projekcie przycisk **Connect**. Pokaże **Project URL** (np. `https://abcdefghijklmnop.supabase.co`) i klucz **publishable**. Klucze są też w **Project Settings → API Keys** (publishable, albo anon w zakładce Legacy API Keys). Ten klucz jest jawny z założenia. Nie używaj klucza `secret` ani `service_role`.
 
 ### 2. Aplikacja na Discordzie
