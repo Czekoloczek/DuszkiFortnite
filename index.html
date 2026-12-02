@@ -324,11 +324,14 @@ table{border-collapse:collapse;width:100%}
 .wk .wn{display:flex;justify-content:space-between;gap:8px}
 .wk .wn span{color:var(--subtext);font-weight:600;white-space:nowrap}
 .wk li[data-own="true"] b{color:var(--gold)}
+.wk li{position:relative}
+.wk li .gt{position:absolute;left:24px;top:calc(50% + 2px);width:24px;height:24px;font-size:13px}
 .always figure{position:relative}
 .always .gt{position:absolute;top:8px;right:8px}
 .zl-count{font-size:14px;font-weight:600;color:var(--gold);margin-left:8px}
 .odds-t .own{display:block;font-size:11.5px;font-weight:500;color:var(--subtext)}
-.crow.done{opacity:.45}
+.crow.done .track{opacity:.45}
+.crow.done small{color:var(--ok)}
 /* opanowanie */
 .mast-f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .mast-t{display:flex;flex-wrap:wrap;gap:8px 22px}
@@ -345,7 +348,10 @@ table{border-collapse:collapse;width:100%}
 .mast-total{margin:12px 0 0;font-weight:600}
 /* drużyna */
 .sq-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
-.sq-wrap{margin-top:14px}
+.sq-wrap{margin-top:14px;padding-left:0}
+.sq th:first-child{padding-left:16px}
+.sq thead th:first-child{position:sticky;left:0;z-index:2;background:var(--mantle)}
+.sq thead th[tabindex]:focus-visible{outline-offset:-2px}
 .sq{min-width:460px;font-size:14px}
 .sq th,.sq td{padding:8px 12px;border-top:1px solid var(--surface0);vertical-align:middle;text-align:left}
 .sq thead th{border-top:0;vertical-align:bottom;font-size:13px}
@@ -357,11 +363,12 @@ table{border-collapse:collapse;width:100%}
 .sq tbody th .tile{width:30px;border-radius:8px;display:inline-grid;vertical-align:middle;margin-right:8px}
 .sq .pip{cursor:default}
 .sq .pip:hover{transform:none}
-.sq tfoot td{font-size:13px;color:var(--subtext);border-top:1px solid var(--surface1)}
+#sq-sum{margin:10px 0 0}
 .who-acts{display:flex;gap:10px;margin-top:4px}
 .who-acts button{border:0;background:none;padding:0;color:var(--other);font:600 12.5px var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .share-out{font:500 13px var(--body);color:var(--text);background:var(--base);border:0;box-shadow:inset 0 0 0 1px var(--surface1);border-radius:10px;padding:8px 10px;width:100%}
 @media (max-width:860px){.sq-grid{grid-template-columns:1fr} .mast-list{grid-template-columns:1fr}}
+@media (max-width:520px){.sq tbody th .tile{display:none} .sq tbody th{white-space:normal;min-width:92px}}
 @media (max-width:640px){.mast-f{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* karta do udostępnienia */
@@ -375,7 +382,7 @@ table{border-collapse:collapse;width:100%}
 /* po finale */
 body.after .live{display:none!important}
 .after-only{display:none!important}
-body.after section.after-only,body.after .toc a.after-only{display:block!important}
+body.after section.after-only,body.after .toc a.after-only,body.after p.after-only{display:block!important}
 .sum-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .sum-grid > div{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:20px;background:var(--mantle);border:1px solid var(--surface0);min-width:0}
 .sum-grid b{font:400 46px/.9 var(--display);padding-top:.1em}
@@ -577,12 +584,12 @@ main section[id]{scroll-margin-top:64px}
     <div class="odds" id="odds"></div>
     <div class="routes" id="routes"></div>
   </div>
-  <p class="fine">Liczone z wag Royal Arena dla wersji 43.11 i Twojej kolekcji. Rachunek pomija Squiplasha, Sir Oscara, Mini Miku i Zee, bo nie ma ich w odczytanych pulach, oraz podbicie wariantów w Złotym Tygodniu, którego wartości Epic nie podał.</p>
+  <p class="fine">Liczone z wag Royal Arena dla wersji 43.11 i pokazanej kolekcji. Rachunek pomija Squiplasha, Sir Oscara, Mini Miku i Zee, bo nie ma ich w odczytanych pulach, oraz podbicie wariantów w Złotym Tygodniu, którego wartości Epic nie podał.</p>
 </section>
 
 <section id="mapa" class="live" aria-labelledby="h-mapa">
   <h2 id="h-mapa">Mapa łowów</h2>
-  <p class="lede">Crossbones Isle: gdzie są bossowie i postacie, od których zdobędziesz duszki, gdzie będzie finał i jak nazywają się lokacje. Liczba przy ikonie to warianty, których Ci jeszcze brakuje. Kliknij punkt, żeby zobaczyć szczegóły.</p>
+  <p class="lede">Crossbones Isle: gdzie są bossowie i postacie, od których zdobędziesz duszki, gdzie będzie finał i jak nazywają się lokacje. Liczba przy ikonie to warianty, których jeszcze brakuje w pokazanej kolekcji. Kliknij punkt, żeby zobaczyć szczegóły.</p>
   <div class="map-tools">
     <div class="seg" id="f-layers" role="group" aria-label="Co pokazać na mapie">
       <button type="button" data-layer="boss" aria-pressed="true">Bossowie i postacie</button>
@@ -599,7 +606,8 @@ main section[id]{scroll-margin-top:64px}
 
 <section id="zloto" aria-labelledby="h-zloto">
   <h2 id="h-zloto">Złote dropy</h2>
-  <p class="lede">W tym sezonie każda skrzynia ma małą szansę na nagrodę z Treasure Hunt: złoty strój, złoty kilof albo plecak, auto ze złotą naklejką, utwór, ekran wczytywania albo gadżet do duszków. Złoty Tydzień (28 listopada – 5 grudnia, 15:00) przywrócił nagrody ze wszystkich tygodni.</p>
+  <p class="lede after-only">W sezonie każda skrzynia miała małą szansę na nagrodę z Treasure Hunt. Tu możesz zaznaczyć, które złote nagrody są w tej kolekcji.</p>
+  <p class="lede live">W tym sezonie każda skrzynia ma małą szansę na nagrodę z Treasure Hunt: złoty strój, złoty kilof albo plecak, auto ze złotą naklejką, utwór, ekran wczytywania albo gadżet do duszków. Złoty Tydzień (28 listopada – 5 grudnia, 15:00) przywrócił nagrody ze wszystkich tygodni.</p>
   <div class="zl-grid live">
     <div class="panel">
       <h3>5 grudnia, ostatni dzień sezonu (czas polski)</h3>
@@ -633,12 +641,12 @@ main section[id]{scroll-margin-top:64px}
     <div class="cr" id="zl-out"></div>
     <p class="fine">Szansa, że w tylu skrzyniach trafisz co najmniej jedną taką nagrodę. Każda skrzynia losuje osobno.</p>
   </div>
-  <h3 class="zl-h">Złote nagrody tygodni<span class="zl-count" id="gold-count"></span></h3>
+  <h3 class="zl-h">Złote nagrody tygodni <span class="zl-count" id="gold-count"></span></h3>
   <div class="weeks" id="weeks"></div>
   <h3 class="zl-h">Zawsze w puli</h3>
   <div class="always" id="always"></div>
-  <h3 class="zl-h">Złote duszki</h3>
-  <div class="zl-grid">
+  <h3 class="zl-h live">Złote duszki</h3>
+  <div class="zl-grid live">
     <div class="panel" id="gold-sprites"></div>
     <div class="panel">
       <h3>Skąd brać złote duszki</h3>
@@ -701,14 +709,14 @@ main section[id]{scroll-margin-top:64px}
         <button type="button" class="btn ghost" id="p-undo">Cofnij zmiany</button>
       </div>
     </div>
-    <p>Kliknij kartę, żeby zobaczyć, skąd wypada duszek i z jaką szansą. Kółko w rogu karty zmienia status. Procent to szansa z najlepszej skrzyni dla tego wyglądu, ✦ to koszt przywołania w Pyle Duszków.</p>
+    <p>Kliknij kartę, żeby zobaczyć, skąd wypada duszek i z jaką szansą. Kółko w rogu karty zmienia status (w podglądzie cudzej kolekcji jest nieaktywne). Procent to szansa z najlepszej skrzyni dla tego wyglądu, ✦ to koszt przywołania w Pyle Duszków.</p>
   </div>
   <div id="list"></div>
 </section>
 
 <section id="opanowanie" class="live" aria-labelledby="h-opan">
   <h2 id="h-opan">Opanowanie</h2>
-  <p class="lede">Ile PD brakuje duszkom z tej kolekcji do 5. poziomu i ile to mniej więcej meczów. Ustaw poziom każdego duszka, a niżej to, jak zwykle grasz.</p>
+  <p class="lede">Ile PD brakuje duszkom z tej kolekcji do 5. poziomu i ile to mniej więcej meczów. Najpierw ustaw, jak zwykle grasz, a na liście niżej poziom każdego duszka.</p>
   <div class="panel">
     <div class="mast-f">
       <label class="fld"><span>Eliminacje na mecz</span><input type="number" id="mx-el" min="0" max="40" step="1" inputmode="numeric"></label>
@@ -729,7 +737,7 @@ main section[id]{scroll-margin-top:64px}
 
 <section id="druzyna" aria-labelledby="h-druzyna">
   <h2 id="h-druzyna">Drużyna</h2>
-  <p class="lede">Porównaj kolekcje ze znajomymi. Każdy może zaznaczyć swoje duszki jako własną kolekcję i wysłać link. Link zawiera cały stan kolekcji, więc po zmianach trzeba wysłać nowy.</p>
+  <p class="lede">Porównaj kolekcje ze znajomymi. Każdy może zaznaczyć swoje duszki jako własną kolekcję i wysłać link. Link do kolekcji z przeglądarki zawiera jej stan z chwili kopiowania, więc po zmianach trzeba wysłać nowy.</p>
   <div class="sq-grid">
     <div class="panel">
       <h3 id="sq-me-h">Udostępnij kolekcję</h3>
@@ -751,6 +759,7 @@ main section[id]{scroll-margin-top:64px}
     </div>
   </div>
   <div class="tablewrap sq-wrap"><table class="sq" id="sq-table"></table></div>
+  <p class="fine" id="sq-sum"></p>
 </section>
 
 <section id="jak" aria-labelledby="h-how">
@@ -766,7 +775,7 @@ main section[id]{scroll-margin-top:64px}
   <div class="triple">
     <div><h3>Ekstrakcja</h3><p>Duszek trafia do kolekcji dopiero po ekstrakcji: skrzynia w Punkcie Ekstrakcji, Przenośny Ekstraktor albo Victory Royale. Eliminacja lub wyjście z meczu oznacza stratę niesionych duszków.</p></div>
     <div><h3>Opanowanie</h3><p>5. poziom to łącznie 4&nbsp;250 PD duszka (450, 600, 1&nbsp;100, 2&nbsp;100). Pojemnik 75, powalenie 100, eliminacja 200, asysta 75, w lobby z botami ćwierć tego. Opanowany duszek kosztuje przy przywołaniu połowę.</p></div>
-    <div><h3>Terminy, czas polski</h3><p>Złoty Tydzień z podwójnym PD i Pyłem trwa do 5 grudnia, 15:00. Ostatnie Treasure Hours: 5 grudnia, 17:00–19:20. Finał Out of Time: przedpokaz od 19:20, wydarzenie o 20:00.</p></div>
+    <div><h3>Terminy, czas polski</h3><p class="live">Złoty Tydzień z podwójnym PD i Pyłem trwa do 5 grudnia, 15:00. Ostatnie Treasure Hours: 5 grudnia, 17:00–19:20. Finał Out of Time: przedpokaz od 19:20, wydarzenie o 20:00.</p><p class="after-only">Złoty Tydzień z podwójnym PD i Pyłem trwał do 5 grudnia, 15:00. Ostatnie Treasure Hours były 5 grudnia, 17:00–19:20, a finał Out of Time zaczął się o 20:00.</p></div>
   </div>
 </section>
 
@@ -783,7 +792,7 @@ main section[id]{scroll-margin-top:64px}
         <li><b>Koszt Sir Oscara.</b> Jego strona podaje 1&nbsp;750, co zgadza się z rzadkością. Tabela zbiorcza wiki podaje 2&nbsp;000.</li>
         <li><b>Cap'n Hatsune Miku.</b> Wiki opisuje darmową usługę „Buy Mini Miku” we Friendship Villa, ale strona duszka wymienia ją tylko dla 15 listopada, a gracze piszą, że nie zawsze jest dostępna.</li>
         <li><b>Pule „pity” i efektu Cursed.</b> Wagi są w plikach, ale nikt nie opisał, kiedy gra z nich losuje.</li>
-        <li><b>Ostatnie Treasure Hours.</b> 5 grudnia, 17:00–19:20. Epic zapowiedział tylko największe w sezonie podbicie szansy na Pirate Shop Access, reszty jeszcze nie opisano.</li>
+        <li class="live"><b>Ostatnie Treasure Hours.</b> 5 grudnia, 17:00–19:20. Epic zapowiedział tylko największe w sezonie podbicie szansy na Pirate Shop Access, reszty jeszcze nie opisano.</li>
         <li><b>Mapa.</b> Interaktywna mapa wiki ma dane tylko z 1 listopada. Twierdza Lil Uzi, Friendship Villa i The Tiger's Eye są zaznaczone w miejscu lokacji, które zastąpiły. Położeń skrzyń, list gończych i punktów ekstrakcji nie ma w żadnym z tych źródeł, więc nie ma ich na mapie.</li>
         <li><b>Co po 5 grudnia.</b> Epic nie potwierdził, co stanie się z kolekcją i Pyłem w Fortnite: Infinite. Przy poprzedniej zmianie sezonu kolekcja została, a Pył wyzerowano.</li>
       </ul>
@@ -848,6 +857,8 @@ const pct1 = n => (n >= 99.95 ? '100' : n.toFixed(n < 1 ? 2 : 1).replace('.', ',
 const num = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const oneIn = p => 'średnio 1 na ' + num(Math.round(100 / p));
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+/* Nazwy przycinane po znakach, nie po połówkach emoji. */
+const cut32 = s => Array.from(String(s || '')).slice(0, 32).join('');
 const plural = (n, one, few, many) => n === 1 ? one : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? few : many;
 
 /* Wagi pul: Royal Arena, v43.11 (28 XI 2026). cost: [bazowy, wariant], Fortnite Wiki. */
@@ -995,20 +1006,28 @@ const FILE = (() => {
   return Object.assign(cleanState(k), {at:typeof k.updatedAt === 'string' ? Date.parse(k.updatedAt) || 0 : 0, ok:true});
 })();
 let ownerState = copyState(FILE), localAt = 0, stored = true;
-try {
-  const c = JSON.parse(localStorage.getItem(LS_DATA) || 'null'), at = c ? Date.parse(c.updatedAt) || 0 : 0;
-  if (c && c.levels && at > FILE.at) { ownerState = cleanState(c); localAt = at; }
-  else if (c) localStorage.removeItem(LS_DATA);
-} catch (e) {}
+const loadOverlay = drop => {
+  ownerState = copyState(FILE); localAt = 0;
+  try {
+    const c = JSON.parse(localStorage.getItem(LS_DATA) || 'null'), at = c ? Date.parse(c.updatedAt) || 0 : 0;
+    if (c && c.levels && at > FILE.at) { ownerState = cleanState(c); localAt = at; }
+    else if (c && drop) localStorage.removeItem(LS_DATA);
+  } catch (e) {}
+};
+loadOverlay(true);
 /* Czyja kolekcja jest na ekranie: owner = właściciel strony, me = moja w tej przeglądarce, friend = znajomego (tylko podgląd). */
-let me = null;
-try { const m = JSON.parse(localStorage.getItem(LS_ME) || 'null'); if (m && typeof m === 'object') me = Object.assign(cleanState(m), {name:String(m.name || '').slice(0, 32), at:Date.parse(m.updatedAt) || 0}); } catch (e) {}
-let squad = [];
-try {
+const loadMeLS = key => { try { const m = JSON.parse(localStorage.getItem(key || LS_ME) || 'null'); if (m && typeof m === 'object') return Object.assign(cleanState(m), {name:cut32(m.name), at:Date.parse(m.updatedAt) || 0, uid:typeof m.uid === 'string' ? m.uid : ''}); } catch (e) {} return null; };
+let me = loadMeLS();
+const loadSquadLS = () => {
+  let squad = [];
+  try {
   const q = JSON.parse(localStorage.getItem(LS_SQUAD) || '[]');
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-  if (Array.isArray(q)) squad = q.filter(x => x && (typeof x.code === 'string' || (typeof x.uid === 'string' && UUID.test(x.uid)))).slice(0, 12).map(x => Object.assign({id:String(x.id || '').slice(0, 24) || Math.random().toString(36).slice(2, 10), name:String(x.name || 'Znajomy').slice(0, 32), at:Number(x.at) || 0}, x.uid && UUID.test(x.uid) ? {uid:x.uid} : {code:String(x.code).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 600)}));
-} catch (e) {}
+  if (Array.isArray(q)) squad = q.filter(x => x && (typeof x.code === 'string' || (typeof x.uid === 'string' && UUID.test(x.uid)))).slice(0, 12).map(x => Object.assign({id:String(x.id || '').slice(0, 24) || Math.random().toString(36).slice(2, 10), name:cut32(x.name || 'Znajomy'), at:Number(x.at) || 0}, x.uid && UUID.test(x.uid) ? {uid:x.uid} : {code:String(x.code).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 600)}));
+  } catch (e) {}
+  return squad;
+};
+let squad = loadSquadLS();
 let VIEW = {who:'owner'}, LINKVIEW = null;
 /* Konta przez Discord (Supabase). Włączone tylko, gdy konfiguracja.js ma adres projektu i klucz publiczny. */
 const KONF = (() => {
@@ -1028,7 +1047,7 @@ if (!['all','owned','missing','mastered'].includes(ui.status)) ui.status = 'all'
 if (!['all','base','fortune','cursed','gold','other'].includes(ui.variant)) ui.variant = 'all';
 if (!['dex','rare','missing','name'].includes(ui.sort)) ui.sort = 'dex';
 if (!['cards','table'].includes(ui.view)) ui.view = 'cards';
-const saveUi = () => { try { localStorage.setItem(LS_UI, JSON.stringify({season:ui.season, status:ui.status, variant:ui.variant, sort:ui.sort, view:ui.view, who:VIEW.who === 'me' ? 'me' : 'owner'})); } catch (e) {} };
+const saveUi = () => { if (VIEW.who !== 'friend') ui.who = VIEW.who; try { localStorage.setItem(LS_UI, JSON.stringify({season:ui.season, status:ui.status, variant:ui.variant, sort:ui.sort, view:ui.view, who:ui.who === 'me' ? 'me' : 'owner'})); } catch (e) {} };
 
 /* Przedpokaz finału: 5 XII 2026, 13:20 EST = 18:20 UTC = 19:20 w Polsce. Złoty Tydzień do 14:00 UTC. */
 const END = Date.UTC(2026, 11, 5, 18, 20), GOLD_END = Date.UTC(2026, 11, 5, 14, 0);
@@ -1076,8 +1095,8 @@ const sorted = fams => {
   return a;
 };
 
-const stTitle = l => STATE[l] + '. Kliknij, żeby zmienić';
-const stLabel = (f, v, l) => full(f, v) + ': ' + STATE[l].toLowerCase() + '. Zmień status';
+const stTitle = l => STATE[l] + (editable() ? '. Kliknij, żeby zmienić' : '');
+const stLabel = (f, v, l) => full(f, v) + ': ' + STATE[l].toLowerCase() + (editable() ? '. Zmień status' : '');
 const openLabel = (f, v, l) => full(f, v) + ', ' + STATE[l].toLowerCase() + '. Pokaż szczegóły';
 const stBtn = (f, v) => {
   const l = lv(v.key);
@@ -1165,13 +1184,13 @@ const renderHero = () => {
 const hit = (x, extra) => '<button type="button" class="hit" data-open="' + x.v.key + '">' + tile(x.f, x.v) + '<span>' + esc(full(x.f, x.v)) + (extra ? ' <small>' + extra + '</small>' : '') + '</span></button>';
 const renderPlan = () => {
   const sec = $('#plan');
-  if (Date.now() >= END) { sec.hidden = true; return; }
+  if (Date.now() >= END) { sec.hidden = true; const a = document.querySelector('.toc a[href="#plan"]'); if (a) a.hidden = true; return; }
   const all = [];
   MSF.forEach(f => f.vars.forEach(v => all.push({f, v})));
   const missing = all.filter(x => lv(x.v.key) < 1);
   $('#plan-lede').textContent = missing.length
-    ? 'Brakuje Ci ' + missing.length + ' z ' + all.length + ' duszków mini-sezonu. Tyle wynosi szansa, że kolejna skrzynia da takiego, którego jeszcze nie masz.'
-    : 'Masz komplet mini-sezonu. Zostało już tylko opanowywanie.';
+    ? (VIEW.who === 'friend' ? 'W tej kolekcji brakuje ' + missing.length + ' z ' + all.length + ' duszków mini-sezonu. Tyle wynosi szansa, że kolejna skrzynia da jeden z nich.' : 'Brakuje Ci ' + missing.length + ' z ' + all.length + ' duszków mini-sezonu. Tyle wynosi szansa, że kolejna skrzynia da takiego, którego jeszcze nie masz.')
+    : 'Komplet mini-sezonu. Zostało już tylko opanowywanie.';
   const meter = (title, sub, pool) => {
     const hits = missing.map(x => ({x, p:inPool(x.f, x.v.code, pool)})).filter(h => h.p > 0).sort((a, b) => b.p - a.p || a.x.f.i - b.x.f.i);
     const p = Math.min(100, hits.reduce((s, h) => s + h.p, 0));
@@ -1200,7 +1219,7 @@ const renderPlan = () => {
   GIVERS.forEach(g => {
     const f = MSF.find(x => x.key === g.fam);
     const t = f.vars.filter(v => g.vars.includes(v.code) && lv(v.key) < 1).map(v => ({f, v}));
-    rows.push({icon:g.icon || 'i-crown', h:esc(g.who), where:g.where, pin:g.pin, p:t.length ? g.say + ' Brakuje Ci:' : 'Masz już wszystko, co można tu zdobyć.', t, done:!t.length});
+    rows.push({icon:g.icon || 'i-crown', h:esc(g.who), where:g.where, pin:g.pin, p:t.length ? g.say + ' Brakuje Ci:' : 'Wszystko stąd jest już w tej kolekcji.', t, done:!t.length});
   });
   $('#routes').innerHTML = rows.map(r => '<div class="route' + (r.done ? ' done' : '') + '"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#' + r.icon + '"/></svg><div><h3>' + r.h + (r.where ? ' <span>' + esc(r.where) + '</span>' : '') + (r.pin ? ' <button type="button" class="goto" data-goto="' + r.pin + '">na mapie</button>' : '') + '</h3><p>' + esc(r.p) + '</p>' +
     (r.t.length ? '<div class="hits">' + r.t.map(x => hit(x)).join('') + '</div>' : '') + '</div></div>').join('');
@@ -1269,7 +1288,7 @@ const modalHtml = (f, v) => {
     (isM && l === 1 ? '<label class="lvl">Poziom <select data-prog="' + v.key + '"' + (editable() ? '' : ' disabled') + '>' + [1, 2, 3, 4].map(n => '<option value="' + n + '"' + ((prog[v.key] || 1) === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select> z 5</label>' : '') +
     (f.vars.length > 1 ? '<div class="m-vars">' + f.vars.map(o => '<button type="button" class="mv" data-open="' + o.key + '" data-l="' + lv(o.key) + '" aria-current="' + (o.key === v.key) + '" title="' + esc(full(f, o) + ': ' + STATE[lv(o.key)].toLowerCase()) + '">' + tile(f, o) + '<span>' + o.label + '</span></button>').join('') + '</div>' : '') +
     '</div><div class="m-info"><p class="m-k" data-r="' + f.r + '">' + RAR[f.r] + (isM ? ', numer ' + (f.i + 1) + ' w indeksie duszków' : ', ' + esc(f.s.name)) + '</p><h2 id="m-title">' + esc(full(f, v)) + '</h2>';
-  if (!isM) return h + '<p class="m-ab">Ten duszek jest wycofany z gry i nie da się go już zdobyć w meczach.</p><p class="m-fx">Status możesz mimo to oznaczyć, jeśli masz go w kolekcji z tamtego sezonu.</p></div></div>';
+  if (!isM) return h + '<p class="m-ab">Ten duszek jest wycofany z gry i nie da się go już zdobyć w meczach.</p>' + (editable() ? '<p class="m-fx">Status możesz mimo to oznaczyć, jeśli masz go w kolekcji z tamtego sezonu.</p>' : '') + '</div></div>';
   const c = costOf(f, v), st = f.starter && v.code === 'b', mv = f.r === 'mythic' && v.code !== 'b';
   h += '<p class="m-ab">' + esc(f.ab) + '</p>' + (FX[v.code] ? '<p class="m-fx">' + FX[v.code] + '</p>' : '') +
     '<h3>Szansa na drop</h3><div class="boxes">' + chanceBoxes(f, v) + '</div>' +
@@ -1282,17 +1301,19 @@ const modalHtml = (f, v) => {
   return h;
 };
 const renderModal = () => { const e = INDEX.get(openKey); if (e) $('#m-body').innerHTML = modalHtml(e.f, e.v); };
+const setInert = on => document.querySelectorAll('body > header, body > nav, body > main, body > footer').forEach(el => { el.inert = on; });
 const openModal = (key, from) => {
   if (!INDEX.has(key)) return;
   if (!openKey) lastFocus = from || document.activeElement;
   openKey = key; renderModal();
-  $('#modal').hidden = false; document.body.style.overflow = 'hidden';
+  $('#modal').hidden = false; document.body.style.overflow = 'hidden'; setInert(true);
   $('#sheet').scrollTop = 0; $('#sheet').focus();
 };
 const closeModal = () => {
   if (!openKey) return;
   const k = openKey; openKey = null;
-  $('#modal').hidden = true; document.body.style.overflow = '';
+  $('#modal').hidden = true;
+  if ($('#card-modal').hidden) { document.body.style.overflow = ''; setInert(false); }
   const back = document.querySelector('.card-open[data-open="' + k + '"], .tname[data-open="' + k + '"]') || lastFocus;
   if (back && back.focus) back.focus();
 };
@@ -1338,8 +1359,8 @@ const renderSync = () => {
     el.textContent = ''; el.dataset.s = '';
     $('#pending-t').textContent = (stored
       ? 'Masz ' + n + ' ' + plural(n, 'zmianę zapisaną', 'zmiany zapisane', 'zmian zapisanych') + ' tylko w tej przeglądarce.'
-      : 'Masz ' + n + ' ' + plural(n, 'zmianę', 'zmiany', 'zmian') + ', ale przeglądarka blokuje pamięć strony, więc znikną po zamknięciu karty.') +
-      ' Nikt inny tego nie widzi. Jeśli to Twoja strona, opublikuj je: skopiuj plik kolekcji i wklej go w miejsce kolekcja.js w repozytorium.';
+      : 'Masz ' + n + ' ' + plural(n, 'zmianę', 'zmiany', 'zmian') + ', ale przeglądarka blokuje pamięć strony, więc ' + plural(n, 'zniknie', 'znikną', 'znikną') + ' po zamknięciu karty.') +
+      ' Nikt inny tego nie widzi. Jeśli to Twoja strona, opublikuj ' + plural(n, 'ją', 'je', 'je') + ': skopiuj plik kolekcji i wklej go w miejsce kolekcja.js w repozytorium.';
   } else if (FILE.ok) { el.textContent = (FILE.src === 'konto' ? 'Stan kolekcji z konta właściciela' : 'Stan kolekcji z repozytorium') + (FILE.at ? ': ' + when(FILE.at) : ''); el.dataset.s = 'ok'; }
   else { el.textContent = FILE.why; el.dataset.s = 'warn'; }
 };
@@ -1350,7 +1371,7 @@ const saveMe = () => {
   renderSync();
 };
 const persist = () => {
-  if (VIEW.who === 'me') { saveMe(); return; }
+  if (VIEW.who === 'me') { saveMe(); renderWho(); return; }
   if (VIEW.who !== 'owner') return;
   if (isOwnerAcc()) { acctQueue(); return; }
   try {
@@ -1438,7 +1459,7 @@ const renderMapInfo = () => {
   if (p.kind === 'boss') {
     const g = GIVERS[p.giver], miss = giverMissing(g);
     h = '<p class="k">' + esc(p.label) + '</p><h3>' + esc(g.who) + '</h3><p>' + esc(g.say) + '</p>' +
-      (miss.length ? '<p>Brakuje Ci:</p><div class="hits">' + miss.map(x => hit(x)).join('') + '</div>' : '<p>Masz już wszystko, co można tu zdobyć.</p>');
+      (miss.length ? '<p>Brakuje Ci:</p><div class="hits">' + miss.map(x => hit(x)).join('') + '</div>' : '<p>Wszystko stąd jest już w tej kolekcji.</p>');
   } else h = '<p class="k">' + KIND[p.kind] + '</p><h3>' + esc(p.label) + '</h3>';
   if (p.note) h += '<p>' + esc(p.note) + '</p>';
   $('#map-info').innerHTML = h;
@@ -1450,7 +1471,7 @@ const renderMap = () => {
     if (p.kind === 'boss') {
       const g = GIVERS[p.giver], n = giverMissing(g).length;
       inner = '<img src="img/m_' + g.fam + '_b.webp" alt="" width="400" height="400"><b' + (n ? '' : ' class="ok"') + '>' + (n || '✓') + '</b>';
-      aria = p.label + ', ' + g.who + (n ? ', brakuje ' + n : ', masz wszystko');
+      aria = p.label + ', ' + g.who + (n ? ', brakuje ' + n : ', komplet');
     } else if (p.kind === 'event') { inner = '★'; aria = p.label + ', finał sezonu'; }
     return '<button type="button" class="pin ' + p.kind + '" data-pin="' + p.id + '" aria-pressed="' + (p.id === pinSel) + '" style="left:' + p.x + '%;top:' + p.y + '%" aria-label="' + esc(aria) + '">' + inner + '<span class="pl" aria-hidden="true">' + esc(p.label) + '</span></button>';
   }).join('');
@@ -1497,6 +1518,7 @@ const DAY = [
   {t:Date.UTC(2026, 11, 5, 19, 0), end:Date.UTC(2026, 11, 5, 19, 40), time:'20:00', h:'Wydarzenie Out of Time', d:'Każdy obecny dostaje losowy złoty strój kapitana, jeśli żadnego nie ma, i ekran wczytywania Out of Time.'}
 ];
 let zMode = Date.now() < GOLD_END ? 'gw' : Date.now() >= DAY[3].t && Date.now() < DAY[3].end ? 'th' : 'n';
+let gwPhase = Date.now() < GOLD_END;
 const fmtP = q => { const x = q * 100; return (x >= 99.95 ? '100' : x >= 1 ? x.toFixed(1) : x >= 0.1 ? x.toFixed(2) : x.toPrecision(2)).replace('.', ',') + '%'; };
 const renderDay = () => {
   const now = Date.now();
@@ -1511,25 +1533,26 @@ const renderCalc = () => {
   $('#zl-out').innerHTML = TREASURE.map(r => {
     const one = (zMode === 'gw' && r.gw) || (zMode === 'th' && r.th) || r.p, q = 1 - Math.pow(1 - 1 / one, n), half = Math.ceil(Math.log(0.5) / Math.log(1 - 1 / one));
     const done = r.cat && goldHave(r.cat) === goldAll(r.cat);
-    return '<div class="crow' + (done ? ' done' : '') + '"><span>' + r.n + '<small>' + (done ? 'masz komplet' : 'połowa szans po ' + num(half) + ' skrzyniach') + '</small></span><div class="track"><i style="width:max(3px,' + Math.min(100, q * 100).toFixed(4) + '%)"></i></div><b>' + fmtP(q) + '</b></div>';
+    return '<div class="crow' + (done ? ' done' : '') + '"><span>' + r.n + '<small>' + (done ? 'komplet w tej kolekcji' : 'połowa szans po ' + num(half) + ' skrzyniach') + '</small></span><div class="track"><i style="width:max(3px,' + Math.min(100, q * 100).toFixed(4) + '%)"></i></div><b>' + fmtP(q) + '</b></div>';
   }).join('');
 };
-const gtBtn = (k, label) => '<button type="button" class="gt" data-g="' + k + '" aria-pressed="' + !!gold[k] + '"' + (editable() ? '' : ' disabled') + ' title="' + (gold[k] ? 'Mam' : 'Nie mam') + '" aria-label="' + esc(label + ': ' + (gold[k] ? 'mam' : 'nie mam') + (editable() ? '. Zmień' : '')) + '"></button>';
+const gtBtn = (k, label) => '<button type="button" class="gt" data-g="' + k + '" aria-pressed="' + !!gold[k] + '"' + (editable() ? '' : ' disabled') + ' title="' + (gold[k] ? 'Mam' : 'Nie mam') + '" aria-label="' + esc('Mam: ' + label) + '"></button>';
 const renderGoldAll = () => {
   const cell = v => v ? '<td class="up">1 na ' + num(v) + '</td>' : '<td class="same">bez zmian</td>';
   $('#odds-t').innerHTML = '<thead><tr><th scope="col">Nagroda</th><th scope="col">Zwykle</th><th scope="col">Złoty Tydzień</th><th scope="col">Treasure Hours</th></tr></thead><tbody>' +
-    TREASURE.map(r => '<tr><th scope="row">' + r.n + (r.s ? ' <small style="font-weight:500;color:var(--overlay)">' + r.s + '</small>' : '') + (r.cat ? '<span class="own">masz ' + goldHave(r.cat) + ' z ' + goldAll(r.cat) + '</span>' : '') + '</th><td>1 na ' + num(r.p) + '<small>' + fmtP(1 / r.p) + '</small></td>' + cell(r.gw) + cell(r.th) + '</tr>').join('') + '</tbody>';
+    TREASURE.map(r => '<tr><th scope="row">' + r.n + (r.s ? ' <small style="font-weight:500;color:var(--overlay)">' + r.s + '</small>' : '') + (r.cat ? '<span class="own">zebrane ' + goldHave(r.cat) + ' z ' + goldAll(r.cat) + '</span>' : '') + '</th><td>1 na ' + num(r.p) + '<small>' + fmtP(1 / r.p) + '</small></td>' + cell(r.gw) + cell(r.th) + '</tr>').join('') + '</tbody>';
   $('#weeks').innerHTML = WEEKS.map(w => {
     const k = c => 't_' + w.k + '_' + c, have = ['outfit', 'extra', 'ls', 'car'].filter(c => gold[k(c)]).length;
     return '<article class="wk"><p class="wn">' + esc(w.n) + '<span>' + have + ' z 4</span></p><div class="ofw" data-own="' + !!gold[k('outfit')] + '"><img class="of" src="img/zloto/' + w.k + '_outfit.webp" alt="' + esc(w.outfit) + '" width="320" height="320" loading="lazy">' + gtBtn(k('outfit'), w.outfit) + '</div><h4>' + esc(w.outfit) + '<small>złoty strój</small></h4><ul>' +
       '<li data-own="' + !!gold[k('extra')] + '"><img src="img/zloto/' + w.k + '_extra.webp" alt="" width="320" height="320" loading="lazy"><span><b>' + esc(w.extra[0]) + '</b>' + w.extra[1] + '</span>' + gtBtn(k('extra'), w.extra[0]) + '</li>' +
       '<li data-own="' + !!gold[k('ls')] + '"><img class="ls" src="img/zloto/' + w.k + '_ls.webp" alt="" width="480" height="270" loading="lazy"><span><b>' + esc(w.ls) + '</b>ekran wczytywania</span>' + gtBtn(k('ls'), w.ls) + '</li>' +
-      '<li data-own="' + !!gold[k('car')] + '"><img src="img/zloto/' + w.carImg + '_car.webp" alt="" width="320" height="320" loading="lazy"><span><b>' + esc(w.car) + '</b>auto z naklejką ' + esc(w.decal || 'Golden Llama Crew') + '</span>' + gtBtn(k('car'), w.car) + '</li></ul></article>';
+      '<li data-own="' + !!gold[k('car')] + '"><img src="img/zloto/' + w.carImg + '_car.webp" alt="" width="320" height="320" loading="lazy"><span><b>' + esc(w.car) + '</b>auto z naklejką ' + esc(w.decal || 'Golden Llama Crew') + '</span>' + gtBtn(k('car'), w.car + ' z naklejką ' + (w.decal || 'Golden Llama Crew')) + '</li></ul></article>';
   }).join('');
   $('#always').innerHTML = ALWAYS.map(a => '<figure><img src="img/zloto/' + a[0] + '.webp" alt="" width="320" height="320" loading="lazy">' + (a[0] === 'pirateshop' ? gtBtn('t_psa', 'Pirate Shop Access') : '') + '<figcaption><b>' + a[1] + '</b>' + a[2] + '</figcaption></figure>').join('');
-  const have = GOLD_ITEMS.filter(g => gold[g.k]).length;
-  $('#gold-count').textContent = 'masz ' + have + ' z ' + GOLD_ITEMS.length;
+  const wk = GOLD_ITEMS.filter(g => g.w);
+  $('#gold-count').textContent = '· zebrane ' + wk.filter(g => gold[g.k]).length + ' z ' + wk.length;
   renderCalc();
+  if (document.body.classList.contains('after')) renderSummary();
 };
 const renderGoldSprites = () => {
   const goldv = [];
@@ -1566,7 +1589,7 @@ const renderMast = () => {
   $('#mast-list').innerHTML = rows.length ? rows.map(r => '<div class="mrow">' + tile(r.f, r.v) + '<div><b>' + esc(full(r.f, r.v)) + '</b><small><label>Poziom ' + sel(r) + '</label><span>brakuje ' + num(r.left) + ' PD</span></small><div class="track"><i style="width:' + ((4250 - r.left) / 4250 * 100).toFixed(1) + '%"></i></div></div><b class="mm">' + (isFinite(r.m) ? r.m : '—') + '<small>' + (isFinite(r.m) ? plural(r.m, 'mecz', 'mecze', 'meczów') : 'ustaw grę') + '</small></b></div>').join('')
     : '<p class="empty">W tej kolekcji nie ma posiadanych, a jeszcze nieopanowanych duszków z mini-sezonu.</p>';
   const total = rows.reduce((s, r) => s + r.m, 0);
-  $('#mast-total').textContent = !rows.length ? '' : isFinite(total) ? 'Razem około ' + total + ' ' + plural(total, 'mecz', 'mecze', 'meczów') + ' dla ' + rows.length + ' ' + plural(rows.length, 'duszka', 'duszków', 'duszków') + '.' : 'Ustaw, ile zwykle robisz w meczu.';
+  $('#mast-total').textContent = !rows.length ? '' : isFinite(total) ? 'Razem około ' + total + ' ' + plural(total, 'meczu', 'meczów', 'meczów') + ' dla ' + rows.length + ' ' + plural(rows.length, 'duszka', 'duszków', 'duszków') + '.' : 'Ustaw, ile zwykle robisz w meczu.';
 };
 const saveMx = () => { try { localStorage.setItem(LS_MX, JSON.stringify(MX)); } catch (e) {} };
 [['mx-el', 'el', 40], ['mx-kn', 'kn', 40], ['mx-as', 'as', 40], ['mx-co', 'co', 150]].forEach(([id, k, max]) => $('#' + id).addEventListener('input', e => { const n = Math.round(Number(e.target.value)); MX[k] = isFinite(n) ? Math.max(0, Math.min(max, n)) : 0; saveMx(); renderMast(); }));
@@ -1604,12 +1627,12 @@ const decodeState = code => {
   GOLD_ITEMS.forEach(g => { if (get(1)) st.gold[g.k] = 1; });
   return cleanState(st);
 };
-const linkFor = (st, name) => location.origin + location.pathname + '#k=' + encodeState(st) + '&n=' + encodeURIComponent(String(name || '').slice(0, 32));
+const linkFor = (st, name) => location.origin + location.pathname + '#k=' + encodeState(st) + (name ? '&n=' + encodeURIComponent(cut32(name)) : '');
 const parseLink = str => {
   const s = String(str || ''), nm = /[#&?]n=([^&#]*)/.exec(s);
   let name = '';
   try { name = nm ? decodeURIComponent(nm[1].replace(/\+/g, ' ')) : ''; } catch (e) {}
-  name = name.trim().slice(0, 32);
+  name = cut32(name.trim());
   const u = /[#&?]u=([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})(?![0-9a-fA-F-])/.exec(s);
   if (u) return {uid:u[1].toLowerCase(), name};
   const m = /[#&?]k=([A-Za-z0-9_-]+)/.exec(s);
@@ -1792,7 +1815,7 @@ const renderWho = () => {
     note.innerHTML = 'Podgląd kolekcji: <b>' + esc(VIEW.name) + '</b>. Tej kolekcji nie zmienisz.' + (VIEW.id ? '' : '<button type="button" class="linkbtn" data-addview="1">Dodaj do drużyny</button>') + '<button type="button" class="linkbtn" data-who="owner">Wróć do kolekcji strony</button>';
   } else if (VIEW.who === 'me' && isEmpty(me)) {
     note.hidden = false;
-    note.textContent = 'Twoja kolekcja jest pusta. Zaznacz kółkiem w rogu karty duszki, które masz. Zapisuje się w tej przeglądarce.';
+    note.textContent = 'Twoja kolekcja jest pusta. Zaznacz kółkiem w rogu karty duszki, które masz. ' + (ACC.user ? 'Zapisuje się na Twoim koncie Discord.' : 'Zapisuje się w tej przeglądarce.');
   } else note.hidden = true;
 };
 const members = () => {
@@ -1810,17 +1833,17 @@ const renderSquadTable = () => {
   const dl = (st, k) => { const l = st.levels[k] || 0; return l >= 5 ? 5 : l >= 1 ? 1 : 0; };
   const head = '<thead><tr><th scope="col">Duszek</th>' + list.map(m => {
     let own = 0; MSF.forEach(f => f.vars.forEach(v => { if (dl(m.st, v.key)) own++; }));
-    return '<th scope="col" data-cur="' + (m.id === cur) + '"><b title="' + esc(m.name) + '">' + esc(m.name) + '</b><small>' + m.tag + ', ' + own + ' z 59</small><span class="who-acts">' + (m.id === cur ? '' : '<button type="button" data-who="' + esc(m.id) + '">pokaż</button>') + (m.sq ? '<button type="button" data-sqdel="' + esc(m.sq) + '">usuń</button>' : '') + '</span></th>';
+    return '<th scope="col" data-cur="' + (m.id === cur) + '"' + (m.id === cur ? ' tabindex="-1"' : '') + '><b title="' + esc(m.name) + '">' + esc(m.name) + '</b><small>' + m.tag + ', ' + own + ' z 59</small><span class="who-acts">' + (m.id === cur ? '' : '<button type="button" data-who="' + esc(m.id) + '" aria-label="' + esc('Pokaż kolekcję: ' + m.name) + '">pokaż</button>') + (m.sq ? '<button type="button" data-sqdel="' + esc(m.sq) + '" aria-label="' + esc('Usuń z drużyny: ' + m.name) + '">usuń</button>' : '') + '</span></th>';
   }).join('') + '</tr></thead>';
-  const body = '<tbody>' + MSF.map(f => '<tr><th scope="row">' + tile(f, f.vars[0]) + esc(f.n) + '</th>' + list.map(m => '<td><span class="mg">' + f.vars.map(v => { const l = dl(m.st, v.key); return '<i class="pip" data-fin="' + finOf(f, v) + '" data-l="' + l + '" title="' + esc(m.name + ': ' + full(f, v) + ', ' + STATE[l].toLowerCase()) + '"></i>'; }).join('') + '</span></td>').join('') + '</tr>').join('') + '</tbody>';
+  const body = '<tbody>' + MSF.map(f => '<tr><th scope="row">' + tile(f, f.vars[0]) + esc(f.n) + '</th>' + list.map(m => '<td><span class="mg">' + f.vars.map(v => { const l = dl(m.st, v.key); const t = esc(m.name + ': ' + full(f, v) + ', ' + STATE[l].toLowerCase()); return '<i class="pip" role="img" data-fin="' + finOf(f, v) + '" data-l="' + l + '" title="' + t + '" aria-label="' + t + '"></i>'; }).join('') + '</span></td>').join('') + '</tr>').join('') + '</tbody>';
   let any = 0; MSF.forEach(f => f.vars.forEach(v => { if (list.some(m => dl(m.st, v.key))) any++; }));
-  const foot = '<tfoot><tr><td colspan="' + (list.length + 1) + '">Razem w tym zestawieniu: ' + any + ' z 59 wariantów ma co najmniej jedna osoba.' + (list.length < 2 ? ' Dodaj znajomego albo zacznij własną kolekcję, żeby porównać.' : '') + '</td></tr></tfoot>';
-  $('#sq-table').innerHTML = head + body + foot;
+  $('#sq-table').innerHTML = head + body;
+  $('#sq-sum').textContent = 'Razem w tym zestawieniu: ' + any + ' z 59 wariantów ma co najmniej jedna osoba.' + (list.length < 2 ? (isOwnerAcc() ? ' Dodaj znajomego, żeby porównać.' : ' Dodaj znajomego albo zacznij własną kolekcję, żeby porównać.') : '');
 };
 const renderSquad = () => {
   const h = $('#sq-me-h'), p = $('#sq-me-p');
   $('#me-name-l').hidden = VIEW.who !== 'me';
-  $('#start-me').hidden = VIEW.who === 'me';
+  $('#start-me').hidden = VIEW.who === 'me' || isOwnerAcc();
   $('#start-me').textContent = me ? 'Przejdź do mojej kolekcji' : 'Zacznij własną kolekcję';
   const aid = $('#acct-id');
   aid.hidden = !ACC.user;
@@ -1832,11 +1855,11 @@ const renderSquad = () => {
     $('#share-link').textContent = 'Kopiuj link do mojej kolekcji';
   } else if (VIEW.who === 'owner') {
     h.textContent = 'Kolekcja strony';
-    p.textContent = 'To kolekcja Czekoloczka. Chcesz zaznaczać własne duszki i porównać się ze znajomymi? Zacznij własną kolekcję, zapisze się w tej przeglądarce.';
+    p.textContent = isOwnerAcc() ? 'To kolekcja strony. Zmiany zapisują się na Twoim koncie i od razu widzi je każdy.' : 'To kolekcja Czekoloczka. ' + (me ? 'Swoją kolekcję otworzysz przyciskiem „Przejdź do mojej kolekcji”.' : 'Chcesz zaznaczać własne duszki i porównać się ze znajomymi? Zacznij własną kolekcję, zapisze się ' + (ACC.user ? 'na Twoim koncie Discord.' : 'w tej przeglądarce.'));
     $('#share-link').textContent = 'Kopiuj link do tej kolekcji';
   } else {
     h.textContent = 'Kolekcja: ' + VIEW.name;
-    p.textContent = 'To podgląd kolekcji z linku. Zmiany pojawią się tu dopiero wtedy, gdy dostaniesz nowy link.';
+    p.textContent = VIEW.live ? (VIEW.missing ? 'Nie udało się wczytać tej kolekcji z konta.' : 'To kolekcja z konta Discord. Pokazuje stan z chwili otwarcia, a po odświeżeniu strony widać aktualny.') : 'To podgląd kolekcji z linku. Zmiany pojawią się tu dopiero wtedy, gdy dostaniesz nowy link.';
     $('#share-link').textContent = 'Kopiuj link do tej kolekcji';
   }
   renderSquadTable();
@@ -1845,6 +1868,7 @@ const applyView = () => {
   const st = curState(); levels = st.levels; gold = st.gold; prog = st.prog;
   document.body.dataset.view = VIEW.who;
   shelfSig = '';
+  $('#share-out').hidden = true; $('#share-out').value = '';
   renderWho(); render(); renderGoldAll(); renderSquad(); renderSync(); syncPhase();
 };
 const switchTo = val => {
@@ -1862,17 +1886,19 @@ const addFriend = lk => {
   const have = squad.find(q => (lk.uid && q.uid === lk.uid) || (lk.code && q.code === lk.code));
   if (have) return have;
   const q = Object.assign({id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name:lk.name || 'Znajomy ' + (squad.length + 1), at:Date.now()}, lk.uid ? {uid:lk.uid} : {code:lk.code});
-  squad.push(q); if (squad.length > 12) squad.shift(); saveSquad();
+  if (squad.length >= 12) return null;
+  squad.push(q); saveSquad();
   return q;
 };
 $('#who-sel').addEventListener('change', e => switchTo(e.target.value));
-$('#me-name').addEventListener('input', e => { if (VIEW.who !== 'me') return; me.name = e.target.value.slice(0, 32); saveMe(); renderWho(); renderSquadTable(); });
-$('#start-me').addEventListener('click', () => switchTo('me'));
+$('#me-name').addEventListener('input', e => { if (VIEW.who !== 'me') return; me.name = cut32(e.target.value); saveMe(); renderWho(); renderSquadTable(); renderSummary(); });
+$('#start-me').addEventListener('click', () => { switchTo('me'); $('#me-name').focus(); });
 $('#share-link').addEventListener('click', async e => {
   const btn = e.currentTarget, out = $('#share-out');
-  const url = VIEW.who === 'me' && ACC.user ? location.origin + location.pathname + '#u=' + ACC.user.id + '&n=' + encodeURIComponent(viewName())
-    : VIEW.who === 'friend' && VIEW.uid ? location.origin + location.pathname + '#u=' + VIEW.uid + '&n=' + encodeURIComponent(viewName())
-    : linkFor(curState(), viewName());
+  const nm = VIEW.who === 'me' ? ((me && me.name) || (ACC.user ? ACC.name : '')) : viewName();
+  const url = VIEW.who === 'me' && ACC.user ? location.origin + location.pathname + '#u=' + ACC.user.id + (nm ? '&n=' + encodeURIComponent(cut32(nm)) : '')
+    : VIEW.who === 'friend' && VIEW.uid ? location.origin + location.pathname + '#u=' + VIEW.uid + (nm ? '&n=' + encodeURIComponent(cut32(nm)) : '')
+    : linkFor(curState(), nm);
   out.hidden = false; out.value = url;
   const ok = await copyText(url);
   if (!ok) { out.focus(); out.select(); }
@@ -1884,9 +1910,11 @@ $('#sq-add').addEventListener('click', () => {
   if (!lk) { msg.textContent = 'To nie wygląda na link do kolekcji. Powinien zawierać #k= albo #u=.'; return; }
   if (lk.uid && !KONF) { msg.textContent = 'To link do kolekcji na koncie, a konta na tej stronie nie są włączone.'; return; }
   const q = addFriend(lk);
+  if (!q) { msg.textContent = 'Drużyna jest pełna (12 osób). Usuń kogoś, żeby dodać nową osobę.'; return; }
+  if (LINKVIEW && !LINKVIEW.id && ((q.code && q.code === LINKVIEW.code) || (q.uid && q.uid === LINKVIEW.uid))) LINKVIEW.id = q.id;
   $('#sq-link').value = ''; msg.textContent = 'W drużynie: ' + q.name + '.';
   if (q.uid && ACC.sb) refreshLive(q.uid);
-  renderWho(); renderSquadTable();
+  renderWho(); renderSquad();
 });
 
 document.addEventListener('click', e => {
@@ -1910,10 +1938,10 @@ document.addEventListener('click', e => {
   const gtb = t.closest('.gt');
   if (gtb) { setGold(gtb.dataset.g, gtb.getAttribute('aria-pressed') !== 'true'); const again = document.querySelector('.gt[data-g="' + gtb.dataset.g + '"]'); if (again) again.focus(); return; }
   const wb = t.closest('[data-who]');
-  if (wb) { switchTo(wb.dataset.who); return; }
+  if (wb) { const inTable = !!wb.closest('#sq-table'); switchTo(wb.dataset.who); const f = inTable ? document.querySelector('#sq-table th[data-cur="true"]') : $('#who-sel'); if (f) f.focus(); return; }
   const sd = t.closest('[data-sqdel]');
-  if (sd) { const id = sd.dataset.sqdel; squad = squad.filter(q => q.id !== id); saveSquad(); if (VIEW.who === 'friend' && VIEW.id === id) switchTo('owner'); else { renderWho(); renderSquadTable(); } return; }
-  if (t.closest('[data-addview]') && VIEW.who === 'friend') { const q = addFriend(VIEW.uid ? {uid:VIEW.uid, name:VIEW.name} : {code:VIEW.code, name:VIEW.name}); VIEW.id = q.id; if (LINKVIEW) LINKVIEW.id = q.id; renderWho(); renderSquad(); return; }
+  if (sd) { const id = sd.dataset.sqdel; squad = squad.filter(q => q.id !== id); saveSquad(); if (LINKVIEW && LINKVIEW.id === id) LINKVIEW.id = null; if (VIEW.who === 'friend' && VIEW.id === id) switchTo('owner'); else { renderWho(); renderSquadTable(); } $('#sq-link').focus(); return; }
+  if (t.closest('[data-addview]') && VIEW.who === 'friend') { const q = addFriend(VIEW.uid ? {uid:VIEW.uid, name:VIEW.name} : {code:VIEW.code, name:VIEW.name}); if (!q) { $('#who-note').textContent = 'Drużyna jest pełna (12 osób). Usuń kogoś w sekcji Drużyna, żeby dodać tę kolekcję.'; $('#who-sel').focus(); return; } VIEW.id = q.id; if (LINKVIEW) LINKVIEW.id = q.id; renderWho(); renderSquad(); $('#who-sel').focus(); return; }
   if (t.closest('[data-login]')) { acctLogin(); return; }
   if (t.closest('[data-logout]')) { acctLogout(); return; }
   const pin = t.closest('[data-pin]');
@@ -1935,12 +1963,29 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('change', e => {
   const sel = e.target.closest && e.target.closest('select[data-prog]');
-  if (sel) setProg(sel.dataset.prog, Number(sel.value));
+  if (!sel) return;
+  const k = sel.dataset.prog, box = sel.closest('#m-body') ? '#m-body' : '#mast-list';
+  setProg(k, Number(sel.value));
+  const again = document.querySelector(box + ' select[data-prog="' + k + '"]'); if (again) again.focus();
+});
+/* Zmiany w innej karcie przeglądarki: wczytaj je, żeby ta karta ich nie nadpisała. */
+window.addEventListener('storage', e => {
+  if (e.storageArea && e.storageArea !== localStorage) return;
+  const k = e.key;
+  if (k !== null && ![LS_ME, LS_SQUAD, LS_DATA].includes(k)) return;
+  if (k === null || k === LS_ME) { if (!ACC.user) me = loadMeLS(); }
+  if (k === null || k === LS_SQUAD) squad = loadSquadLS();
+  if (k === null || k === LS_DATA) loadOverlay(false);
+  if (VIEW.who === 'me' && !me) VIEW = {who:'owner'};
+  if (VIEW.who === 'friend' && VIEW.id && !squad.some(q => q.id === VIEW.id)) VIEW.id = null;
+  if (LINKVIEW && LINKVIEW.id && !squad.some(q => q.id === LINKVIEW.id)) LINKVIEW.id = null;
+  applyView();
 });
 window.addEventListener('hashchange', () => { if (readHash()) applyView(); });
 document.addEventListener('keydown', e => {
   if (!$('#card-modal').hidden) { if (e.key === 'Escape') closeCard(); return; }
   if (!openKey) return;
+  if (e.key !== 'Escape' && e.target.closest && e.target.closest('select, input, textarea')) return;
   if (e.key === 'Escape') closeModal();
   else if (e.key === 'ArrowLeft') step(-1);
   else if (e.key === 'ArrowRight') step(1);
@@ -2083,7 +2128,7 @@ let cardUrl = null, cardBlob = null, cardFrom = null, cardRun = 0;
 const openCard = async from => {
   cardFrom = from || document.activeElement;
   const run = ++cardRun;
-  $('#card-modal').hidden = false; document.body.style.overflow = 'hidden';
+  $('#card-modal').hidden = false; document.body.style.overflow = 'hidden'; setInert(true);
   $('#card-note').textContent = 'Kolekcja: ' + viewName() + '. Pobierz obrazek albo skopiuj go i wklej na Discordzie.';
   $('#card-img').hidden = true; $('#card-wait').hidden = false; $('#card-sheet').focus();
   const c = await makeCard();
@@ -2097,7 +2142,7 @@ const openCard = async from => {
 const closeCard = () => {
   if ($('#card-modal').hidden) return;
   $('#card-modal').hidden = true; cardRun++;
-  if (!openKey) document.body.style.overflow = '';
+  if (!openKey) { document.body.style.overflow = ''; setInert(false); }
   if (cardFrom && cardFrom.focus) cardFrom.focus();
 };
 $('#card-copy').addEventListener('click', async e => {
@@ -2111,6 +2156,9 @@ const tick = () => {
   renderDay(); syncPhase();
   const now = Date.now(), ms = END - now, el = $('#clock');
   $('#gw').hidden = now >= GOLD_END;
+  const gwNow = now < GOLD_END;
+  if (gwNow !== gwPhase) { gwPhase = gwNow; renderMast(); if (!gwNow && zMode === 'gw') { zMode = now >= DAY[3].t && now < DAY[3].end ? 'th' : 'n'; renderCalc(); } }
+  document.querySelector('.toc a[href="#plan"]').hidden = ms <= 0;
   if (ms <= 0) { el.textContent = 'Sezon Treasure Hunters skończył się 5 grudnia. Tych duszków nie da się już zdobyć.'; $('#plan').hidden = true; return; }
   const m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24;
   const left = d > 0 ? d + ' d ' + h + ' h' : h > 0 ? h + ' h ' + (m % 60) + ' min' : Math.max(1, m) + ' min';
