@@ -1005,12 +1005,12 @@ const FILE = (() => {
   if (!k || typeof k !== 'object' || !k.levels || typeof k.levels !== 'object') return Object.assign(cleanState({}), {at:0, ok:false, why:'Plik kolekcja.js ma zły format, kolekcja jest pusta'});
   return Object.assign(cleanState(k), {at:typeof k.updatedAt === 'string' ? Date.parse(k.updatedAt) || 0 : 0, ok:true});
 })();
-let ownerState = copyState(FILE), localAt = 0, stored = true;
+let ownerState = copyState(FILE), localAt = 0, localBase = null, stored = true;
 const loadOverlay = drop => {
-  ownerState = copyState(FILE); localAt = 0;
+  ownerState = copyState(FILE); localAt = 0; localBase = null;
   try {
     const c = JSON.parse(localStorage.getItem(LS_DATA) || 'null'), at = c ? Date.parse(c.updatedAt) || 0 : 0;
-    if (c && c.levels && at > FILE.at) { ownerState = cleanState(c); localAt = at; }
+    if (c && c.levels && (at > FILE.at || c.base)) { ownerState = cleanState(c); localAt = at; localBase = c.base ? cleanState(c.base) : null; }
     else if (c && drop) localStorage.removeItem(LS_DATA);
   } catch (e) {}
 };
@@ -1390,8 +1390,13 @@ const persist = () => {
   if (VIEW.who === 'me') { saveMe(); renderWho(); return; }
   if (VIEW.who !== 'owner') return;
   try {
-    if (diffCount()) { localAt = Date.now(); localStorage.setItem(LS_DATA, JSON.stringify({levels:ownerState.levels, gold:ownerState.gold, prog:ownerState.prog, updatedAt:new Date(localAt).toISOString()})); }
-    else { localAt = 0; localStorage.removeItem(LS_DATA); }
+    if (diffCount()) {
+      localAt = Date.now();
+      /* Właściciel: obok zmian zapisuje się baza scalania (stan z konta), żeby po odświeżeniu połączyć je ze zmianami z innych urządzeń. */
+      if (isOwnerAcc() && ACC.ready && ACC.base) localBase = copyState(ACC.base);
+      localStorage.setItem(LS_DATA, JSON.stringify(Object.assign({levels:ownerState.levels, gold:ownerState.gold, prog:ownerState.prog, updatedAt:new Date(localAt).toISOString()}, localBase ? {base:localBase} : {})));
+    }
+    else { localAt = 0; localBase = null; localStorage.removeItem(LS_DATA); }
     stored = true;
   } catch (e) { stored = false; }
   if (isOwnerAcc()) { acctQueue(); return; }
@@ -1740,7 +1745,7 @@ const loadOwnerRow = async () => {
   const st = rowState(r.data), at = Date.parse(r.data.updated_at) || 0;
   if (isEmpty(st) || at <= FILE.at || isOwnerAcc()) return;
   Object.assign(FILE, st, {at, ok:true, src:'konto'});
-  if (!(localAt > at)) { ownerState = copyState(FILE); localAt = 0; try { localStorage.removeItem(LS_DATA); } catch (e) {} }
+  if (!(localAt > at) && !localBase) { ownerState = copyState(FILE); localAt = 0; try { localStorage.removeItem(LS_DATA); } catch (e) {} }
   if (VIEW.who === 'owner') applyView(); else renderSquadTable();
 };
 const accTarget = () => isOwnerAcc() ? ownerState : me;
@@ -1777,7 +1782,7 @@ const acctFlush = async () => {
     if (!same()) throw gone;
     if (w.error) throw w.error;
     ACC.seenAt = w.data && w.data.updated_at || ''; ACC.base = copyState(st);
-    if (owner) { Object.assign(FILE, copyState(st), {at:Date.parse(ACC.seenAt) || Date.now(), ok:true, src:'konto'}); if (canon(ownerState) === canon(st)) { localAt = 0; try { localStorage.removeItem(LS_DATA); } catch (e) {} } }
+    if (owner) { Object.assign(FILE, copyState(st), {at:Date.parse(ACC.seenAt) || Date.now(), ok:true, src:'konto'}); if (canon(ownerState) === canon(st)) { localAt = 0; localBase = null; try { localStorage.removeItem(LS_DATA); } catch (e) {} } }
     else writeAccCopy();
   } catch (e) { error = e; }
   ACC.busy = false;
@@ -1827,10 +1832,14 @@ const acctLoad = async () => {
   ACC.retry = 0; ACC.msg = '';
   const data = r.data, srvAt = data ? data.updated_at : '';
   if (owner) {
-    const srv = isSiteRow(data) ? rowState(data) : null, srvT = Date.parse(srvAt) || 0;
+    const srv = isSiteRow(data) ? rowState(data) : null, srvT = Date.parse(srvAt) || 0, hasSrv = !!(srv && !isEmpty(srv));
     ACC.seenAt = srvAt; ACC.base = srv ? copyState(srv) : cleanState({});
-    if (!srv || isEmpty(srv) || localAt > srvT || (FILE.src !== 'konto' && FILE.at > srvT)) { ACC.ready = true; acctQueue(0); }
-    else { Object.assign(FILE, copyState(srv), {at:srvT, ok:true, src:'konto'}); ownerState = copyState(srv); localAt = 0; try { localStorage.removeItem(LS_DATA); } catch (e) {} ACC.ready = true; }
+    /* Niezapisane zmiany z tej przeglądarki z zapamiętaną bazą łączą się z tym, co jest teraz na koncie. Bez bazy wygrywa nowszy stan. */
+    let push;
+    if (hasSrv && localAt && localBase) { ownerState = merge3(localBase, ownerState, srv); push = canon(ownerState) !== canon(srv); }
+    else push = !hasSrv || localAt > srvT || (FILE.src !== 'konto' && FILE.at > srvT);
+    if (push) { ACC.ready = true; acctQueue(0); }
+    else { Object.assign(FILE, copyState(srv), {at:srvT, ok:true, src:'konto'}); ownerState = copyState(srv); localAt = 0; localBase = null; try { localStorage.removeItem(LS_DATA); } catch (e) {} ACC.ready = true; }
   } else {
     const srv = data ? rowState(data) : null, acc = loadAccCopy(u.id);
     let st, name;
