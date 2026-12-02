@@ -387,6 +387,16 @@ body.after section.after-only,body.after .toc a.after-only{display:block!importa
 #podsumowanie .pending-a{margin-top:14px}
 @media (max-width:860px){.sum-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .sum-grid .sum-best{grid-column:1/-1}}
 
+/* konto */
+.acct{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.acct img{width:24px;height:24px;border-radius:50%;box-shadow:0 0 0 1px var(--surface1)}
+.acct-n{color:var(--text);font-weight:700}
+.acct-s{font-size:13px;font-weight:500;color:var(--subtext)}
+.acct-s.warn{color:var(--warn)}
+.btn.discord{background:#5865f2;color:#fff;padding:7px 14px}
+.btn.discord:hover{background:#4752c4;color:#fff}
+#acct-id{word-break:break-all;margin:0}
+
 /* nawigacja */
 html{scroll-behavior:smooth}
 main section[id]{scroll-margin-top:64px}
@@ -529,7 +539,7 @@ main section[id]{scroll-margin-top:64px}
   <div class="hero-in">
     <div class="hero-main">
       <p class="eyebrow">Fortnite, mini-sezon Treasure Hunters</p>
-      <div class="whobar"><label for="who-sel">Kolekcja</label><select id="who-sel"></select><button type="button" class="linkbtn" data-card="1">Karta do udostępnienia</button><p class="whonote" id="who-note" hidden></p></div>
+      <div class="whobar"><label for="who-sel">Kolekcja</label><select id="who-sel"></select><button type="button" class="linkbtn" data-card="1">Karta do udostępnienia</button><span class="acct" id="acct" hidden></span><p class="whonote" id="who-note" hidden></p></div>
       <h1>Duszki Czekoloczka</h1>
       <div class="score">
         <p><b class="n-own" id="h-own">12</b><span>z <span id="h-tot">59</span> zebranych</span></p>
@@ -731,6 +741,7 @@ main section[id]{scroll-margin-top:64px}
         <button type="button" class="btn ghost" id="start-me">Zacznij własną kolekcję</button>
       </div>
       <input type="text" class="share-out" id="share-out" readonly hidden aria-label="Link do kolekcji">
+      <p class="fine" id="acct-id" hidden></p>
     </div>
     <div class="panel">
       <h3>Dodaj znajomego</h3>
@@ -823,6 +834,7 @@ main section[id]{scroll-margin-top:64px}
 </div>
 <noscript><p style="padding:20px">Ta strona potrzebuje JavaScriptu, żeby pokazać kolekcję.</p></noscript>
 
+<script src="konfiguracja.js"></script>
 <!-- kolekcja.js z numerem minuty w adresie: GitHub Pages trzyma pliki w pamięci podręcznej 10 minut, a tak nowy stan widać zaraz po publikacji. -->
 <script>document.write('<script src="kolekcja.js?v=' + Math.floor(Date.now() / 60000) + '"><\/script>');</script>
 <script>
@@ -994,9 +1006,17 @@ try { const m = JSON.parse(localStorage.getItem(LS_ME) || 'null'); if (m && type
 let squad = [];
 try {
   const q = JSON.parse(localStorage.getItem(LS_SQUAD) || '[]');
-  if (Array.isArray(q)) squad = q.filter(x => x && typeof x.code === 'string').slice(0, 12).map(x => ({id:String(x.id || '').slice(0, 24) || Math.random().toString(36).slice(2, 10), name:String(x.name || 'Znajomy').slice(0, 32), code:x.code.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 600), at:Number(x.at) || 0}));
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  if (Array.isArray(q)) squad = q.filter(x => x && (typeof x.code === 'string' || (typeof x.uid === 'string' && UUID.test(x.uid)))).slice(0, 12).map(x => Object.assign({id:String(x.id || '').slice(0, 24) || Math.random().toString(36).slice(2, 10), name:String(x.name || 'Znajomy').slice(0, 32), at:Number(x.at) || 0}, x.uid && UUID.test(x.uid) ? {uid:x.uid} : {code:String(x.code).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 600)}));
 } catch (e) {}
 let VIEW = {who:'owner'}, LINKVIEW = null;
+/* Konta przez Discord (Supabase). Włączone tylko, gdy konfiguracja.js ma adres projektu i klucz publiczny. */
+const KONF = (() => {
+  const k = window.DUSZKI_KONFIG || {}, url = String(k.supabaseUrl || '').trim().replace(/\/+$/, ''), key = String(k.supabaseKey || '').trim(), own = String(k.ownerId || '').trim().toLowerCase();
+  return /^https:\/\/[a-z0-9.-]+$/i.test(url) && key ? {url, key, owner:/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(own) ? own : ''} : null;
+})();
+const ACC = {sb:null, user:null, name:'', avatar:'', state:'off', msg:'', saving:false, busy:false, again:false, timer:0, live:{}};
+const isOwnerAcc = () => !!(ACC.user && KONF && KONF.owner && ACC.user.id === KONF.owner);
 let levels = ownerState.levels, gold = ownerState.gold, prog = ownerState.prog;
 const curState = () => VIEW.who === 'me' ? me : VIEW.who === 'friend' ? VIEW.state : ownerState;
 const editable = () => VIEW.who !== 'friend';
@@ -1295,12 +1315,21 @@ const diffCount = () => {
 const when = t => new Date(t).toLocaleString('pl-PL', {day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'});
 const renderSync = () => {
   const el = $('#sync');
+  const accText = what => ACC.saving ? ['Zapisywanie na koncie…', ''] : ACC.msg ? [ACC.msg, 'warn'] : [what, 'ok'];
+  if (VIEW.who === 'owner' && isOwnerAcc()) {
+    $('#pending').hidden = true;
+    const [t, st] = accText('Kolekcja strony, zapisana na Twoim koncie Discord'); el.textContent = t; el.dataset.s = st;
+    return;
+  }
   if (VIEW.who !== 'owner') {
     $('#pending').hidden = true;
-    el.dataset.s = VIEW.who === 'me' ? (stored ? 'ok' : 'warn') : '';
+    if (VIEW.who === 'me' && ACC.user) { const [t, st] = accText('Twoja kolekcja, zapisana na koncie Discord'); el.textContent = t; el.dataset.s = st; return; }
+    el.dataset.s = VIEW.who === 'me' ? (stored ? 'ok' : 'warn') : VIEW.missing ? 'warn' : '';
     el.textContent = VIEW.who === 'me'
       ? (stored ? 'Twoja kolekcja, zapisana w tej przeglądarce' : 'Przeglądarka blokuje pamięć strony, zmiany znikną po zamknięciu karty')
-      : 'Podgląd kolekcji: ' + VIEW.name + (VIEW.at ? ', link z ' + when(VIEW.at) : '');
+      : VIEW.live
+        ? (VIEW.loading ? 'Wczytuję kolekcję z konta…' : VIEW.missing ? 'Nie udało się wczytać tej kolekcji z konta. Mogła zostać usunięta albo konta są wyłączone.' : 'Kolekcja na żywo: ' + VIEW.name + (VIEW.at ? ', stan z ' + when(VIEW.at) : ''))
+        : 'Podgląd kolekcji: ' + VIEW.name + (VIEW.at ? ', link z ' + when(VIEW.at) : '');
     return;
   }
   const n = diffCount();
@@ -1311,18 +1340,19 @@ const renderSync = () => {
       ? 'Masz ' + n + ' ' + plural(n, 'zmianę zapisaną', 'zmiany zapisane', 'zmian zapisanych') + ' tylko w tej przeglądarce.'
       : 'Masz ' + n + ' ' + plural(n, 'zmianę', 'zmiany', 'zmian') + ', ale przeglądarka blokuje pamięć strony, więc znikną po zamknięciu karty.') +
       ' Nikt inny tego nie widzi. Jeśli to Twoja strona, opublikuj je: skopiuj plik kolekcji i wklej go w miejsce kolekcja.js w repozytorium.';
-  } else if (FILE.ok) { el.textContent = 'Stan kolekcji z repozytorium' + (FILE.at ? ': ' + when(FILE.at) : ''); el.dataset.s = 'ok'; }
+  } else if (FILE.ok) { el.textContent = (FILE.src === 'konto' ? 'Stan kolekcji z konta właściciela' : 'Stan kolekcji z repozytorium') + (FILE.at ? ': ' + when(FILE.at) : ''); el.dataset.s = 'ok'; }
   else { el.textContent = FILE.why; el.dataset.s = 'warn'; }
 };
 const saveMe = () => {
   me.at = Date.now();
   try { localStorage.setItem(LS_ME, JSON.stringify({name:me.name, levels:me.levels, gold:me.gold, prog:me.prog, updatedAt:new Date(me.at).toISOString()})); stored = true; } catch (e) { stored = false; }
-  if (window.ACCOUNT && typeof window.ACCOUNT.changed === 'function') window.ACCOUNT.changed();
+  if (ACC.user && !isOwnerAcc()) acctQueue();
   renderSync();
 };
 const persist = () => {
   if (VIEW.who === 'me') { saveMe(); return; }
   if (VIEW.who !== 'owner') return;
+  if (isOwnerAcc()) { acctQueue(); return; }
   try {
     if (diffCount()) { localAt = Date.now(); localStorage.setItem(LS_DATA, JSON.stringify({levels:ownerState.levels, gold:ownerState.gold, prog:ownerState.prog, updatedAt:new Date(localAt).toISOString()})); }
     else { localAt = 0; localStorage.removeItem(LS_DATA); }
@@ -1576,18 +1606,29 @@ const decodeState = code => {
 };
 const linkFor = (st, name) => location.origin + location.pathname + '#k=' + encodeState(st) + '&n=' + encodeURIComponent(String(name || '').slice(0, 32));
 const parseLink = str => {
-  const m = /[#&?]k=([A-Za-z0-9_-]+)/.exec(String(str || ''));
-  if (!m) return null;
-  const nm = /[#&?]n=([^&#]*)/.exec(str);
+  const s = String(str || ''), nm = /[#&?]n=([^&#]*)/.exec(s);
   let name = '';
   try { name = nm ? decodeURIComponent(nm[1].replace(/\+/g, ' ')) : ''; } catch (e) {}
-  return {code:m[1], name:name.trim().slice(0, 32), state:decodeState(m[1])};
+  name = name.trim().slice(0, 32);
+  const u = /[#&?]u=([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})(?![0-9a-fA-F-])/.exec(s);
+  if (u) return {uid:u[1].toLowerCase(), name};
+  const m = /[#&?]k=([A-Za-z0-9_-]+)/.exec(s);
+  if (!m) return null;
+  return {code:m[1], name, state:decodeState(m[1])};
 };
 const readHash = () => {
-  if (!/(^#|&)k=/.test(location.hash)) return false;
+  if (!/(^#|&)(k|u)=/.test(location.hash)) return false;
   let lk; try { lk = parseLink(location.hash); } catch (e) { return false; }
   if (!lk) return false;
-  const sq = squad.find(s => s.code === lk.code);
+  if (lk.uid) {
+    if (!KONF) return false;
+    const sq = squad.find(q => q.uid === lk.uid), c = ACC.live[lk.uid];
+    LINKVIEW = {who:'friend', name:(c && c.name) || (sq && sq.name) || lk.name || 'Znajomy', state:c ? c.state : cleanState({}), uid:lk.uid, id:sq ? sq.id : null, at:c ? c.at : 0, link:true, live:true, loading:!c};
+    VIEW = LINKVIEW;
+    if (!c && ACC.sb) refreshLive(lk.uid);
+    return true;
+  }
+  const sq = squad.find(q => q.code === lk.code);
   LINKVIEW = {who:'friend', name:sq ? sq.name : lk.name || 'Znajomy', state:lk.state, code:lk.code, id:sq ? sq.id : null, at:0, link:true};
   VIEW = LINKVIEW;
   return true;
@@ -1596,9 +1637,151 @@ const saveSquad = () => { try { localStorage.setItem(LS_SQUAD, JSON.stringify(sq
 const viewName = () => VIEW.who === 'me' ? (me && me.name) || 'Moja kolekcja' : VIEW.who === 'friend' ? VIEW.name : OWNER_NAME;
 const isEmpty = st => !Object.keys(st.levels).length && !Object.keys(st.gold).length;
 
+/* Konta: logowanie przez Discord w Supabase i zapis kolekcji w tabeli kolekcje. */
+const SB_SRC = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';
+const SB_SRI = 'sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O';
+const LS_LOGIN = 'duszki-logowanie';
+const loadSdk = () => new Promise((res, rej) => {
+  if (window.supabase && typeof window.supabase.createClient === 'function') return res();
+  const sc = document.createElement('script'); sc.src = SB_SRC; sc.integrity = SB_SRI; sc.crossOrigin = 'anonymous';
+  sc.onload = () => window.supabase && window.supabase.createClient ? res() : rej(new Error('sdk')); sc.onerror = () => rej(new Error('sdk'));
+  document.head.appendChild(sc);
+});
+const accName = u => { const m = (u && u.user_metadata) || {}; return String((m.custom_claims && m.custom_claims.global_name) || m.full_name || m.name || m.user_name || 'Gracz').trim().slice(0, 32) || 'Gracz'; };
+const accAvatar = u => { const a = String(((u && u.user_metadata) || {}).avatar_url || ''); return /^https:\/\/cdn\.discordapp\.com\/[A-Za-z0-9_./-]+(\?[A-Za-z0-9=&]*)?$/.test(a) ? a : ''; };
+const rowState = row => cleanState(row && row.dane);
+const writeMeLocal = () => { try { localStorage.setItem(LS_ME, JSON.stringify({name:me.name, levels:me.levels, gold:me.gold, prog:me.prog, updatedAt:new Date(me.at || Date.now()).toISOString()})); } catch (e) {} };
+const renderAcct = () => {
+  const el = $('#acct');
+  if (!KONF) { el.hidden = true; return; }
+  el.hidden = false;
+  if (ACC.state === 'loading') el.innerHTML = '<span class="acct-s">Łączenie z kontem…</span>';
+  else if (ACC.user) el.innerHTML = (ACC.avatar ? '<img src="' + esc(ACC.avatar) + '" alt="" width="24" height="24" referrerpolicy="no-referrer">' : '') + '<span class="acct-n">' + esc(ACC.name) + '</span><button type="button" class="linkbtn" data-logout="1">Wyloguj</button>';
+  else el.innerHTML = (ACC.sb ? '<button type="button" class="btn discord" data-login="1">Zaloguj przez Discord</button>' : '') + (ACC.msg ? '<span class="acct-s warn">' + esc(ACC.msg) + '</span>' : '');
+};
+const fetchLive = async uid => {
+  if (!ACC.sb) return null;
+  try {
+    const {data, error} = await ACC.sb.from('kolekcje').select('nazwa,dane,updated_at').eq('user_id', uid).maybeSingle();
+    if (error || !data) return null;
+    const v = {state:rowState(data), name:String(data.nazwa || '').trim().slice(0, 32), at:Date.parse(data.updated_at) || 0};
+    ACC.live[uid] = v;
+    return v;
+  } catch (e) { return null; }
+};
+const refreshLive = async uid => {
+  const v = await fetchLive(uid);
+  const upd = o => { if (!o || o.uid !== uid) return; if (v) Object.assign(o, {state:v.state, name:v.name || o.name, at:v.at}); o.loading = false; o.missing = !v; };
+  upd(LINKVIEW); if (VIEW !== LINKVIEW) upd(VIEW.who === 'friend' ? VIEW : null);
+  if (VIEW.who === 'friend' && VIEW.uid === uid) applyView(); else { renderWho(); renderSquadTable(); }
+};
+/* Kolekcja strony z konta właściciela (gdy w konfiguracji jest ownerId): używana, gdy jest nowsza niż kolekcja.js i nie jest pusta. */
+const loadOwnerRow = async () => {
+  if (!ACC.sb || !KONF.owner) return null;
+  let data = null;
+  try { const r = await ACC.sb.from('kolekcje').select('dane,updated_at').eq('user_id', KONF.owner).maybeSingle(); if (r.error) return null; data = r.data; } catch (e) { return null; }
+  if (!data) return null;
+  const st = rowState(data), at = Date.parse(data.updated_at) || 0;
+  if (!isEmpty(st) && at > FILE.at) {
+    Object.assign(FILE, st, {at, ok:true, src:'konto'});
+    if (!(localAt > at)) { ownerState = copyState(FILE); localAt = 0; try { localStorage.removeItem(LS_DATA); } catch (e) {} }
+    if (VIEW.who === 'owner') applyView(); else renderSquadTable();
+  }
+  return data;
+};
+const acctQueue = (delay = 900) => {
+  if (!ACC.user || !ACC.sb) return;
+  ACC.saving = true; ACC.msg = '';
+  clearTimeout(ACC.timer); ACC.timer = setTimeout(acctFlush, delay);
+  renderSync();
+};
+const acctFlush = async () => {
+  if (!ACC.user || !ACC.sb) { ACC.saving = false; return; }
+  if (ACC.busy) { ACC.again = true; return; }
+  ACC.busy = true;
+  const owner = isOwnerAcc(), st = owner ? ownerState : me;
+  if (!st) { ACC.busy = false; ACC.saving = false; return; }
+  const row = {user_id:ACC.user.id, nazwa:owner ? OWNER_NAME : String(me.name || ACC.name).slice(0, 32), avatar:ACC.avatar, dane:{levels:st.levels, gold:st.gold, prog:st.prog}, publiczna:true};
+  let error = null;
+  try { error = (await ACC.sb.from('kolekcje').upsert(row, {onConflict:'user_id'})).error; } catch (e) { error = e; }
+  ACC.busy = false;
+  if (error) { ACC.saving = false; ACC.msg = 'Nie zapisano na koncie: ' + String(error.message || error).slice(0, 120) + '. Zmień coś, żeby spróbować ponownie.'; }
+  else if (!ACC.again) {
+    ACC.saving = false; ACC.msg = '';
+    if (owner) { Object.assign(FILE, copyState(ownerState), {at:Date.now(), ok:true, src:'konto'}); localAt = 0; try { localStorage.removeItem(LS_DATA); } catch (e) {} }
+  }
+  renderSync();
+  if (ACC.again) { ACC.again = false; acctFlush(); }
+};
+const onSession = async session => {
+  const u = session && session.user;
+  if (!u) {
+    const was = !!ACC.user;
+    ACC.user = null; ACC.state = 'off'; ACC.saving = false; renderAcct();
+    if (was) { renderWho(); renderSquad(); renderSync(); }
+    return;
+  }
+  if (ACC.user && ACC.user.id === u.id) { ACC.user = u; return; }
+  ACC.user = u; ACC.name = accName(u); ACC.avatar = accAvatar(u); ACC.state = 'on'; ACC.msg = '';
+  if (/[?&]code=/.test(location.search)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
+  let fresh = false;
+  try { fresh = localStorage.getItem(LS_LOGIN) === '1'; localStorage.removeItem(LS_LOGIN); } catch (e) {}
+  renderAcct();
+  if (isOwnerAcc()) {
+    const data = await loadOwnerRow();
+    if (!data || isEmpty(rowState(data))) acctQueue(0);
+    if (VIEW.who === 'me' || fresh) VIEW = {who:'owner'};
+    saveUi(); applyView();
+    return;
+  }
+  let data = null, failed = false;
+  try { const r = await ACC.sb.from('kolekcje').select('nazwa,dane,updated_at').eq('user_id', u.id).maybeSingle(); if (r.error) failed = true; else data = r.data; } catch (e) { failed = true; }
+  if (failed) { ACC.msg = 'Nie udało się wczytać kolekcji z konta.'; renderSync(); return; }
+  const sAt = data ? Date.parse(data.updated_at) || 0 : 0;
+  if (data && (!me || isEmpty(me) || sAt >= (me.at || 0))) {
+    me = Object.assign(rowState(data), {name:String(data.nazwa || '').trim().slice(0, 32) || (me && me.name) || ACC.name, at:sAt});
+    writeMeLocal();
+  } else {
+    if (!me) me = Object.assign(cleanState({}), {name:ACC.name, at:Date.now()});
+    if (!me.name) me.name = ACC.name;
+    acctQueue(0);
+  }
+  if (fresh && VIEW.who !== 'friend') VIEW = {who:'me'};
+  saveUi(); applyView();
+};
+const acctLogin = async () => {
+  if (!ACC.sb) return;
+  try { localStorage.setItem(LS_LOGIN, '1'); } catch (e) {}
+  const {error} = await ACC.sb.auth.signInWithOAuth({provider:'discord', options:{redirectTo:location.origin + location.pathname}});
+  if (error) { ACC.msg = 'Nie udało się zacząć logowania: ' + String(error.message).slice(0, 100); renderAcct(); }
+};
+const acctLogout = async () => {
+  if (!ACC.sb) return;
+  clearTimeout(ACC.timer);
+  if (ACC.saving && !ACC.busy) await acctFlush();
+  try { await ACC.sb.auth.signOut(); } catch (e) {}
+  onSession(null);
+};
+const acctInit = async () => {
+  if (!KONF) { renderAcct(); return; }
+  const q = new URLSearchParams(location.search), err = q.get('error_description') || q.get('error');
+  if (err) { ACC.msg = 'Logowanie nie powiodło się: ' + err.slice(0, 120); try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
+  ACC.state = 'loading'; renderAcct();
+  try { await loadSdk(); } catch (e) { ACC.state = 'off'; ACC.msg = 'Nie udało się wczytać logowania.'; renderAcct(); return; }
+  try { ACC.sb = window.supabase.createClient(KONF.url, KONF.key, {auth:{flowType:'pkce', persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}}); }
+  catch (e) { ACC.state = 'off'; ACC.msg = 'Zła konfiguracja kont.'; renderAcct(); return; }
+  ACC.state = 'off'; renderAcct();
+  /* Supabase radzi nie wołać innych metod klienta wewnątrz tego callbacku, więc reakcja idzie osobno. */
+  ACC.sb.auth.onAuthStateChange((ev, session) => { setTimeout(() => onSession(session), 0); });
+  if (KONF.owner) loadOwnerRow();
+  if (LINKVIEW && LINKVIEW.live && LINKVIEW.loading) refreshLive(LINKVIEW.uid);
+  squad.filter(x => x.uid).forEach(x => fetchLive(x.uid).then(() => { renderWho(); renderSquadTable(); }));
+};
+
 /* Przełącznik kolekcji i drużyna. */
 const renderWho = () => {
-  const opts = [['owner', OWNER_NAME + ' (strona)'], ['me', me ? 'Moja: ' + (me.name || 'bez nazwy') : 'Moja kolekcja (zacznij)']];
+  const opts = [['owner', OWNER_NAME + (isOwnerAcc() ? ' (strona, Twoje konto)' : ' (strona)')]];
+  if (!isOwnerAcc()) opts.push(['me', me ? 'Moja: ' + (me.name || 'bez nazwy') + (ACC.user ? ' (konto)' : '') : 'Moja kolekcja (zacznij)']);
   squad.forEach(q => opts.push(['f:' + q.id, 'Znajomy: ' + q.name]));
   if (LINKVIEW && !LINKVIEW.id) opts.push(['link', 'Z linku: ' + LINKVIEW.name]);
   const cur = VIEW.who === 'friend' ? (VIEW.id ? 'f:' + VIEW.id : 'link') : VIEW.who;
@@ -1615,8 +1798,11 @@ const renderWho = () => {
 const members = () => {
   const list = [{id:'owner', name:OWNER_NAME, st:ownerState, tag:'strona'}];
   if (me) list.push({id:'me', name:me.name || 'Ty', st:me, tag:'Twoja'});
-  squad.forEach(q => { try { list.push({id:'f:' + q.id, name:q.name, st:decodeState(q.code), tag:'znajomy', sq:q.id}); } catch (e) {} });
-  if (LINKVIEW && !LINKVIEW.id) list.push({id:'link', name:LINKVIEW.name, st:LINKVIEW.state, tag:'z linku'});
+  squad.forEach(q => {
+    if (q.uid) { const c = ACC.live[q.uid]; list.push({id:'f:' + q.id, name:(c && c.name) || q.name, st:c ? c.state : cleanState({}), tag:c ? 'na żywo' : KONF ? 'wczytywanie' : 'konta wyłączone', sq:q.id}); }
+    else { try { list.push({id:'f:' + q.id, name:q.name, st:decodeState(q.code), tag:'znajomy', sq:q.id}); } catch (e) {} }
+  });
+  if (LINKVIEW && !LINKVIEW.id) list.push({id:'link', name:LINKVIEW.name, st:LINKVIEW.state, tag:LINKVIEW.live ? 'na żywo, z linku' : 'z linku'});
   return list;
 };
 const renderSquadTable = () => {
@@ -1636,9 +1822,12 @@ const renderSquad = () => {
   $('#me-name-l').hidden = VIEW.who !== 'me';
   $('#start-me').hidden = VIEW.who === 'me';
   $('#start-me').textContent = me ? 'Przejdź do mojej kolekcji' : 'Zacznij własną kolekcję';
+  const aid = $('#acct-id');
+  aid.hidden = !ACC.user;
+  if (ACC.user) aid.textContent = 'Konto Discord: ' + ACC.name + '. ID konta: ' + ACC.user.id;
   if (VIEW.who === 'me') {
     h.textContent = 'Twoja kolekcja';
-    p.textContent = 'Zapisuje się w tej przeglądarce. Link zawiera cały jej stan, więc po zmianach wyślij nowy.';
+    p.textContent = ACC.user ? 'Zapisuje się na Twoim koncie Discord, więc widzisz ją na każdym urządzeniu. Link pokazuje zawsze jej aktualny stan.' : 'Zapisuje się w tej przeglądarce. Link zawiera cały jej stan, więc po zmianach wyślij nowy.' + (KONF ? ' Zaloguj się przez Discord, żeby mieć ją na każdym urządzeniu.' : '');
     if (document.activeElement !== $('#me-name')) $('#me-name').value = me.name || '';
     $('#share-link').textContent = 'Kopiuj link do mojej kolekcji';
   } else if (VIEW.who === 'owner') {
@@ -1660,18 +1849,19 @@ const applyView = () => {
 };
 const switchTo = val => {
   if (val === 'owner') VIEW = {who:'owner'};
-  else if (val === 'me') { if (!me) me = Object.assign(cleanState({}), {name:'', at:0}); VIEW = {who:'me'}; }
+  else if (val === 'me') { if (isOwnerAcc()) VIEW = {who:'owner'}; else { if (!me) me = Object.assign(cleanState({}), {name:ACC.user ? ACC.name : '', at:0}); VIEW = {who:'me'}; } }
   else if (val === 'link' && LINKVIEW) VIEW = LINKVIEW;
   else if (val.startsWith('f:')) {
     const q = squad.find(x => x.id === val.slice(2)); if (!q) return;
-    try { VIEW = {who:'friend', name:q.name, state:decodeState(q.code), code:q.code, id:q.id, at:q.at}; } catch (e) { return; }
+    if (q.uid) { const c = ACC.live[q.uid]; VIEW = {who:'friend', name:(c && c.name) || q.name, state:c ? c.state : cleanState({}), uid:q.uid, id:q.id, at:c ? c.at : 0, live:true, loading:!c}; if (!c && ACC.sb) refreshLive(q.uid); }
+    else { try { VIEW = {who:'friend', name:q.name, state:decodeState(q.code), code:q.code, id:q.id, at:q.at}; } catch (e) { return; } }
   } else return;
   saveUi(); applyView();
 };
-const addFriend = (code, name, state) => {
-  const have = squad.find(q => q.code === code);
+const addFriend = lk => {
+  const have = squad.find(q => (lk.uid && q.uid === lk.uid) || (lk.code && q.code === lk.code));
   if (have) return have;
-  const q = {id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name:name || 'Znajomy ' + (squad.length + 1), code, at:Date.now()};
+  const q = Object.assign({id:Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name:lk.name || 'Znajomy ' + (squad.length + 1), at:Date.now()}, lk.uid ? {uid:lk.uid} : {code:lk.code});
   squad.push(q); if (squad.length > 12) squad.shift(); saveSquad();
   return q;
 };
@@ -1679,7 +1869,10 @@ $('#who-sel').addEventListener('change', e => switchTo(e.target.value));
 $('#me-name').addEventListener('input', e => { if (VIEW.who !== 'me') return; me.name = e.target.value.slice(0, 32); saveMe(); renderWho(); renderSquadTable(); });
 $('#start-me').addEventListener('click', () => switchTo('me'));
 $('#share-link').addEventListener('click', async e => {
-  const btn = e.currentTarget, url = linkFor(curState(), viewName()), out = $('#share-out');
+  const btn = e.currentTarget, out = $('#share-out');
+  const url = VIEW.who === 'me' && ACC.user ? location.origin + location.pathname + '#u=' + ACC.user.id + '&n=' + encodeURIComponent(viewName())
+    : VIEW.who === 'friend' && VIEW.uid ? location.origin + location.pathname + '#u=' + VIEW.uid + '&n=' + encodeURIComponent(viewName())
+    : linkFor(curState(), viewName());
   out.hidden = false; out.value = url;
   const ok = await copyText(url);
   if (!ok) { out.focus(); out.select(); }
@@ -1688,9 +1881,11 @@ $('#share-link').addEventListener('click', async e => {
 $('#sq-add').addEventListener('click', () => {
   const msg = $('#sq-msg'), val = $('#sq-link').value.trim();
   let lk = null; try { lk = parseLink(val); } catch (e) {}
-  if (!lk) { msg.textContent = 'To nie wygląda na link do kolekcji. Powinien zawierać #k=.'; return; }
-  const q = addFriend(lk.code, lk.name, lk.state);
+  if (!lk) { msg.textContent = 'To nie wygląda na link do kolekcji. Powinien zawierać #k= albo #u=.'; return; }
+  if (lk.uid && !KONF) { msg.textContent = 'To link do kolekcji na koncie, a konta na tej stronie nie są włączone.'; return; }
+  const q = addFriend(lk);
   $('#sq-link').value = ''; msg.textContent = 'W drużynie: ' + q.name + '.';
+  if (q.uid && ACC.sb) refreshLive(q.uid);
   renderWho(); renderSquadTable();
 });
 
@@ -1718,7 +1913,9 @@ document.addEventListener('click', e => {
   if (wb) { switchTo(wb.dataset.who); return; }
   const sd = t.closest('[data-sqdel]');
   if (sd) { const id = sd.dataset.sqdel; squad = squad.filter(q => q.id !== id); saveSquad(); if (VIEW.who === 'friend' && VIEW.id === id) switchTo('owner'); else { renderWho(); renderSquadTable(); } return; }
-  if (t.closest('[data-addview]') && VIEW.who === 'friend') { const q = addFriend(VIEW.code, VIEW.name, VIEW.state); VIEW.id = q.id; if (LINKVIEW) LINKVIEW.id = q.id; renderWho(); renderSquad(); return; }
+  if (t.closest('[data-addview]') && VIEW.who === 'friend') { const q = addFriend(VIEW.uid ? {uid:VIEW.uid, name:VIEW.name} : {code:VIEW.code, name:VIEW.name}); VIEW.id = q.id; if (LINKVIEW) LINKVIEW.id = q.id; renderWho(); renderSquad(); return; }
+  if (t.closest('[data-login]')) { acctLogin(); return; }
+  if (t.closest('[data-logout]')) { acctLogout(); return; }
   const pin = t.closest('[data-pin]');
   if (pin) { selectPin(pin.dataset.pin, true); return; }
   const go = t.closest('[data-goto]');
@@ -1961,6 +2158,7 @@ window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(draw
 
 if (!readHash() && ui.who === 'me' && me) VIEW = {who:'me'};
 applyView(); tick(); setInterval(tick, 30000);
+acctInit();
 drawHero(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawHero);
 window.addEventListener('load', drawHero);
 renderSync();

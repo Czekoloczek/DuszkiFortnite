@@ -20,10 +20,16 @@ Plik można też poprawić ręcznie. Ma trzy części: `levels` to duszki (`1` m
 
 Każdy może w nagłówku strony przełączyć się na „Moja kolekcja” i zaznaczać swoje duszki, złote nagrody i poziomy. Taka kolekcja zapisuje się w przeglądarce. W sekcji „Drużyna” jest przycisk, który kopiuje link z całym stanem kolekcji (np. `https://fortnite.pierdolnik.xyz/#k=…&n=Kuba`). Kto otworzy link, zobaczy tę kolekcję do podglądu i może dodać ją do drużyny, a tabela pokaże, kto ma które warianty. Link to zdjęcie stanu, więc po zmianach trzeba wysłać nowy.
 
+## Konta przez Discord
+
+Opcjonalne logowanie przez Discord: kolekcja na każdym urządzeniu, linki pokazujące zawsze aktualny stan i zapis kolekcji strony prosto z konta. Jak włączyć: [KONTA.md](KONTA.md). Dopóki `konfiguracja.js` jest pusty, strona działa bez kont.
+
 ## Pliki
 
 - `index.html`: cała strona (wygląd, dane o duszkach, logika).
 - `kolekcja.js`: stan kolekcji.
+- `konfiguracja.js`: ustawienia kont (puste = konta wyłączone).
+- `supabase.sql`: tabela i reguły dostępu dla kont.
 - `img/`: grafiki duszków, nazwa pliku to klucz z `kolekcja.js`.
 - `CNAME`: domena strony dla GitHub Pages.
 
