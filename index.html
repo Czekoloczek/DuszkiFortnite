@@ -1036,13 +1036,13 @@ const KONF = (() => {
   const k = window.DUSZKI_KONFIG || {}, url = String(k.supabaseUrl || '').trim().replace(/\/+$/, ''), key = String(k.supabaseKey || '').trim(), own = String(k.ownerId || '').trim().toLowerCase();
   return /^https:\/\/[a-z0-9.-]+$/i.test(url) && key ? {url, key, owner:/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(own) ? own : ''} : null;
 })();
-const ACC = {sb:null, user:null, name:'', avatar:'', state:'off', msg:'', saving:false, busy:false, again:false, queued:false, ready:false, retry:0, fails:0, gen:0, timer:0, loadSeq:0, loadTimer:0, base:null, seenAt:'', down:false, live:{}, dead:{}};
+const ACC = {sb:null, user:null, name:'', avatar:'', state:'off', msg:'', saving:false, busy:false, again:false, queued:false, ready:false, retry:0, fails:0, gen:0, timer:0, loadSeq:0, loadTimer:0, base:null, baseName:null, seenAt:'', down:false, live:{}, dead:{}};
 const isOwnerAcc = () => !!(ACC.user && KONF && KONF.owner && ACC.user.id === KONF.owner);
 /* Kopia kolekcji konta w tej przeglądarce (z ID konta, ostatnio zsynchronizowanym stanem i czasem z bazy). Zwykła "moja" kolekcja bez konta leży osobno. */
 const loadAccCopy = uid => {
   const m = loadMeLS(LS_ME_ACC);
   if (!m || !m.uid || (uid && m.uid !== uid)) return null;
-  try { const raw = JSON.parse(localStorage.getItem(LS_ME_ACC)); m.base = raw.base ? cleanState(raw.base) : null; m.seenAt = typeof raw.seenAt === 'string' ? raw.seenAt : ''; } catch (e) {}
+  try { const raw = JSON.parse(localStorage.getItem(LS_ME_ACC)); m.base = raw.base ? cleanState(raw.base) : null; m.seenAt = typeof raw.seenAt === 'string' ? raw.seenAt : ''; m.baseName = typeof raw.baseName === 'string' ? raw.baseName : null; } catch (e) {}
   return m;
 };
 try { if (KONF && localStorage.getItem('sb-' + new URL(KONF.url).hostname.split('.')[0] + '-auth-token')) { const a = loadAccCopy(); if (a) me = a; } } catch (e) {}
@@ -1381,7 +1381,7 @@ const saveMe = () => {
      zostaje zapisana wcześniej baza scalania i czas z bazy, inaczej scalanie wzięłoby całą kopię za zmiany z tej przeglądarki. */
   const live = !!(me.uid && ACC.user && ACC.user.id === me.uid && ACC.ready), prev = me.uid && !live ? loadAccCopy(me.uid) : null;
   try {
-    if (me.uid) localStorage.setItem(LS_ME_ACC, JSON.stringify({uid:me.uid, name:me.name, levels:me.levels, gold:me.gold, prog:me.prog, updatedAt:new Date(me.at).toISOString(), base:live ? ACC.base : prev ? prev.base : null, seenAt:live ? ACC.seenAt : prev ? prev.seenAt : ''}));
+    if (me.uid) localStorage.setItem(LS_ME_ACC, JSON.stringify({uid:me.uid, name:me.name, levels:me.levels, gold:me.gold, prog:me.prog, updatedAt:new Date(me.at).toISOString(), base:live ? ACC.base : prev ? prev.base : null, seenAt:live ? ACC.seenAt : prev ? prev.seenAt : '', baseName:live ? ACC.baseName : prev ? prev.baseName : null}));
     else localStorage.setItem(LS_ME, JSON.stringify({name:me.name, levels:me.levels, gold:me.gold, prog:me.prog, updatedAt:new Date(me.at).toISOString()}));
     stored = true;
   } catch (e) { stored = false; }
@@ -1708,9 +1708,11 @@ const merge3 = (base, loc, srv) => {
   }
   return cleanState(out);
 };
+/* Nazwa łączy się jak kolekcja: zmieniona na innym urządzeniu wygrywa, chyba że zmieniono ją też tutaj. */
+const mergeName = (local, srvName) => (typeof srvName === 'string' && srvName && ACC.baseName !== null && local === ACC.baseName) ? srvName : local;
 const writeAccCopy = () => {
   if (!ACC.user || !me || me.uid !== ACC.user.id) return;
-  try { localStorage.setItem(LS_ME_ACC, JSON.stringify({uid:me.uid, name:me.name, levels:me.levels, gold:me.gold, prog:me.prog, updatedAt:new Date().toISOString(), base:ACC.base, seenAt:ACC.seenAt})); } catch (e) {}
+  try { localStorage.setItem(LS_ME_ACC, JSON.stringify({uid:me.uid, name:me.name, levels:me.levels, gold:me.gold, prog:me.prog, updatedAt:new Date().toISOString(), base:ACC.base, seenAt:ACC.seenAt, baseName:ACC.baseName})); } catch (e) {}
 };
 const renderAcct = () => {
   const el = $('#acct');
@@ -1778,12 +1780,13 @@ const acctFlush = async () => {
     if (r.data && r.data.updated_at !== ACC.seenAt && (!owner || isSiteRow(r.data))) {
       const merged = merge3(ACC.base, st, rowState(r.data));
       if (canon(merged) !== canon(st)) { applyAccState(merged); st = merged; }
+      if (!owner) { const nm = mergeName(me.name, r.data.nazwa); if (nm !== me.name) { me.name = nm; renderWho(); renderSquad(); } }
     }
     const row = {user_id:uid, nazwa:owner ? OWNER_NAME : cut32(me.name || ACC.name), dane:Object.assign({levels:st.levels, gold:st.gold, prog:st.prog}, owner ? {strona:true} : {}), publiczna:true};
     const w = await ACC.sb.from('kolekcje').upsert(row, {onConflict:'user_id'}).select('updated_at').single();
     if (!same()) throw gone;
     if (w.error) throw w.error;
-    ACC.seenAt = w.data && w.data.updated_at || ''; ACC.base = copyState(st);
+    ACC.seenAt = w.data && w.data.updated_at || ''; ACC.base = copyState(st); ACC.baseName = row.nazwa;
     if (owner) { Object.assign(FILE, copyState(st), {at:Date.parse(ACC.seenAt) || Date.now(), ok:true, src:'konto'}); if (canon(ownerState) === canon(st)) { localAt = 0; localBase = null; try { localStorage.removeItem(LS_DATA); } catch (e) {} } }
     else writeAccCopy();
   } catch (e) { error = e; }
@@ -1809,11 +1812,11 @@ const acctPull = async () => {
   const owner = isOwnerAcc(), uid = ACC.user.id, seen = ACC.seenAt, r = await readRow(uid);
   if (!ACC.user || ACC.user.id !== uid || !ACC.ready || ACC.seenAt !== seen || ACC.busy || ACC.saving) return;
   if (!r.ok || !r.data || r.data.updated_at === ACC.seenAt || (owner && !isSiteRow(r.data))) return;
-  const srv = rowState(r.data), merged = merge3(ACC.base, copyState(accTarget()), srv);
+  const srv = rowState(r.data), merged = merge3(ACC.base, copyState(accTarget()), srv), nm = owner ? '' : mergeName(me.name, r.data.nazwa);
   ACC.seenAt = r.data.updated_at; ACC.base = copyState(srv);
   if (owner) Object.assign(FILE, copyState(srv), {at:Date.parse(r.data.updated_at) || Date.now(), ok:true, src:'konto'});
   applyAccState(merged);
-  if (!owner) writeAccCopy();
+  if (!owner) { const renamed = nm !== r.data.nazwa; me.name = nm; ACC.baseName = typeof r.data.nazwa === 'string' ? r.data.nazwa : ACC.baseName; writeAccCopy(); renderWho(); renderSquad(); if (renamed && canon(merged) === canon(srv)) { acctQueue(0); return; } }
   if (canon(merged) !== canon(srv)) acctQueue(0); else renderSync();
 };
 const acctLoad = async () => {
@@ -1845,7 +1848,7 @@ const acctLoad = async () => {
   } else {
     const srv = data ? rowState(data) : null, acc = loadAccCopy(u.id);
     let st, name;
-    if (acc) { st = merge3(acc.base || srv || cleanState({}), acc, srv || acc.base || cleanState({})); name = acc.name || (data && data.nazwa) || ACC.name; }
+    if (acc) { st = merge3(acc.base || srv || cleanState({}), acc, srv || acc.base || cleanState({})); name = data && data.nazwa && acc.baseName !== null && acc.name === acc.baseName ? data.nazwa : acc.name || (data && data.nazwa) || ACC.name; }
     else if (srv && !isEmpty(srv)) { st = srv; name = data.nazwa || ACC.name; }
     else {
       const anon = loadMeLS(LS_ME);
@@ -1853,9 +1856,9 @@ const acctLoad = async () => {
       else { st = srv || cleanState({}); name = (data && data.nazwa) || ACC.name; }
     }
     me = Object.assign(copyState(st), {name:cut32(String(name || '').trim()) || ACC.name, at:Date.now(), uid:u.id});
-    ACC.seenAt = srvAt; ACC.base = srv ? copyState(srv) : cleanState({});
+    ACC.seenAt = srvAt; ACC.base = srv ? copyState(srv) : cleanState({}); ACC.baseName = data && typeof data.nazwa === 'string' ? data.nazwa : null;
     ACC.ready = true; writeAccCopy();
-    if (srv ? canon(me) !== canon(srv) : !isEmpty(me)) acctQueue(0);
+    if (srv ? canon(me) !== canon(srv) || (data && me.name !== data.nazwa) : !isEmpty(me)) acctQueue(0);
   }
   if (ACC.queued) { ACC.queued = false; acctQueue(0); }
   if (ACC.fresh && VIEW.who !== 'friend') VIEW = {who:owner ? 'owner' : 'me'};
@@ -1874,7 +1877,7 @@ const onSession = async session => {
       if (a && !dirty) { try { localStorage.removeItem(LS_ME_ACC); } catch (e) {} }
     }
     clearTimeout(ACC.timer); clearTimeout(ACC.loadTimer); ACC.loadSeq++;
-    Object.assign(ACC, {user:null, state:'off', saving:false, queued:false, again:false, ready:false, fails:0, base:null, seenAt:''});
+    Object.assign(ACC, {user:null, state:'off', saving:false, queued:false, again:false, ready:false, fails:0, base:null, baseName:null, seenAt:''});
     if (me && me.uid) { me = loadMeLS(LS_ME); if (VIEW.who === 'me' && !me) VIEW = {who:'owner'}; applyView(); }
     else if (was) { renderWho(); renderSquad(); renderSync(); }
     renderAcct();
@@ -2114,7 +2117,7 @@ window.addEventListener('storage', e => {
   if (k !== null && ![LS_ME, LS_ME_ACC, LS_SQUAD, LS_DATA].includes(k)) return;
   if (k === null || k === LS_ME || k === LS_ME_ACC) {
     /* Kopia konta zmieniona w innej karcie: ta karta bierze ją także wtedy, gdy jej konto jeszcze się wczytuje, żeby następny zapis jej nie nadpisał. */
-    if (ACC.user && !isOwnerAcc() && (ACC.ready || (me && me.uid === ACC.user.id))) { const a = loadAccCopy(ACC.user.id); if (a) { me = a; if (ACC.ready) { if (a.base) ACC.base = a.base; if (a.seenAt) ACC.seenAt = a.seenAt; } } }
+    if (ACC.user && !isOwnerAcc() && (ACC.ready || (me && me.uid === ACC.user.id))) { const a = loadAccCopy(ACC.user.id); if (a) { me = a; if (ACC.ready) { if (a.base) ACC.base = a.base; if (a.seenAt) ACC.seenAt = a.seenAt; if (a.baseName !== null) ACC.baseName = a.baseName; } } }
     else if (!ACC.user) me = me && me.uid ? loadAccCopy(me.uid) || loadMeLS() : loadMeLS();
   }
   if (k === null || k === LS_SQUAD) squad = loadSquadLS();
