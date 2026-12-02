@@ -13,9 +13,7 @@ Logowanie i bazę obsługuje [Supabase](https://supabase.com), na darmowym plani
 ### 1. Projekt w Supabase
 
 1. Załóż konto na supabase.com i utwórz nowy projekt (dowolna nazwa, region najlepiej w Europie). Hasło bazy zapisz u siebie, strona go nie potrzebuje.
-2. W projekcie otwórz **Project Settings → API** (albo **Data API**) i zanotuj:
-   - **Project URL**, np. `https://abcdefghijklmnop.supabase.co`,
-   - klucz publiczny **anon** albo **publishable**. Ten klucz jest jawny z założenia. Nie używaj klucza `service_role` ani `secret`.
+2. Kliknij w projekcie przycisk **Connect**. Pokaże **Project URL** (np. `https://abcdefghijklmnop.supabase.co`) i klucz **publishable**. Klucze są też w **Project Settings → API Keys** (publishable, albo anon w zakładce Legacy API Keys). Ten klucz jest jawny z założenia. Nie używaj klucza `secret` ani `service_role`.
 
 ### 2. Aplikacja na Discordzie
 
@@ -46,18 +44,21 @@ window.DUSZKI_KONFIG = {
 };
 ```
 
-Zatwierdź zmianę. Po minucie na stronie pojawi się przycisk logowania.
+Zatwierdź zmianę. Po minucie lub dwóch, gdy GitHub opublikuje zmianę, na stronie pojawi się przycisk logowania.
 
 ### 6. Tryb właściciela (opcjonalnie)
 
-1. Zaloguj się na stronie przez Discord. W sekcji **Drużyna** zobaczysz swoje **ID konta**.
+1. Zaloguj się na stronie przez Discord. Swoje **ID konta** znajdziesz w Supabase w **Authentication → Users** (kolumna UID) albo na stronie w sekcji **Drużyna**.
 2. Wpisz je jako `ownerId` w `konfiguracja.js` i zatwierdź.
-3. Od tej pory, gdy jesteś zalogowany, zmiany w kolekcji „Czekoloczek (strona)” zapisują się od razu na Twoim koncie, a odwiedzający widzą je bez podmieniania `kolekcja.js`. Przy pierwszym zalogowaniu strona przenosi na konto obecny stan z `kolekcja.js`. Plik `kolekcja.js` zostaje jako zapas, gdy konta nie działają.
+3. Od tej pory, gdy jesteś zalogowany, zmiany w kolekcji „Czekoloczek (strona)” zapisują się od razu na Twoim koncie, a odwiedzający widzą je bez podmieniania `kolekcja.js`. Przy pierwszym zalogowaniu w trybie właściciela strona zapisuje na koncie obecny stan z `kolekcja.js` (razem ze zmianami zrobionymi w tej przeglądarce). Jeśli na tym koncie była już Twoja prywatna „Moja kolekcja”, zostanie zastąpiona kolekcją strony, bo w trybie właściciela konto ma jedną kolekcję.
+4. Odwiedzający widzą stan z konta tylko wtedy, gdy zapisano go w trybie właściciela, nie jest pusty i jest nowszy niż `kolekcja.js`. W innym razie widzą `kolekcja.js`. Ten plik nie aktualizuje się sam, więc po włączeniu trybu właściciela pokazuje stan sprzed jego włączenia, dopóki go nie podmienisz.
 
 ## Dobrze wiedzieć
 
-- **Co jest w bazie:** nazwa z Discorda (da się zmienić na stronie), adres awatara i stan kolekcji. Kolekcje są publiczne, żeby działały linki i drużyna: kto zna ID konta, zobaczy kolekcję.
-- **Wylogowanie** zostawia kolekcję w przeglądarce. Po ponownym zalogowaniu wygrywa nowszy zapis, z konta albo z przeglądarki.
-- **Darmowy plan Supabase** może wstrzymać projekt po dłuższym braku ruchu. Wtedy wznawiasz go w panelu Supabase. Dopóki projekt stoi, strona działa jak bez kont.
+- **Co jest w bazie:** w tabeli `kolekcje` nazwa (z Discorda, da się zmienić na stronie), stan kolekcji i czas ostatniej zmiany. Awatar nie jest zapisywany. Tabela jest publiczna: każdy, kto ma klucz z `konfiguracja.js`, może pobrać listę wszystkich kolekcji razem z nazwami, nie tylko tę, do której ma link. Supabase Auth zapisuje też adres e-mail i ID konta Discord; widzi je tylko właściciel projektu w panelu Supabase.
+- **Kilka urządzeń:** przy zapisie i po powrocie do karty strona łączy zmiany. Co zmieniono na tym urządzeniu, wygrywa tutaj, a resztę bierze z konta.
+- **Pierwsze logowanie:** jeśli konto nie ma jeszcze kolekcji, a w przeglądarce jest zaznaczona „Moja kolekcja”, strona zapyta, czy ją przenieść. Bez zgody nic nie przenosi.
+- **Wylogowanie** usuwa z przeglądarki kopię kolekcji konta (zostaje na koncie) i przywraca kolekcję zaznaczoną bez logowania, jeśli była.
+- **Darmowy plan Supabase** może wstrzymać projekt po dłuższym braku ruchu. Wtedy wznawiasz go w panelu Supabase. Dopóki projekt stoi, logowanie i linki `#u=` nie działają (przycisk logowania nadal widać), a odwiedzający widzą kolekcję strony z `kolekcja.js`.
 - **Wyłączenie kont:** wyczyść pola w `konfiguracja.js`.
 - **Biblioteka Supabase** ładuje się z jsDelivr w przypiętej wersji 2.119.0, z sumą kontrolną. Przeglądarka odrzuci plik, gdyby ktoś go podmienił.

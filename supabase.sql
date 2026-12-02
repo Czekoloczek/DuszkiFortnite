@@ -4,7 +4,6 @@
 create table if not exists public.kolekcje (
   user_id uuid primary key references auth.users (id) on delete cascade,
   nazwa text not null default '' check (char_length(nazwa) <= 32),
-  avatar text not null default '' check (char_length(avatar) <= 300),
   dane jsonb not null default '{}'::jsonb check (pg_column_size(dane) <= 20000),
   publiczna boolean not null default true,
   updated_at timestamptz not null default now()
@@ -12,7 +11,8 @@ create table if not exists public.kolekcje (
 
 alter table public.kolekcje enable row level security;
 
--- Każdy może czytać kolekcje oznaczone jako publiczne (do linków na żywo i drużyny), a właściciel zawsze swoją.
+-- Każdy, kto ma klucz publiczny z konfiguracja.js, może czytać kolekcje oznaczone jako publiczne (do linków na żywo i drużyny),
+-- także całą ich listę z nazwami. Właściciel wiersza widzi zawsze swój.
 drop policy if exists "kolekcje_odczyt" on public.kolekcje;
 create policy "kolekcje_odczyt" on public.kolekcje for select
   using (publiczna or (select auth.uid()) = user_id);

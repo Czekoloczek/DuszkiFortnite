@@ -14,7 +14,7 @@ Stan, który widzi każdy odwiedzający, jest w pliku [`kolekcja.js`](kolekcja.j
 2. Pod filtrami albumu pojawi się ramka z przyciskiem **Kopiuj plik kolekcji**. Kliknij go.
 3. Otwórz `kolekcja.js` w edytorze GitHuba (przycisk **Otwórz kolekcja.js na GitHubie**), zaznacz wszystko, wklej i zatwierdź. Po około minucie, gdy GitHub opublikuje zmianę, odśwież stronę: ramka zniknie, a nowy stan zobaczy każdy.
 
-Plik można też poprawić ręcznie. Ma trzy części: `levels` to duszki (`1` mam, `5` opanowany, brak wpisu nie mam), `gold` to złote nagrody Treasure Hunt, które masz, a `prog` to poziom posiadanego duszka od 2 do 4.
+Plik można też poprawić ręcznie. Ma trzy części: `levels` to duszki (`1` mam, `5` opanowany, brak wpisu nie mam), `gold` to złote nagrody Treasure Hunt, które masz, a `prog` to poziom posiadanego duszka od 2 do 4. Klucze złotych nagród: `t_w1_outfit`, `t_w1_extra`, `t_w1_ls`, `t_w1_car` (tak samo dla tygodni `w2` do `w5`) i `t_psa`. W pliku z przycisku przy każdym wpisie jest nazwa.
 
 ## Kolekcje znajomych
 
@@ -30,7 +30,7 @@ Opcjonalne logowanie przez Discord: kolekcja na każdym urządzeniu, linki pokaz
 - `kolekcja.js`: stan kolekcji.
 - `konfiguracja.js`: ustawienia kont (puste = konta wyłączone).
 - `supabase.sql`: tabela i reguły dostępu dla kont.
-- `img/`: grafiki duszków, nazwa pliku to klucz z `kolekcja.js`.
+- `img/`: grafiki duszków (nazwa pliku to klucz z `levels`), `img/zloto/`: złote nagrody, `img/mapa.webp`: mapa wyspy.
 - `CNAME`: domena strony dla GitHub Pages.
 
 ## Źródła

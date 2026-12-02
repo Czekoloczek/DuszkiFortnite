@@ -843,7 +843,7 @@ main section[id]{scroll-margin-top:64px}
 </div>
 <noscript><p style="padding:20px">Ta strona potrzebuje JavaScriptu, żeby pokazać kolekcję.</p></noscript>
 
-<script src="konfiguracja.js"></script>
+<script>document.write('<script src="konfiguracja.js?v=' + Math.floor(Date.now() / 60000) + '"><\/script>');</script>
 <!-- kolekcja.js z numerem minuty w adresie: GitHub Pages trzyma pliki w pamięci podręcznej 10 minut, a tak nowy stan widać zaraz po publikacji. -->
 <script>document.write('<script src="kolekcja.js?v=' + Math.floor(Date.now() / 60000) + '"><\/script>');</script>
 <script>
@@ -997,7 +997,7 @@ const copyState = st => ({levels:Object.assign({}, st.levels), gold:Object.assig
 
 /* Kolekcja właściciela strony: plik kolekcja.js z repozytorium to stan, który widzi każdy. Zmiana zapisuje się w tej przeglądarce
    i obowiązuje tu, dopóki plik w repozytorium nie będzie nowszy. levels: 1 = mam, 5 = opanowany; gold: złote nagrody; prog: poziom 2–4. */
-const LS_UI = 'duszki-ui', LS_DATA = 'duszki-kolekcja', LS_ME = 'duszki-moja', LS_SQUAD = 'duszki-druzyna', LS_MX = 'duszki-opanowanie';
+const LS_UI = 'duszki-ui', LS_DATA = 'duszki-kolekcja', LS_ME = 'duszki-moja', LS_SQUAD = 'duszki-druzyna', LS_MX = 'duszki-opanowanie', LS_ME_ACC = 'duszki-moja-konto';
 const OWNER_NAME = 'Czekoloczek';
 const FILE = (() => {
   const k = window.KOLEKCJA;
@@ -1034,8 +1034,16 @@ const KONF = (() => {
   const k = window.DUSZKI_KONFIG || {}, url = String(k.supabaseUrl || '').trim().replace(/\/+$/, ''), key = String(k.supabaseKey || '').trim(), own = String(k.ownerId || '').trim().toLowerCase();
   return /^https:\/\/[a-z0-9.-]+$/i.test(url) && key ? {url, key, owner:/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(own) ? own : ''} : null;
 })();
-const ACC = {sb:null, user:null, name:'', avatar:'', state:'off', msg:'', saving:false, busy:false, again:false, timer:0, live:{}};
+const ACC = {sb:null, user:null, name:'', avatar:'', state:'off', msg:'', saving:false, busy:false, again:false, queued:false, ready:false, retry:0, timer:0, base:null, seenAt:'', down:false, live:{}, dead:{}};
 const isOwnerAcc = () => !!(ACC.user && KONF && KONF.owner && ACC.user.id === KONF.owner);
+/* Kopia kolekcji konta w tej przeglądarce (z ID konta, ostatnio zsynchronizowanym stanem i czasem z bazy). Zwykła "moja" kolekcja bez konta leży osobno. */
+const loadAccCopy = uid => {
+  const m = loadMeLS(LS_ME_ACC);
+  if (!m || !m.uid || (uid && m.uid !== uid)) return null;
+  try { const raw = JSON.parse(localStorage.getItem(LS_ME_ACC)); m.base = raw.base ? cleanState(raw.base) : null; m.seenAt = typeof raw.seenAt === 'string' ? raw.seenAt : ''; } catch (e) {}
+  return m;
+};
+try { if (KONF && localStorage.getItem('sb-' + new URL(KONF.url).hostname.split('.')[0] + '-auth-token')) { const a = loadAccCopy(); if (a) me = a; } } catch (e) {}
 let levels = ownerState.levels, gold = ownerState.gold, prog = ownerState.prog;
 const curState = () => VIEW.who === 'me' ? me : VIEW.who === 'friend' ? VIEW.state : ownerState;
 const editable = () => VIEW.who !== 'friend';
@@ -1336,7 +1344,7 @@ const diffCount = () => {
 const when = t => new Date(t).toLocaleString('pl-PL', {day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'});
 const renderSync = () => {
   const el = $('#sync');
-  const accText = what => ACC.saving ? ['Zapisywanie na koncie…', ''] : ACC.msg ? [ACC.msg, 'warn'] : [what, 'ok'];
+  const accText = what => ACC.msg ? [ACC.msg, 'warn'] : !ACC.ready ? ['Łączenie z kontem…', ''] : ACC.saving ? ['Zapisywanie na koncie…', ''] : [what, 'ok'];
   if (VIEW.who === 'owner' && isOwnerAcc()) {
     $('#pending').hidden = true;
     const [t, st] = accText('Kolekcja strony, zapisana na Twoim koncie Discord'); el.textContent = t; el.dataset.s = st;
@@ -1344,12 +1352,12 @@ const renderSync = () => {
   }
   if (VIEW.who !== 'owner') {
     $('#pending').hidden = true;
-    if (VIEW.who === 'me' && ACC.user) { const [t, st] = accText('Twoja kolekcja, zapisana na koncie Discord'); el.textContent = t; el.dataset.s = st; return; }
+    if (VIEW.who === 'me' && ACC.user && me && me.uid === ACC.user.id) { const [t, st] = accText('Twoja kolekcja, zapisana na koncie Discord'); el.textContent = t; el.dataset.s = st; return; }
     el.dataset.s = VIEW.who === 'me' ? (stored ? 'ok' : 'warn') : VIEW.missing ? 'warn' : '';
     el.textContent = VIEW.who === 'me'
       ? (stored ? 'Twoja kolekcja, zapisana w tej przeglądarce' : 'Przeglądarka blokuje pamięć strony, zmiany znikną po zamknięciu karty')
       : VIEW.live
-        ? (VIEW.loading ? 'Wczytuję kolekcję z konta…' : VIEW.missing ? 'Nie udało się wczytać tej kolekcji z konta. Mogła zostać usunięta albo konta są wyłączone.' : 'Kolekcja na żywo: ' + VIEW.name + (VIEW.at ? ', stan z ' + when(VIEW.at) : ''))
+        ? (VIEW.loading ? 'Wczytuję kolekcję z konta…' : VIEW.missing ? (KONF && !ACC.down ? 'Nie udało się wczytać tej kolekcji z konta. Mogła zostać usunięta.' : 'Konta są teraz niedostępne, więc tej kolekcji nie da się wczytać.') : 'Kolekcja na żywo: ' + VIEW.name + (VIEW.at ? ', stan z ' + when(VIEW.at) : ''))
         : 'Podgląd kolekcji: ' + VIEW.name + (VIEW.at ? ', link z ' + when(VIEW.at) : '');
     return;
   }
@@ -1366,19 +1374,24 @@ const renderSync = () => {
 };
 const saveMe = () => {
   me.at = Date.now();
-  try { localStorage.setItem(LS_ME, JSON.stringify({name:me.name, levels:me.levels, gold:me.gold, prog:me.prog, updatedAt:new Date(me.at).toISOString()})); stored = true; } catch (e) { stored = false; }
-  if (ACC.user && !isOwnerAcc()) acctQueue();
+  const acc = ACC.user && me.uid === ACC.user.id;
+  try {
+    if (acc) localStorage.setItem(LS_ME_ACC, JSON.stringify({uid:me.uid, name:me.name, levels:me.levels, gold:me.gold, prog:me.prog, updatedAt:new Date(me.at).toISOString(), base:ACC.base, seenAt:ACC.seenAt}));
+    else localStorage.setItem(LS_ME, JSON.stringify({name:me.name, levels:me.levels, gold:me.gold, prog:me.prog, updatedAt:new Date(me.at).toISOString()}));
+    stored = true;
+  } catch (e) { stored = false; }
+  if (acc && !isOwnerAcc()) acctQueue();
   renderSync();
 };
 const persist = () => {
   if (VIEW.who === 'me') { saveMe(); renderWho(); return; }
   if (VIEW.who !== 'owner') return;
-  if (isOwnerAcc()) { acctQueue(); return; }
   try {
     if (diffCount()) { localAt = Date.now(); localStorage.setItem(LS_DATA, JSON.stringify({levels:ownerState.levels, gold:ownerState.gold, prog:ownerState.prog, updatedAt:new Date(localAt).toISOString()})); }
     else { localAt = 0; localStorage.removeItem(LS_DATA); }
     stored = true;
   } catch (e) { stored = false; }
+  if (isOwnerAcc()) { acctQueue(); return; }
   renderSync();
 };
 const setLevel = (k, l) => {
@@ -1646,7 +1659,7 @@ const readHash = () => {
   if (lk.uid) {
     if (!KONF) return false;
     const sq = squad.find(q => q.uid === lk.uid), c = ACC.live[lk.uid];
-    LINKVIEW = {who:'friend', name:(c && c.name) || (sq && sq.name) || lk.name || 'Znajomy', state:c ? c.state : cleanState({}), uid:lk.uid, id:sq ? sq.id : null, at:c ? c.at : 0, link:true, live:true, loading:!c};
+    LINKVIEW = {who:'friend', name:(c && c.name) || (sq && sq.name) || lk.name || 'Znajomy', state:c ? c.state : cleanState({}), uid:lk.uid, id:sq ? sq.id : null, at:c ? c.at : 0, link:true, live:true, loading:!c && !ACC.down && !ACC.dead[lk.uid], missing:!c && (ACC.down || !!ACC.dead[lk.uid])};
     VIEW = LINKVIEW;
     if (!c && ACC.sb) refreshLive(lk.uid);
     return true;
@@ -1660,7 +1673,9 @@ const saveSquad = () => { try { localStorage.setItem(LS_SQUAD, JSON.stringify(sq
 const viewName = () => VIEW.who === 'me' ? (me && me.name) || 'Moja kolekcja' : VIEW.who === 'friend' ? VIEW.name : OWNER_NAME;
 const isEmpty = st => !Object.keys(st.levels).length && !Object.keys(st.gold).length;
 
-/* Konta: logowanie przez Discord w Supabase i zapis kolekcji w tabeli kolekcje. */
+/* Konta: logowanie przez Discord w Supabase i zapis kolekcji w tabeli kolekcje.
+   Zasady: nic nie zapisuje się, dopóki stan z konta nie zostanie wczytany; przy zapisie i po powrocie do karty zmiany z innych urządzeń
+   łączą się z lokalnymi (co się zmieniło tu, wygrywa tu, resztę bierze się z konta); kolekcja strony ma znacznik strona:true. */
 const SB_SRC = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';
 const SB_SRI = 'sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O';
 const LS_LOGIN = 'duszki-logowanie';
@@ -1670,10 +1685,23 @@ const loadSdk = () => new Promise((res, rej) => {
   sc.onload = () => window.supabase && window.supabase.createClient ? res() : rej(new Error('sdk')); sc.onerror = () => rej(new Error('sdk'));
   document.head.appendChild(sc);
 });
-const accName = u => { const m = (u && u.user_metadata) || {}; return String((m.custom_claims && m.custom_claims.global_name) || m.full_name || m.name || m.user_name || 'Gracz').trim().slice(0, 32) || 'Gracz'; };
+const accName = u => { const m = (u && u.user_metadata) || {}; return cut32(String((m.custom_claims && m.custom_claims.global_name) || m.full_name || m.name || m.user_name || 'Gracz').trim()) || 'Gracz'; };
 const accAvatar = u => { const a = String(((u && u.user_metadata) || {}).avatar_url || ''); return /^https:\/\/cdn\.discordapp\.com\/[A-Za-z0-9_./-]+(\?[A-Za-z0-9=&]*)?$/.test(a) ? a : ''; };
 const rowState = row => cleanState(row && row.dane);
-const writeMeLocal = () => { try { localStorage.setItem(LS_ME, JSON.stringify({name:me.name, levels:me.levels, gold:me.gold, prog:me.prog, updatedAt:new Date(me.at || Date.now()).toISOString()})); } catch (e) {} };
+const isSiteRow = row => !!(row && row.dane && row.dane.strona === true);
+const canon = st => { const c = cleanState(st), o = {}; for (const part of ['levels', 'gold', 'prog']) o[part] = Object.keys(c[part]).sort().map(k => k + ':' + c[part][k]).join(','); return JSON.stringify(o); };
+const merge3 = (base, loc, srv) => {
+  const out = {levels:{}, gold:{}, prog:{}};
+  for (const part of ['levels', 'gold', 'prog']) {
+    const b = (base && base[part]) || {}, l = (loc && loc[part]) || {}, r = (srv && srv[part]) || {};
+    for (const k of new Set(Object.keys(b).concat(Object.keys(l), Object.keys(r)))) { const v = (l[k] || 0) !== (b[k] || 0) ? l[k] : r[k]; if (v) out[part][k] = v; }
+  }
+  return cleanState(out);
+};
+const writeAccCopy = () => {
+  if (!ACC.user || !me || me.uid !== ACC.user.id) return;
+  try { localStorage.setItem(LS_ME_ACC, JSON.stringify({uid:me.uid, name:me.name, levels:me.levels, gold:me.gold, prog:me.prog, updatedAt:new Date().toISOString(), base:ACC.base, seenAt:ACC.seenAt})); } catch (e) {}
+};
 const renderAcct = () => {
   const el = $('#acct');
   if (!KONF) { el.hidden = true; return; }
@@ -1682,15 +1710,18 @@ const renderAcct = () => {
   else if (ACC.user) el.innerHTML = (ACC.avatar ? '<img src="' + esc(ACC.avatar) + '" alt="" width="24" height="24" referrerpolicy="no-referrer">' : '') + '<span class="acct-n">' + esc(ACC.name) + '</span><button type="button" class="linkbtn" data-logout="1">Wyloguj</button>';
   else el.innerHTML = (ACC.sb ? '<button type="button" class="btn discord" data-login="1">Zaloguj przez Discord</button>' : '') + (ACC.msg ? '<span class="acct-s warn">' + esc(ACC.msg) + '</span>' : '');
 };
+/* Odczyt wiersza: {ok:false} przy błędzie, {ok:true, data} gdy się udało (data = null, gdy wiersza nie ma). */
+const readRow = async uid => {
+  try { const r = await ACC.sb.from('kolekcje').select('nazwa,dane,updated_at').eq('user_id', uid).maybeSingle(); return r.error ? {ok:false} : {ok:true, data:r.data}; } catch (e) { return {ok:false}; }
+};
 const fetchLive = async uid => {
   if (!ACC.sb) return null;
-  try {
-    const {data, error} = await ACC.sb.from('kolekcje').select('nazwa,dane,updated_at').eq('user_id', uid).maybeSingle();
-    if (error || !data) return null;
-    const v = {state:rowState(data), name:String(data.nazwa || '').trim().slice(0, 32), at:Date.parse(data.updated_at) || 0};
-    ACC.live[uid] = v;
-    return v;
-  } catch (e) { return null; }
+  const r = await readRow(uid);
+  if (!r.ok || !r.data) { ACC.dead[uid] = true; return null; }
+  delete ACC.dead[uid];
+  const v = {state:rowState(r.data), name:cut32(String(r.data.nazwa || '').trim()), at:Date.parse(r.data.updated_at) || 0};
+  ACC.live[uid] = v;
+  return v;
 };
 const refreshLive = async uid => {
   const v = await fetchLive(uid);
@@ -1698,101 +1729,164 @@ const refreshLive = async uid => {
   upd(LINKVIEW); if (VIEW !== LINKVIEW) upd(VIEW.who === 'friend' ? VIEW : null);
   if (VIEW.who === 'friend' && VIEW.uid === uid) applyView(); else { renderWho(); renderSquadTable(); }
 };
-/* Kolekcja strony z konta właściciela (gdy w konfiguracji jest ownerId): używana, gdy jest nowsza niż kolekcja.js i nie jest pusta. */
+/* Dla odwiedzających: kolekcja strony z konta właściciela, tylko oznaczona, niepusta i nowsza niż kolekcja.js. */
 const loadOwnerRow = async () => {
-  if (!ACC.sb || !KONF.owner) return null;
-  let data = null;
-  try { const r = await ACC.sb.from('kolekcje').select('dane,updated_at').eq('user_id', KONF.owner).maybeSingle(); if (r.error) return null; data = r.data; } catch (e) { return null; }
-  if (!data) return null;
-  const st = rowState(data), at = Date.parse(data.updated_at) || 0;
-  if (!isEmpty(st) && at > FILE.at) {
-    Object.assign(FILE, st, {at, ok:true, src:'konto'});
-    if (!(localAt > at)) { ownerState = copyState(FILE); localAt = 0; try { localStorage.removeItem(LS_DATA); } catch (e) {} }
-    if (VIEW.who === 'owner') applyView(); else renderSquadTable();
-  }
-  return data;
+  if (!ACC.sb || !KONF.owner) return;
+  const r = await readRow(KONF.owner);
+  if (!r.ok || !isSiteRow(r.data)) return;
+  const st = rowState(r.data), at = Date.parse(r.data.updated_at) || 0;
+  if (isEmpty(st) || at <= FILE.at || isOwnerAcc()) return;
+  Object.assign(FILE, st, {at, ok:true, src:'konto'});
+  if (!(localAt > at)) { ownerState = copyState(FILE); localAt = 0; try { localStorage.removeItem(LS_DATA); } catch (e) {} }
+  if (VIEW.who === 'owner') applyView(); else renderSquadTable();
+};
+const accTarget = () => isOwnerAcc() ? ownerState : me;
+const applyAccState = st => {
+  if (isOwnerAcc()) ownerState = copyState(st);
+  else me = Object.assign(copyState(st), {name:me.name, at:Date.now(), uid:me.uid});
+  if (VIEW.who === (isOwnerAcc() ? 'owner' : 'me')) applyView();
 };
 const acctQueue = (delay = 900) => {
   if (!ACC.user || !ACC.sb) return;
-  ACC.saving = true; ACC.msg = '';
+  ACC.saving = true;
+  if (!ACC.ready) { ACC.queued = true; renderSync(); return; }
+  ACC.msg = '';
   clearTimeout(ACC.timer); ACC.timer = setTimeout(acctFlush, delay);
   renderSync();
 };
 const acctFlush = async () => {
-  if (!ACC.user || !ACC.sb) { ACC.saving = false; return; }
+  if (!ACC.user || !ACC.sb || !ACC.ready) { ACC.saving = false; renderSync(); return; }
   if (ACC.busy) { ACC.again = true; return; }
   ACC.busy = true;
-  const owner = isOwnerAcc(), st = owner ? ownerState : me;
-  if (!st) { ACC.busy = false; ACC.saving = false; return; }
-  const row = {user_id:ACC.user.id, nazwa:owner ? OWNER_NAME : String(me.name || ACC.name).slice(0, 32), avatar:ACC.avatar, dane:{levels:st.levels, gold:st.gold, prog:st.prog}, publiczna:true};
+  const owner = isOwnerAcc(), uid = ACC.user.id;
   let error = null;
-  try { error = (await ACC.sb.from('kolekcje').upsert(row, {onConflict:'user_id'})).error; } catch (e) { error = e; }
+  try {
+    const r = await readRow(uid);
+    if (!r.ok) throw new Error('odczyt');
+    let st = copyState(accTarget());
+    if (r.data && r.data.updated_at !== ACC.seenAt && (!owner || isSiteRow(r.data))) {
+      const merged = merge3(ACC.base, st, rowState(r.data));
+      if (canon(merged) !== canon(st)) { applyAccState(merged); st = merged; }
+    }
+    const row = {user_id:uid, nazwa:owner ? OWNER_NAME : cut32(me.name || ACC.name), dane:Object.assign({levels:st.levels, gold:st.gold, prog:st.prog}, owner ? {strona:true} : {}), publiczna:true};
+    const w = await ACC.sb.from('kolekcje').upsert(row, {onConflict:'user_id'}).select('updated_at').single();
+    if (w.error) throw w.error;
+    ACC.seenAt = w.data && w.data.updated_at || ''; ACC.base = copyState(st);
+    if (owner) { Object.assign(FILE, copyState(st), {at:Date.parse(ACC.seenAt) || Date.now(), ok:true, src:'konto'}); if (!ACC.again) { localAt = 0; try { localStorage.removeItem(LS_DATA); } catch (e) {} } }
+    else writeAccCopy();
+  } catch (e) { error = e; }
   ACC.busy = false;
-  if (error) { ACC.saving = false; ACC.msg = 'Nie zapisano na koncie: ' + String(error.message || error).slice(0, 120) + '. Zmień coś, żeby spróbować ponownie.'; }
-  else if (!ACC.again) {
-    ACC.saving = false; ACC.msg = '';
-    if (owner) { Object.assign(FILE, copyState(ownerState), {at:Date.now(), ok:true, src:'konto'}); localAt = 0; try { localStorage.removeItem(LS_DATA); } catch (e) {} }
-  }
+  if (error) { ACC.saving = false; ACC.msg = 'Nie zapisano na koncie. Zmień coś, żeby spróbować ponownie.'; }
+  else if (!ACC.again) { ACC.saving = false; ACC.msg = ''; }
   renderSync();
   if (ACC.again) { ACC.again = false; acctFlush(); }
+};
+/* Po powrocie do karty: pobierz zmiany z innych urządzeń i połącz je z lokalnymi. */
+const acctPull = async () => {
+  if (!ACC.user || !ACC.ready || ACC.busy || ACC.saving) return;
+  const owner = isOwnerAcc(), r = await readRow(ACC.user.id);
+  if (!r.ok || !r.data || r.data.updated_at === ACC.seenAt || (owner && !isSiteRow(r.data)) || ACC.busy || ACC.saving) return;
+  const srv = rowState(r.data), merged = merge3(ACC.base, copyState(accTarget()), srv);
+  ACC.seenAt = r.data.updated_at; ACC.base = copyState(srv);
+  if (owner) Object.assign(FILE, copyState(srv), {at:Date.parse(r.data.updated_at) || Date.now(), ok:true, src:'konto'});
+  applyAccState(merged);
+  if (!owner) writeAccCopy();
+  if (canon(merged) !== canon(srv)) acctQueue(0); else renderSync();
+};
+const acctLoad = async () => {
+  const u = ACC.user;
+  if (!u) return;
+  const owner = isOwnerAcc(), r = await readRow(owner ? KONF.owner : u.id);
+  if (ACC.user !== u) return;
+  if (!r.ok) {
+    ACC.retry++;
+    ACC.msg = owner ? 'Nie udało się wczytać kolekcji strony z konta. Ponawiam.' : 'Nie udało się wczytać kolekcji z konta. Ponawiam.';
+    renderSync();
+    setTimeout(acctLoad, Math.min(60000, 2000 * Math.pow(2, ACC.retry)));
+    return;
+  }
+  ACC.retry = 0; ACC.msg = '';
+  const data = r.data, srvAt = data ? data.updated_at : '';
+  if (owner) {
+    const srv = isSiteRow(data) ? rowState(data) : null, srvT = Date.parse(srvAt) || 0;
+    ACC.seenAt = srvAt; ACC.base = srv ? copyState(srv) : cleanState({});
+    if (!srv || isEmpty(srv) || localAt > srvT || (FILE.src !== 'konto' && FILE.at > srvT)) { ACC.ready = true; acctQueue(0); }
+    else { Object.assign(FILE, copyState(srv), {at:srvT, ok:true, src:'konto'}); ownerState = copyState(srv); localAt = 0; try { localStorage.removeItem(LS_DATA); } catch (e) {} ACC.ready = true; }
+  } else {
+    const srv = data ? rowState(data) : null, acc = loadAccCopy(u.id);
+    let st, name;
+    if (acc) { st = merge3(acc.base || srv || cleanState({}), acc, srv || cleanState({})); name = acc.name || (data && data.nazwa) || ACC.name; }
+    else if (srv && !isEmpty(srv)) { st = srv; name = data.nazwa || ACC.name; }
+    else {
+      const anon = loadMeLS(LS_ME);
+      if (anon && !isEmpty(anon) && window.confirm('Przenieść kolekcję zaznaczoną w tej przeglądarce na Twoje konto Discord (' + ACC.name + ')?')) { st = copyState(anon); name = anon.name || ACC.name; }
+      else { st = srv || cleanState({}); name = (data && data.nazwa) || ACC.name; }
+    }
+    me = Object.assign(copyState(st), {name:cut32(String(name || '').trim()) || ACC.name, at:Date.now(), uid:u.id});
+    ACC.seenAt = srvAt; ACC.base = srv ? copyState(srv) : cleanState({});
+    ACC.ready = true; writeAccCopy();
+    if (srv ? canon(me) !== canon(srv) : !isEmpty(me)) acctQueue(0);
+  }
+  if (ACC.queued) { ACC.queued = false; acctQueue(0); }
+  if (ACC.fresh && VIEW.who !== 'friend') VIEW = {who:owner ? 'owner' : 'me'};
+  else if (owner && VIEW.who === 'me') VIEW = {who:'owner'};
+  ACC.fresh = false;
+  saveUi(); applyView();
 };
 const onSession = async session => {
   const u = session && session.user;
   if (!u) {
     const was = !!ACC.user;
-    ACC.user = null; ACC.state = 'off'; ACC.saving = false; renderAcct();
-    if (was) { renderWho(); renderSquad(); renderSync(); }
+    const dirty = was && (ACC.saving || (me && me.uid && ACC.base && canon(me) !== canon(ACC.base)));
+    clearTimeout(ACC.timer);
+    Object.assign(ACC, {user:null, state:'off', saving:false, queued:false, again:false, ready:false, base:null, seenAt:''});
+    if (was && !dirty) { try { localStorage.removeItem(LS_ME_ACC); } catch (e) {} }
+    if (me && me.uid) { me = loadMeLS(LS_ME); if (VIEW.who === 'me' && !me) VIEW = {who:'owner'}; applyView(); }
+    else if (was) { renderWho(); renderSquad(); renderSync(); }
+    renderAcct();
     return;
   }
   if (ACC.user && ACC.user.id === u.id) { ACC.user = u; return; }
-  ACC.user = u; ACC.name = accName(u); ACC.avatar = accAvatar(u); ACC.state = 'on'; ACC.msg = '';
+  ACC.user = u; ACC.name = accName(u); ACC.avatar = accAvatar(u); ACC.state = 'on'; ACC.msg = ''; ACC.ready = false; ACC.retry = 0;
   if (/[?&]code=/.test(location.search)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
-  let fresh = false;
-  try { fresh = localStorage.getItem(LS_LOGIN) === '1'; localStorage.removeItem(LS_LOGIN); } catch (e) {}
-  renderAcct();
-  if (isOwnerAcc()) {
-    const data = await loadOwnerRow();
-    if (!data || isEmpty(rowState(data))) acctQueue(0);
-    if (VIEW.who === 'me' || fresh) VIEW = {who:'owner'};
-    saveUi(); applyView();
-    return;
-  }
-  let data = null, failed = false;
-  try { const r = await ACC.sb.from('kolekcje').select('nazwa,dane,updated_at').eq('user_id', u.id).maybeSingle(); if (r.error) failed = true; else data = r.data; } catch (e) { failed = true; }
-  if (failed) { ACC.msg = 'Nie udało się wczytać kolekcji z konta.'; renderSync(); return; }
-  const sAt = data ? Date.parse(data.updated_at) || 0 : 0;
-  if (data && (!me || isEmpty(me) || sAt >= (me.at || 0))) {
-    me = Object.assign(rowState(data), {name:String(data.nazwa || '').trim().slice(0, 32) || (me && me.name) || ACC.name, at:sAt});
-    writeMeLocal();
-  } else {
-    if (!me) me = Object.assign(cleanState({}), {name:ACC.name, at:Date.now()});
-    if (!me.name) me.name = ACC.name;
-    acctQueue(0);
-  }
-  if (fresh && VIEW.who !== 'friend') VIEW = {who:'me'};
-  saveUi(); applyView();
+  try { ACC.fresh = localStorage.getItem(LS_LOGIN) === '1'; localStorage.removeItem(LS_LOGIN); } catch (e) {}
+  renderAcct(); renderSync();
+  await acctLoad();
 };
 const acctLogin = async () => {
   if (!ACC.sb) return;
   try { localStorage.setItem(LS_LOGIN, '1'); } catch (e) {}
   const {error} = await ACC.sb.auth.signInWithOAuth({provider:'discord', options:{redirectTo:location.origin + location.pathname}});
-  if (error) { ACC.msg = 'Nie udało się zacząć logowania: ' + String(error.message).slice(0, 100); renderAcct(); }
+  if (error) { ACC.msg = 'Nie udało się zacząć logowania. Spróbuj jeszcze raz.'; renderAcct(); }
 };
 const acctLogout = async () => {
   if (!ACC.sb) return;
   clearTimeout(ACC.timer);
-  if (ACC.saving && !ACC.busy) await acctFlush();
+  const need = ACC.saving;
+  while (ACC.busy) await new Promise(r => setTimeout(r, 50));
+  if ((need || ACC.again) && ACC.ready) { ACC.again = false; await acctFlush(); }
   try { await ACC.sb.auth.signOut(); } catch (e) {}
   onSession(null);
 };
+const acctDown = msg => {
+  ACC.state = 'off'; ACC.down = true; ACC.msg = msg; renderAcct();
+  const fix = o => { if (o && o.live && o.loading) { o.loading = false; o.missing = true; } };
+  fix(LINKVIEW); fix(VIEW.who === 'friend' ? VIEW : null);
+  if (VIEW.who === 'friend' && VIEW.live) applyView(); else { renderWho(); renderSquadTable(); }
+};
 const acctInit = async () => {
   if (!KONF) { renderAcct(); return; }
-  const q = new URLSearchParams(location.search), err = q.get('error_description') || q.get('error');
-  if (err) { ACC.msg = 'Logowanie nie powiodło się: ' + err.slice(0, 120); try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} }
+  const q = new URLSearchParams(location.search), err = q.get('error');
+  if (err) {
+    let mine = false;
+    try { mine = localStorage.getItem(LS_LOGIN) === '1'; localStorage.removeItem(LS_LOGIN); } catch (e) {}
+    if (mine) ACC.msg = err === 'access_denied' ? 'Logowanie anulowane.' : 'Logowanie nie powiodło się. Spróbuj jeszcze raz.';
+    try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+  }
   ACC.state = 'loading'; renderAcct();
-  try { await loadSdk(); } catch (e) { ACC.state = 'off'; ACC.msg = 'Nie udało się wczytać logowania.'; renderAcct(); return; }
+  try { await loadSdk(); } catch (e) { acctDown('Nie udało się wczytać logowania.'); return; }
   try { ACC.sb = window.supabase.createClient(KONF.url, KONF.key, {auth:{flowType:'pkce', persistSession:true, autoRefreshToken:true, detectSessionInUrl:true}}); }
-  catch (e) { ACC.state = 'off'; ACC.msg = 'Zła konfiguracja kont.'; renderAcct(); return; }
+  catch (e) { acctDown('Zła konfiguracja kont.'); return; }
   ACC.state = 'off'; renderAcct();
   /* Supabase radzi nie wołać innych metod klienta wewnątrz tego callbacku, więc reakcja idzie osobno. */
   ACC.sb.auth.onAuthStateChange((ev, session) => { setTimeout(() => onSession(session), 0); });
@@ -1800,6 +1894,11 @@ const acctInit = async () => {
   if (LINKVIEW && LINKVIEW.live && LINKVIEW.loading) refreshLive(LINKVIEW.uid);
   squad.filter(x => x.uid).forEach(x => fetchLive(x.uid).then(() => { renderWho(); renderSquadTable(); }));
 };
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') acctPull();
+  else if (ACC.saving && ACC.ready && !ACC.busy) { clearTimeout(ACC.timer); acctFlush(); }
+});
+window.addEventListener('pagehide', () => { if (ACC.saving && ACC.ready && !ACC.busy) { clearTimeout(ACC.timer); acctFlush(); } });
 
 /* Przełącznik kolekcji i drużyna. */
 const renderWho = () => {
@@ -1822,7 +1921,7 @@ const members = () => {
   const list = [{id:'owner', name:OWNER_NAME, st:ownerState, tag:'strona'}];
   if (me) list.push({id:'me', name:me.name || 'Ty', st:me, tag:'Twoja'});
   squad.forEach(q => {
-    if (q.uid) { const c = ACC.live[q.uid]; list.push({id:'f:' + q.id, name:(c && c.name) || q.name, st:c ? c.state : cleanState({}), tag:c ? 'na żywo' : KONF ? 'wczytywanie' : 'konta wyłączone', sq:q.id}); }
+    if (q.uid) { const c = ACC.live[q.uid]; list.push({id:'f:' + q.id, name:(c && c.name) || q.name, st:c ? c.state : cleanState({}), tag:c ? 'na żywo' : !KONF || ACC.down ? 'konta niedostępne' : ACC.dead[q.uid] ? 'nie wczytano' : 'wczytywanie', sq:q.id}); }
     else { try { list.push({id:'f:' + q.id, name:q.name, st:decodeState(q.code), tag:'znajomy', sq:q.id}); } catch (e) {} }
   });
   if (LINKVIEW && !LINKVIEW.id) list.push({id:'link', name:LINKVIEW.name, st:LINKVIEW.state, tag:LINKVIEW.live ? 'na żywo, z linku' : 'z linku'});
@@ -1877,7 +1976,7 @@ const switchTo = val => {
   else if (val === 'link' && LINKVIEW) VIEW = LINKVIEW;
   else if (val.startsWith('f:')) {
     const q = squad.find(x => x.id === val.slice(2)); if (!q) return;
-    if (q.uid) { const c = ACC.live[q.uid]; VIEW = {who:'friend', name:(c && c.name) || q.name, state:c ? c.state : cleanState({}), uid:q.uid, id:q.id, at:c ? c.at : 0, live:true, loading:!c}; if (!c && ACC.sb) refreshLive(q.uid); }
+    if (q.uid) { const c = ACC.live[q.uid]; VIEW = {who:'friend', name:(c && c.name) || q.name, state:c ? c.state : cleanState({}), uid:q.uid, id:q.id, at:c ? c.at : 0, live:true, loading:!c && !ACC.down, missing:!c && ACC.down}; if (!c && ACC.sb) refreshLive(q.uid); }
     else { try { VIEW = {who:'friend', name:q.name, state:decodeState(q.code), code:q.code, id:q.id, at:q.at}; } catch (e) { return; } }
   } else return;
   saveUi(); applyView();
@@ -1896,7 +1995,7 @@ $('#start-me').addEventListener('click', () => { switchTo('me'); $('#me-name').f
 $('#share-link').addEventListener('click', async e => {
   const btn = e.currentTarget, out = $('#share-out');
   const nm = VIEW.who === 'me' ? ((me && me.name) || (ACC.user ? ACC.name : '')) : viewName();
-  const url = VIEW.who === 'me' && ACC.user ? location.origin + location.pathname + '#u=' + ACC.user.id + (nm ? '&n=' + encodeURIComponent(cut32(nm)) : '')
+  const url = VIEW.who === 'me' && ACC.user && me && me.uid === ACC.user.id ? location.origin + location.pathname + '#u=' + ACC.user.id + (nm ? '&n=' + encodeURIComponent(cut32(nm)) : '')
     : VIEW.who === 'friend' && VIEW.uid ? location.origin + location.pathname + '#u=' + VIEW.uid + (nm ? '&n=' + encodeURIComponent(cut32(nm)) : '')
     : linkFor(curState(), nm);
   out.hidden = false; out.value = url;
@@ -1972,8 +2071,11 @@ document.addEventListener('change', e => {
 window.addEventListener('storage', e => {
   if (e.storageArea && e.storageArea !== localStorage) return;
   const k = e.key;
-  if (k !== null && ![LS_ME, LS_SQUAD, LS_DATA].includes(k)) return;
-  if (k === null || k === LS_ME) { if (!ACC.user) me = loadMeLS(); }
+  if (k !== null && ![LS_ME, LS_ME_ACC, LS_SQUAD, LS_DATA].includes(k)) return;
+  if (k === null || k === LS_ME || k === LS_ME_ACC) {
+    if (ACC.user && ACC.ready && !isOwnerAcc()) { const a = loadAccCopy(ACC.user.id); if (a) { me = a; if (a.base) ACC.base = a.base; if (a.seenAt) ACC.seenAt = a.seenAt; } }
+    else if (!ACC.user) me = loadMeLS();
+  }
   if (k === null || k === LS_SQUAD) squad = loadSquadLS();
   if (k === null || k === LS_DATA) loadOverlay(false);
   if (VIEW.who === 'me' && !me) VIEW = {who:'owner'};
