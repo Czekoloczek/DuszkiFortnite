@@ -1,0 +1,36 @@
+# Duszki Czekoloczka
+
+Album duszków (Sprites) z Fortnite: kolekcja z mini-sezonu Treasure Hunters, szanse na drop z plików gry i plan łowów na ostatnie dni sezonu. Sezony 3 i 4 są w albumie jako archiwum.
+
+Strona: **https://duszki.pierdolnik.xyz/**
+
+Jest statyczna i działa z GitHub Pages bez budowania. Adres ustawia plik `CNAME`.
+
+## Jak zaktualizować kolekcję
+
+Stan, który widzi każdy odwiedzający, jest w pliku [`kolekcja.js`](kolekcja.js).
+
+1. Na stronie kliknij kółko w rogu karty, żeby zmienić status duszka (brak, mam, opanowany). Zmiana zapisuje się od razu w tej przeglądarce.
+2. Pod filtrami albumu pojawi się ramka z przyciskiem **Kopiuj plik kolekcji**. Kliknij go.
+3. Otwórz `kolekcja.js` w edytorze GitHuba (przycisk **Otwórz kolekcja.js na GitHubie**), zaznacz wszystko, wklej i zatwierdź. Po około minucie strona pokaże nowy stan wszędzie.
+
+Plik można też poprawić ręcznie: `1` to mam, `5` to opanowany, brak wpisu to nie mam.
+
+## Pliki
+
+- `index.html`: cała strona (wygląd, dane o duszkach, logika).
+- `kolekcja.js`: stan kolekcji.
+- `img/`: grafiki duszków, nazwa pliku to klucz z `kolekcja.js`.
+- `CNAME`: domena strony dla GitHub Pages.
+
+## Źródła
+
+- Wagi pul i szanse: [Royal Arena](https://royal-arena.net/sprites), wersja gry 43.11.
+- Grafiki, koszty, źródła i terminy: [Fortnite Wiki](https://fortnite.weirdgloop.org/w/Sprites).
+- Stan kolekcji z 1 grudnia 2026: [fortnite.gg](https://fortnite.gg/sprites?id=270842).
+
+## Licencja
+
+Kod strony jest na licencji AGPL-3.0 (plik [`LICENSE`](LICENSE)). Grafiki duszków należą do Epic Games i ta licencja ich nie obejmuje.
+
+Strona fanowska, niezwiązana z Epic Games. Portions of the materials used are trademarks and/or copyrighted works of Epic Games, Inc. All rights reserved by Epic. This material is not official and is not endorsed by Epic.
