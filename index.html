@@ -488,7 +488,8 @@ table{border-collapse:collapse;width:100%}
 </div>
 <noscript><p style="padding:20px">Ta strona potrzebuje JavaScriptu, żeby pokazać kolekcję.</p></noscript>
 
-<script src="kolekcja.js"></script>
+<!-- kolekcja.js z numerem minuty w adresie: GitHub Pages trzyma pliki w pamięci podręcznej 10 minut, a tak nowy stan widać zaraz po publikacji. -->
+<script>document.write('<script src="kolekcja.js?v=' + Math.floor(Date.now() / 60000) + '"><\/script>');</script>
 <script>
 (() => {
 'use strict';
@@ -629,7 +630,12 @@ const clean = o => {
 /* Kolekcja: plik kolekcja.js z repozytorium to stan, który widzi każdy. Zmiana statusu zapisuje się w tej przeglądarce
    i obowiązuje tu, dopóki plik w repozytorium nie będzie nowszy. 1 = mam, 5 = opanowany. */
 const LS_UI = 'duszki-ui', LS_DATA = 'duszki-kolekcja';
-const FILE = (() => { const k = window.KOLEKCJA; return k && typeof k === 'object' ? {levels:clean(k.levels), at:Date.parse(k.updatedAt) || 0, ok:true} : {levels:{}, at:0, ok:false}; })();
+const FILE = (() => {
+  const k = window.KOLEKCJA;
+  if (k === undefined) return {levels:{}, at:0, ok:false, why:'Nie udało się wczytać pliku kolekcja.js (brak pliku albo błąd w nim), kolekcja jest pusta'};
+  if (!k || typeof k !== 'object' || !k.levels || typeof k.levels !== 'object') return {levels:{}, at:0, ok:false, why:'Plik kolekcja.js ma zły format, kolekcja jest pusta'};
+  return {levels:clean(k.levels), at:typeof k.updatedAt === 'string' ? Date.parse(k.updatedAt) || 0 : 0, ok:true};
+})();
 let levels = Object.assign({}, FILE.levels), localAt = 0, stored = true;
 try {
   const c = JSON.parse(localStorage.getItem(LS_DATA) || 'null'), at = c ? Date.parse(c.updatedAt) || 0 : 0;
@@ -931,7 +937,7 @@ const renderSync = () => {
       : 'Masz ' + n + ' ' + plural(n, 'zmianę', 'zmiany', 'zmian') + ', ale przeglądarka blokuje pamięć strony, więc znikną po zamknięciu karty.') +
       ' Nikt inny tego nie widzi. Jeśli to Twoja strona, opublikuj je: skopiuj plik kolekcji i wklej go w miejsce kolekcja.js w repozytorium.';
   } else if (FILE.ok) { el.textContent = 'Stan kolekcji z repozytorium' + (FILE.at ? ': ' + when(FILE.at) : ''); el.dataset.s = 'ok'; }
-  else { el.textContent = 'Nie wczytał się plik kolekcja.js, kolekcja jest pusta'; el.dataset.s = 'warn'; }
+  else { el.textContent = FILE.why; el.dataset.s = 'warn'; }
 };
 const persist = () => {
   try {
@@ -1005,11 +1011,15 @@ $('#f-sort').value = ui.sort;
 $('#f-sort').addEventListener('change', e => { ui.sort = e.target.value; saveUi(); render(); });
 
 $('#copy').addEventListener('click', async e => {
+  const btn = e.currentTarget;
   const lines = MSF.map(f => { const m = f.vars.filter(v => lv(v.key) < 1).map(v => v.label); return m.length ? f.n + ': ' + m.join(', ') : ''; }).filter(Boolean);
   const ok = await copyText(lines.length ? 'Brakujące duszki, Treasure Hunters:\n' + lines.join('\n') : 'Komplet duszków Treasure Hunters.');
-  flash(e.currentTarget, ok ? 'Skopiowano' : 'Nie udało się skopiować');
+  flash(btn, ok ? 'Skopiowano' : 'Nie udało się skopiować');
 });
-$('#p-copy').addEventListener('click', async e => flash(e.currentTarget, await copyText(fileText()) ? 'Skopiowano, wklej w kolekcja.js' : 'Nie udało się skopiować'));
+$('#p-copy').addEventListener('click', async e => {
+  const btn = e.currentTarget;
+  flash(btn, await copyText(fileText()) ? 'Skopiowano, wklej w kolekcja.js' : 'Nie udało się skopiować');
+});
 $('#p-open').href = 'https://github.com/' + REPO + '/edit/' + BRANCH + '/kolekcja.js';
 $('#repo-link').href = 'https://github.com/' + REPO;
 let undoArmed = 0;

@@ -12,7 +12,7 @@ Stan, który widzi każdy odwiedzający, jest w pliku [`kolekcja.js`](kolekcja.j
 
 1. Na stronie kliknij kółko w rogu karty, żeby zmienić status duszka (brak, mam, opanowany). Zmiana zapisuje się od razu w tej przeglądarce.
 2. Pod filtrami albumu pojawi się ramka z przyciskiem **Kopiuj plik kolekcji**. Kliknij go.
-3. Otwórz `kolekcja.js` w edytorze GitHuba (przycisk **Otwórz kolekcja.js na GitHubie**), zaznacz wszystko, wklej i zatwierdź. Po około minucie strona pokaże nowy stan wszędzie.
+3. Otwórz `kolekcja.js` w edytorze GitHuba (przycisk **Otwórz kolekcja.js na GitHubie**), zaznacz wszystko, wklej i zatwierdź. Po około minucie, gdy GitHub opublikuje zmianę, odśwież stronę: ramka zniknie, a nowy stan zobaczy każdy.
 
 Plik można też poprawić ręcznie: `1` to mam, `5` to opanowany, brak wpisu to nie mam.
 
