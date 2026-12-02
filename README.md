@@ -2,7 +2,7 @@
 
 Album duszków (Sprites) z Fortnite: kolekcja z mini-sezonu Treasure Hunters, szanse na drop z plików gry i plan łowów na ostatnie dni sezonu. Sezony 3 i 4 są w albumie jako archiwum.
 
-Strona: **https://duszki.pierdolnik.xyz/**
+Strona: **https://fortnite.pierdolnik.xyz/**
 
 Jest statyczna i działa z GitHub Pages bez budowania. Adres ustawia plik `CNAME`.
 
