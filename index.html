@@ -364,6 +364,29 @@ table{border-collapse:collapse;width:100%}
 @media (max-width:860px){.sq-grid{grid-template-columns:1fr} .mast-list{grid-template-columns:1fr}}
 @media (max-width:640px){.mast-f{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+/* karta do udostępnienia */
+.card-sheet{width:min(100%,1000px)}
+.card-sheet h2{font:400 clamp(26px,3.4vw,34px)/1.05 var(--display);text-transform:uppercase;margin:0 110px 8px 0;padding-top:.1em}
+.card-sheet .card-note{margin:0 0 14px;color:var(--subtext);max-width:70ch}
+.card-frame{position:relative;aspect-ratio:1200/630;border-radius:16px;overflow:hidden;background:var(--crust);box-shadow:0 0 0 1px var(--surface0)}
+.card-frame img{display:block;width:100%;height:100%}
+.card-frame p{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--subtext)}
+.card-sheet .pending-a{margin-top:14px}
+/* po finale */
+body.after .live{display:none!important}
+.after-only{display:none!important}
+body.after section.after-only,body.after .toc a.after-only{display:block!important}
+.sum-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.sum-grid > div{display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:20px;background:var(--mantle);border:1px solid var(--surface0);min-width:0}
+.sum-grid b{font:400 46px/.9 var(--display);padding-top:.1em}
+.sum-grid b small{font:600 18px var(--body);color:var(--subtext);margin-left:4px}
+.sum-grid span{font-size:13.5px;color:var(--subtext)}
+.sum-grid .sum-best{grid-column:span 2;flex-direction:row;align-items:center;gap:16px}
+.sum-best .tile{width:88px;flex:none}
+.sum-best strong{display:block;font-size:17px}
+#podsumowanie .pending-a{margin-top:14px}
+@media (max-width:860px){.sum-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .sum-grid .sum-best{grid-column:1/-1}}
+
 /* nawigacja */
 html{scroll-behavior:smooth}
 main section[id]{scroll-margin-top:64px}
@@ -506,7 +529,7 @@ main section[id]{scroll-margin-top:64px}
   <div class="hero-in">
     <div class="hero-main">
       <p class="eyebrow">Fortnite, mini-sezon Treasure Hunters</p>
-      <div class="whobar"><label for="who-sel">Kolekcja</label><select id="who-sel"></select><p class="whonote" id="who-note" hidden></p></div>
+      <div class="whobar"><label for="who-sel">Kolekcja</label><select id="who-sel"></select><button type="button" class="linkbtn" data-card="1">Karta do udostępnienia</button><p class="whonote" id="who-note" hidden></p></div>
       <h1>Duszki Czekoloczka</h1>
       <div class="score">
         <p><b class="n-own" id="h-own">12</b><span>z <span id="h-tot">59</span> zebranych</span></p>
@@ -525,10 +548,17 @@ main section[id]{scroll-margin-top:64px}
 </header>
 
 <nav class="toc" aria-label="Sekcje strony"><div class="toc-in">
-  <a href="#plan">Plan łowów</a><a href="#mapa">Mapa</a><a href="#zloto">Złote dropy</a><a href="#album">Album</a><a href="#opanowanie">Opanowanie</a><a href="#druzyna">Drużyna</a><a href="#jak">Skąd duszki</a><a href="#zrodla">Źródła</a>
+  <a href="#podsumowanie" class="after-only">Podsumowanie</a><a href="#plan" class="live">Plan łowów</a><a href="#mapa" class="live">Mapa</a><a href="#zloto">Złote dropy</a><a href="#album">Album</a><a href="#opanowanie" class="live">Opanowanie</a><a href="#druzyna">Drużyna</a><a href="#jak">Skąd duszki</a><a href="#zrodla">Źródła</a>
 </div></nav>
 
 <main class="wrap">
+
+<section id="podsumowanie" class="after-only" aria-labelledby="h-sum">
+  <h2 id="h-sum">Podsumowanie sezonu</h2>
+  <p class="lede" id="sum-lede">Sezon Treasure Hunters skończył się 5 grudnia.</p>
+  <div class="sum-grid" id="sum-grid"></div>
+  <div class="pending-a"><button type="button" class="btn" data-card="1">Karta do udostępnienia</button></div>
+</section>
 
 <section id="plan" aria-labelledby="h-plan">
   <h2 id="h-plan">Plan łowów</h2>
@@ -540,7 +570,7 @@ main section[id]{scroll-margin-top:64px}
   <p class="fine">Liczone z wag Royal Arena dla wersji 43.11 i Twojej kolekcji. Rachunek pomija Squiplasha, Sir Oscara, Mini Miku i Zee, bo nie ma ich w odczytanych pulach, oraz podbicie wariantów w Złotym Tygodniu, którego wartości Epic nie podał.</p>
 </section>
 
-<section id="mapa" aria-labelledby="h-mapa">
+<section id="mapa" class="live" aria-labelledby="h-mapa">
   <h2 id="h-mapa">Mapa łowów</h2>
   <p class="lede">Crossbones Isle: gdzie są bossowie i postacie, od których zdobędziesz duszki, gdzie będzie finał i jak nazywają się lokacje. Liczba przy ikonie to warianty, których Ci jeszcze brakuje. Kliknij punkt, żeby zobaczyć szczegóły.</p>
   <div class="map-tools">
@@ -560,7 +590,7 @@ main section[id]{scroll-margin-top:64px}
 <section id="zloto" aria-labelledby="h-zloto">
   <h2 id="h-zloto">Złote dropy</h2>
   <p class="lede">W tym sezonie każda skrzynia ma małą szansę na nagrodę z Treasure Hunt: złoty strój, złoty kilof albo plecak, auto ze złotą naklejką, utwór, ekran wczytywania albo gadżet do duszków. Złoty Tydzień (28 listopada – 5 grudnia, 15:00) przywrócił nagrody ze wszystkich tygodni.</p>
-  <div class="zl-grid">
+  <div class="zl-grid live">
     <div class="panel">
       <h3>5 grudnia, ostatni dzień sezonu (czas polski)</h3>
       <ol class="day" id="day"></ol>
@@ -576,10 +606,10 @@ main section[id]{scroll-margin-top:64px}
       </ul>
     </div>
   </div>
-  <h3 class="zl-h">Szansa z jednej skrzyni</h3>
-  <div class="tablewrap"><table class="odds-t" id="odds-t"></table></div>
-  <p class="fine">Szanse podał Epic Games, za Fortnite Wiki. W złotych Treasure Hours 28 listopada złoty strój miał 1 na 104 167. Ostatnie Treasure Hours 5 grudnia mają dać największą w sezonie szansę na Pirate Shop Access, a od 19:20 skrzynie mają mocno podbite szanse na wszystkie nagrody, których nie masz. Dokładnych wartości nie podano.</p>
-  <div class="panel calc">
+  <h3 class="zl-h live">Szansa z jednej skrzyni</h3>
+  <div class="tablewrap live"><table class="odds-t" id="odds-t"></table></div>
+  <p class="fine live">Szanse podał Epic Games, za Fortnite Wiki. W złotych Treasure Hours 28 listopada złoty strój miał 1 na 104 167. Ostatnie Treasure Hours 5 grudnia mają dać największą w sezonie szansę na Pirate Shop Access, a od 19:20 skrzynie mają mocno podbite szanse na wszystkie nagrody, których nie masz. Dokładnych wartości nie podano.</p>
+  <div class="panel calc live">
     <div class="calc-in">
       <label for="zl-n">Ile skrzyń otworzysz?</label>
       <input type="range" id="zl-n" min="10" max="2000" step="10" value="300">
@@ -666,7 +696,7 @@ main section[id]{scroll-margin-top:64px}
   <div id="list"></div>
 </section>
 
-<section id="opanowanie" aria-labelledby="h-opan">
+<section id="opanowanie" class="live" aria-labelledby="h-opan">
   <h2 id="h-opan">Opanowanie</h2>
   <p class="lede">Ile PD brakuje duszkom z tej kolekcji do 5. poziomu i ile to mniej więcej meczów. Ustaw poziom każdego duszka, a niżej to, jak zwykle grasz.</p>
   <div class="panel">
@@ -697,7 +727,7 @@ main section[id]{scroll-margin-top:64px}
       <label class="fld" id="me-name-l" hidden><span>Twoja nazwa w drużynie</span><input type="text" id="me-name" maxlength="32" placeholder="np. Kuba" autocomplete="nickname"></label>
       <div class="pending-a">
         <button type="button" class="btn" id="share-link">Kopiuj link</button>
-        <button type="button" class="btn ghost" id="share-card">Karta do udostępnienia</button>
+        <button type="button" class="btn ghost" id="share-card" data-card="1">Karta do udostępnienia</button>
         <button type="button" class="btn ghost" id="start-me">Zacznij własną kolekcję</button>
       </div>
       <input type="text" class="share-out" id="share-out" readonly hidden aria-label="Link do kolekcji">
@@ -779,6 +809,16 @@ main section[id]{scroll-margin-top:64px}
       <button type="button" data-close="1" aria-label="Zamknij">×</button>
     </div>
     <div id="m-body"></div>
+  </div>
+</div>
+<div class="modal" id="card-modal" hidden>
+  <div class="modal-bg" data-cclose="1"></div>
+  <div class="sheet card-sheet" id="card-sheet" role="dialog" aria-modal="true" aria-labelledby="card-title" tabindex="-1">
+    <div class="tools"><button type="button" data-cclose="1" aria-label="Zamknij">×</button></div>
+    <h2 id="card-title">Karta do udostępnienia</h2>
+    <p class="card-note" id="card-note"></p>
+    <div class="card-frame"><img id="card-img" alt="Karta kolekcji duszków" width="1200" height="630" hidden><p id="card-wait">Rysuję kartę…</p></div>
+    <div class="pending-a"><a class="btn" id="card-dl" href="#" download="duszki.png">Pobierz PNG</a><button type="button" class="btn ghost" id="card-copy">Kopiuj obrazek</button></div>
   </div>
 </div>
 <noscript><p style="padding:20px">Ta strona potrzebuje JavaScriptu, żeby pokazać kolekcję.</p></noscript>
@@ -1077,6 +1117,7 @@ const renderHero = () => {
   $('#mos').innerHTML = html;
   $('#h-own').textContent = own; $('#h-tot').textContent = total; $('#h-mast').textContent = mast;
   $('#h-mast-l').textContent = plural(mast, 'opanowany', 'opanowane', 'opanowanych');
+  if (typeof renderSummary === 'function') renderSummary();
   $('#h-bar .b-mast').style.width = (mast / total * 100) + '%';
   $('#h-bar .b-own').style.width = ((own - mast) / total * 100) + '%';
   $('#h-split').innerHTML = [['base', 'Bazowe', 'var(--other)'], ['fortune', 'Fortune', 'var(--fortune)'], ['cursed', 'Cursed', 'var(--cursed)'], ['gold', 'Gold', 'var(--gold)']]
@@ -1615,7 +1656,7 @@ const applyView = () => {
   const st = curState(); levels = st.levels; gold = st.gold; prog = st.prog;
   document.body.dataset.view = VIEW.who;
   shelfSig = '';
-  renderWho(); render(); renderGoldAll(); renderSquad(); renderSync();
+  renderWho(); render(); renderGoldAll(); renderSquad(); renderSync(); syncPhase();
 };
 const switchTo = val => {
   if (val === 'owner') VIEW = {who:'owner'};
@@ -1667,6 +1708,9 @@ document.addEventListener('click', e => {
   if (set && openKey) { setLevel(openKey, Number(set.dataset.set)); const b = document.querySelector('#m-body [data-set="' + set.dataset.set + '"]'); if (b) b.focus(); return; }
   const nav = t.closest('[data-nav]');
   if (nav) { step(Number(nav.dataset.nav)); return; }
+  if (t.closest('[data-cclose]')) { closeCard(); return; }
+  const cb = t.closest('[data-card]');
+  if (cb) { openCard(cb); return; }
   if (t.closest('[data-close]')) { closeModal(); return; }
   const gtb = t.closest('.gt');
   if (gtb) { setGold(gtb.dataset.g, gtb.getAttribute('aria-pressed') !== 'true'); const again = document.querySelector('.gt[data-g="' + gtb.dataset.g + '"]'); if (again) again.focus(); return; }
@@ -1698,6 +1742,7 @@ document.addEventListener('change', e => {
 });
 window.addEventListener('hashchange', () => { if (readHash()) applyView(); });
 document.addEventListener('keydown', e => {
+  if (!$('#card-modal').hidden) { if (e.key === 'Escape') closeCard(); return; }
   if (!openKey) return;
   if (e.key === 'Escape') closeModal();
   else if (e.key === 'ArrowLeft') step(-1);
@@ -1754,8 +1799,119 @@ if (window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches 
   document.documentElement.addEventListener('pointerleave', reset);
 }
 
+/* Po finale: od 21:00 5 grudnia strona pokazuje podsumowanie i chowa sekcje, które przestały mieć sens. */
+const AFTER = Date.UTC(2026, 11, 5, 20, 0);
+const renderSummary = () => {
+  if (!document.body.classList.contains('after')) return;
+  let own = 0, mast = 0, gv = 0, gvAll = 0;
+  const owned = [];
+  MSF.forEach(f => f.vars.forEach(v => { const l = lv(v.key); if (v.code === 'g') gvAll++; if (l >= 1) { own++; owned.push({f, v}); if (v.code === 'g') gv++; } if (l >= 5) mast++; }));
+  const gi = GOLD_ITEMS.filter(x => gold[x.k]).length;
+  owned.sort((a, b) => TIERRANK[a.f.r] - TIERRANK[b.f.r] || SPECIAL[b.v.code] - SPECIAL[a.v.code] || lv(b.v.key) - lv(a.v.key) || a.f.i - b.f.i);
+  const best = owned[0];
+  $('#sum-lede').textContent = 'Sezon Treasure Hunters skończył się 5 grudnia. Tak na koniec wygląda kolekcja: ' + viewName() + '.';
+  const t = (n, of, label) => '<div><b>' + n + (of ? '<small> z ' + of + '</small>' : '') + '</b><span>' + label + '</span></div>';
+  $('#sum-grid').innerHTML = t(own, 59, 'zebranych wariantów') + t(mast, 0, plural(mast, 'opanowany', 'opanowane', 'opanowanych')) + t(gv, gvAll, 'złotych wariantów') + t(gi, GOLD_ITEMS.length, 'złotych nagród Treasure Hunt') +
+    (best ? '<div class="sum-best">' + tile(best.f, best.v) + '<div><span>Najrzadszy w kolekcji</span><strong>' + esc(full(best.f, best.v)) + '</strong><span>' + RAR[best.f.r] + (lv(best.v.key) >= 5 ? ', opanowany' : '') + '</span></div></div>' : '');
+};
+const syncPhase = () => {
+  const over = Date.now() >= AFTER;
+  if (document.body.classList.contains('after') !== over) document.body.classList.toggle('after', over);
+  renderSummary();
+};
+
+/* Karta do udostępnienia: obrazek PNG rysowany na canvasie z bieżącej kolekcji. */
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue('--' + n).trim();
+const mixHex = (a, b, t) => { const x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16), m = (s) => Math.round((x >> s & 255) * (1 - t) + (y >> s & 255) * t); return 'rgb(' + m(16) + ',' + m(8) + ',' + m(0) + ')'; };
+const loadImg = src => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; });
+const bestOwned = () => MSF.map(f => {
+  const o = f.vars.filter(v => lv(v.key) >= 1).sort((a, b) => lv(b.key) - lv(a.key) || SPECIAL[b.code] - SPECIAL[a.code])[0];
+  return o ? {f, v:o} : null;
+}).filter(Boolean).sort((a, b) => lv(b.v.key) - lv(a.v.key) || TIERRANK[a.f.r] - TIERRANK[b.f.r] || SPECIAL[b.v.code] - SPECIAL[a.v.code] || a.f.i - b.f.i).slice(0, 5);
+const makeCard = async () => {
+  const W = 1200, H = 630, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), col = n => cssVar(n) || '#ffffff';
+  try { await Promise.all(['400 92px "Luckiest Guy"', '700 20px Onest', '600 24px Onest'].map(f => document.fonts.load(f))); } catch (e) {}
+  g.fillStyle = col('crust'); g.fillRect(0, 0, W, H);
+  let gr = g.createRadialGradient(W * .78, H * .45, 10, W * .78, H * .45, 560); gr.addColorStop(0, tint('accent', .2)); gr.addColorStop(1, tint('accent', 0)); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  gr = g.createRadialGradient(0, H, 10, 0, H, 560); gr.addColorStop(0, tint('accent2', .13)); gr.addColorStop(1, tint('accent2', 0)); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.lineWidth = 1;
+  for (let i = 0; i < 16; i++) { const y0 = H * (i + .5) / 16; g.beginPath(); for (let x = 0; x <= W; x += 10) { const y = y0 + Math.sin(x * .008 + i * .9) * 8 + Math.sin(x * .021 + i * 2.1) * 3; if (x) g.lineTo(x, y); else g.moveTo(x, y); } g.strokeStyle = tint('accent2', .05 + .02 * (i % 3)); g.stroke(); }
+  let own = 0, mast = 0, gv = 0, gvAll = 0;
+  MSF.forEach(f => f.vars.forEach(v => { const l = lv(v.key); if (v.code === 'g') gvAll++; if (l >= 1) { own++; if (v.code === 'g') gv++; } if (l >= 5) mast++; }));
+  const gi = GOLD_ITEMS.filter(x => gold[x.k]).length, X = 64;
+  g.textBaseline = 'alphabetic';
+  g.fillStyle = col('legendary'); g.font = '700 20px Onest, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '2px';
+  g.fillText('FORTNITE · TREASURE HUNTERS', X, 82); if ('letterSpacing' in g) g.letterSpacing = '0px';
+  const title = (txt, size, y, color) => {
+    let s = size; g.font = '400 ' + s + 'px "Luckiest Guy", "Arial Black", sans-serif';
+    while (g.measureText(txt).width > 600 && s > 30) { s -= 4; g.font = '400 ' + s + 'px "Luckiest Guy", "Arial Black", sans-serif'; }
+    g.fillStyle = mixHex(col('legendary'), col('crust'), .5); g.fillText(txt, X + 2, y + s * .06);
+    g.fillStyle = color; g.fillText(txt, X, y);
+  };
+  title('DUSZKI', 96, 178, col('mythic'));
+  title(viewName().toUpperCase(), 64, 250, col('text'));
+  const big = (n, color, x, y) => { g.font = '400 80px "Luckiest Guy", "Arial Black", sans-serif'; g.fillStyle = color; g.fillText(String(n), x, y); return x + g.measureText(String(n)).width; };
+  const small = (txt, x, y, color) => { g.font = '600 24px Onest, sans-serif'; g.fillStyle = color || col('subtext'); g.fillText(txt, x, y); return x + g.measureText(txt).width; };
+  let x = big(own, col('ok'), X, 352); x = small('z 59 zebranych', x + 14, 344);
+  x = big(mast, col('mythic'), x + 40, 352); small(plural(mast, 'opanowany', 'opanowane', 'opanowanych'), x + 14, 344);
+  x = small('Złote warianty ', X, 400); x = small(gv + ' z ' + gvAll, x, 400, col('gold')); x = small('   Złote nagrody ', x, 400); small(gi + ' z ' + GOLD_ITEMS.length, x, 400, col('gold'));
+  const fin = {rare:'rare', epic:'epic', legendary:'legendary', mythic:'mythic', fortune:'fortune', cursed:'cursed', gold:'gold'};
+  let px = X, py = 438;
+  MSF.forEach(f => {
+    const w = f.vars.length * 17 - 3;
+    if (px + w > X + 600) { px = X; py += 30; }
+    f.vars.forEach(v => {
+      const l = lv(v.key), name = fin[finOf(f, v)] || 'other';
+      g.beginPath(); if (g.roundRect) g.roundRect(px, py, 14, 20, 5); else g.rect(px, py, 14, 20);
+      if (l >= 1) { g.fillStyle = col(name); g.fill(); } else { g.strokeStyle = tint(name, .45); g.lineWidth = 1.5; g.stroke(); }
+      if (l >= 5) { g.fillStyle = col('crust'); g.font = '700 11px sans-serif'; g.textAlign = 'center'; g.fillText('★', px + 7, py + 14); g.textAlign = 'left'; }
+      px += 17;
+    });
+    px += 10;
+  });
+  small('fortnite.pierdolnik.xyz', X, H - 44, col('overlay'));
+  const cx = W * .775, cy = H * .56;
+  g.beginPath(); g.ellipse(cx, cy + 105, 230, 62, 0, 0, Math.PI * 2); g.fillStyle = tint('accent', .06); g.fill(); g.strokeStyle = tint('other', .12); g.lineWidth = 1.5; g.stroke();
+  const best = bestOwned(), imgs = await Promise.all(best.map(b => loadImg('img/' + b.v.key + '.webp')));
+  const slots = [[-190, 150], [-105, 190], [0, 250], [105, 190], [190, 150]], order = [3, 1, 0, 2, 4];
+  g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 26; g.shadowOffsetY = 16;
+  order.forEach((bi, si) => { const im = imgs[bi]; if (!im) return; const [dx, s] = slots[si]; g.drawImage(im, cx + dx - s / 2, cy + 120 - s, s, s); });
+  const centre = imgs[0]; if (centre) { const s = 250; g.drawImage(centre, cx - s / 2, cy + 120 - s, s, s); }
+  g.restore();
+  if (!best.length) { g.font = '600 24px Onest, sans-serif'; g.fillStyle = col('subtext'); g.textAlign = 'center'; g.fillText('Jeszcze bez duszków', cx, cy); g.textAlign = 'left'; }
+  return c;
+};
+let cardUrl = null, cardBlob = null, cardFrom = null, cardRun = 0;
+const openCard = async from => {
+  cardFrom = from || document.activeElement;
+  const run = ++cardRun;
+  $('#card-modal').hidden = false; document.body.style.overflow = 'hidden';
+  $('#card-note').textContent = 'Kolekcja: ' + viewName() + '. Pobierz obrazek albo skopiuj go i wklej na Discordzie.';
+  $('#card-img').hidden = true; $('#card-wait').hidden = false; $('#card-sheet').focus();
+  const c = await makeCard();
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  if (run !== cardRun || !blob) return;
+  if (cardUrl) URL.revokeObjectURL(cardUrl);
+  cardBlob = blob; cardUrl = URL.createObjectURL(blob);
+  const img = $('#card-img'); img.src = cardUrl; img.hidden = false; $('#card-wait').hidden = true;
+  const a = $('#card-dl'); a.href = cardUrl; a.download = 'duszki-' + (slug(viewName()) || 'kolekcja') + '.png';
+};
+const closeCard = () => {
+  if ($('#card-modal').hidden) return;
+  $('#card-modal').hidden = true; cardRun++;
+  if (!openKey) document.body.style.overflow = '';
+  if (cardFrom && cardFrom.focus) cardFrom.focus();
+};
+$('#card-copy').addEventListener('click', async e => {
+  const btn = e.currentTarget; let ok = false;
+  try { if (cardBlob && window.ClipboardItem) { await navigator.clipboard.write([new ClipboardItem({'image/png':cardBlob})]); ok = true; } } catch (err) {}
+  flash(btn, ok ? 'Skopiowano obrazek' : 'Przeglądarka nie pozwala, pobierz PNG');
+});
+$('#card-dl').addEventListener('click', e => { if (!cardBlob) e.preventDefault(); });
+
 const tick = () => {
-  renderDay();
+  renderDay(); syncPhase();
   const now = Date.now(), ms = END - now, el = $('#clock');
   $('#gw').hidden = now >= GOLD_END;
   if (ms <= 0) { el.textContent = 'Sezon Treasure Hunters skończył się 5 grudnia. Tych duszków nie da się już zdobyć.'; $('#plan').hidden = true; return; }
