@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Duszki Czekoloczka</title>
-<meta name="description" content="Album duszków z Fortnite z mini-sezonu Treasure Hunters: Twoja kolekcja, szanse na drop z plików gry, plan łowów, mapa wyspy, złote dropy z Treasure Hunt, kalkulator opanowania i porównanie kolekcji z drużyną.">
+<title>Duszkownik: album duszków z Fortnite</title>
+<meta name="description" content="Duszkownik: album duszków z Fortnite z mini-sezonu Treasure Hunters. Twoja kolekcja, szanse na drop z plików gry, plan łowów, mapa wyspy, złote dropy z Treasure Hunt, statystyki skrzyń, kalkulator opanowania i porównanie z drużyną.">
 <meta name="theme-color" content="#191e21">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Duszki Czekoloczka">
-<meta property="og:description" content="Album duszków z Fortnite: kolekcja, szanse na drop, mapa, złote dropy i porównanie z drużyną.">
+<meta property="og:site_name" content="Duszkownik">
+<meta property="og:title" content="Duszkownik">
+<meta property="og:description" content="Album duszków z Fortnite: kolekcja, szanse na drop, mapa, złote dropy, statystyki skrzyń i porównanie z drużyną.">
 <meta property="og:url" content="https://fortnite.pierdolnik.xyz/">
 <meta property="og:image" content="https://fortnite.pierdolnik.xyz/og.jpg">
 <link rel="canonical" href="https://fortnite.pierdolnik.xyz/">
@@ -299,8 +300,10 @@ table{border-collapse:collapse;width:100%}
 /* czyja kolekcja */
 .whobar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:14px;font-weight:600;color:var(--subtext)}
 .whobar select{font:600 14px var(--body);color:var(--text);background:var(--base);border:0;box-shadow:inset 0 0 0 1px var(--surface1);border-radius:99px;padding:7px 12px;max-width:100%;cursor:pointer}
-.whonote{flex-basis:100%;margin:0;font-size:13.5px;font-weight:500;color:var(--legendary)}
+.whonote{flex-basis:100%;margin:4px 0 0;padding:11px 14px;border-radius:16px;max-width:620px;background:color-mix(in srgb,var(--crust) 55%,transparent);box-shadow:inset 0 0 0 1px var(--surface1);font-size:14px;font-weight:500;color:var(--subtext)}
 .whonote b{color:var(--text)}
+.whonote.start{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mythic) 50%,var(--surface1))}
+.whonote .btn{display:flex;width:fit-content;margin-top:10px}
 .linkbtn{border:0;background:none;padding:0;margin-left:6px;color:var(--other);font:600 13.5px var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .linkbtn:hover{color:var(--text)}
 .st:disabled,.gt:disabled{cursor:default}
@@ -569,10 +572,45 @@ main section[id]{scroll-margin-top:64px}
 .gold-prog{display:flex;align-items:baseline;gap:10px}
 .gold-prog b{font:400 44px/.85 var(--display);color:var(--gold);padding-top:.1em}
 .gold-prog span{font-weight:600;color:var(--subtext)}
+/* statystyki skrzyń */
+.st-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:14px;align-items:start}
+.st-grid h3{margin:0;font:700 16px/1.3 var(--body)}
+.st-in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}
+.st-in input{font-variant-numeric:tabular-nums}
+.st-in input:disabled{color:var(--subtext);box-shadow:inset 0 0 0 1px var(--surface0)}
+.st-in input::placeholder{color:var(--overlay);font-weight:500}
+#st-out .empty{padding:4px 0;margin:0}
+.kpis{display:flex;flex-direction:column;gap:10px}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px}
+.kpi{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:16px;background:var(--base);min-width:0}
+.kpi span{font-size:13px;font-weight:600;color:var(--subtext)}
+.kpi b{font:600 26px/1.15 var(--body);color:var(--text)}
+.kpi small{font-size:12.5px;color:var(--overlay)}
+.kpi.main b{font-size:44px;line-height:1.05}
+.odds-t th small.sub{font-weight:500;color:var(--overlay)}
+.st-rank{display:flex;flex-direction:column;gap:12px}
+.st-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 72px;gap:4px 14px;align-items:center}
+.st-nm{min-width:0}
+.st-nm b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-nm small{display:block;font-size:12px;color:var(--overlay)}
+.st-row .track{border-radius:4px}
+.st-row .track i{border-radius:0 4px 4px 0;background:color-mix(in srgb,var(--overlay) 55%,var(--surface1))}
+.st-row.cur .track i{background:var(--mythic)}
+.st-v{text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:860px){.st-grid{grid-template-columns:1fr}}
+@media (max-width:520px){.st-row{grid-template-columns:minmax(0,1fr) 64px} .st-row .track{grid-column:1/-1;grid-row:2}}
+/* tygodnie na telefonie: przewijane w bok, każda karta ma całą szerokość na nazwy nagród */
+@media (max-width:640px){
+  .weeks{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:0 -20px;padding:2px 20px 10px;scroll-padding:0 20px;scrollbar-width:none;overscroll-behavior-x:contain}
+  .weeks::-webkit-scrollbar{display:none}
+  .weeks .wk{flex:0 0 min(300px,82%);scroll-snap-align:start}
+  .weeks .wk .of{max-height:210px}
+}
+@media (max-width:520px){.weeks{margin:0 -16px;padding:2px 16px 10px;scroll-padding:0 16px}}
 @media (max-width:1040px){.weeks{grid-template-columns:repeat(3,minmax(0,1fr))} .always{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:860px){.map-grid,.zl-grid{grid-template-columns:1fr} .map{width:100%;max-width:calc(100vh - 90px);max-width:calc(100svh - 90px);margin:0 auto} .map-side{max-height:none} .layers{min-height:0}}
 @media (max-width:640px){.map .pin .pl{display:none} .map.zoomed .pin.place .pl,.map.zoomed .pin.event .pl,.map.zoomed .pin.boss .pl,.map .pin[aria-pressed="true"] .pl{display:block} .pin.vault{width:17px;height:17px;border-radius:5px;box-shadow:0 0 0 1.5px var(--gold),0 3px 8px rgba(0,0,0,.6)} .pin.vault svg{width:10px;height:10px} .pin.extract{width:18px;height:18px} .pin.extract svg{width:11px;height:11px} .pin.npc{width:16px;height:16px} .pin.npc svg{width:9px;height:9px} .zoom button{width:36px;height:36px} .pin.boss .vb{width:15px;height:15px;border-radius:4px;bottom:-4px;left:-6px} .pin.boss .vb svg{width:9px;height:9px} .pin.boss{width:36px;height:36px} .pin.boss b{min-width:18px;height:18px;font-size:11px;top:-5px;right:-7px} .crow{grid-template-columns:minmax(0,1fr) 70px} .crow .track{grid-column:1/-1;grid-row:2}}
-@media (max-width:520px){.weeks,.always{grid-template-columns:repeat(2,minmax(0,1fr))} .toc-in{padding:8px 12px} .calc-in .seg{width:100%;border-radius:18px} .calc-in .seg button{flex:1 1 auto;padding:8px 6px;font-size:13px;border-radius:14px}}
+@media (max-width:520px){.always{grid-template-columns:repeat(2,minmax(0,1fr))} .toc-in{padding:8px 12px} .calc-in .seg{width:100%;border-radius:18px} .calc-in .seg button{flex:1 1 auto;padding:8px 6px;font-size:13px;border-radius:14px}}
 
 @media (max-width:1040px){.album{grid-template-columns:1fr}}
 @media (max-width:980px){.odds,.routes{grid-template-columns:repeat(2,minmax(0,1fr))} .meter.wide{grid-column:1/-1}}
@@ -619,7 +657,7 @@ main section[id]{scroll-margin-top:64px}
     <div class="hero-main">
       <p class="eyebrow">Fortnite, mini-sezon Treasure Hunters</p>
       <div class="whobar"><label for="who-sel">Kolekcja</label><select id="who-sel"></select><button type="button" class="linkbtn" data-card="1">Karta do udostępnienia</button><span class="acct" id="acct" hidden></span><p class="whonote" id="who-note" hidden></p></div>
-      <h1>Duszki Czekoloczka</h1>
+      <h1>Duszkownik</h1>
       <div class="score">
         <p><b class="n-own" id="h-own">12</b><span>z <span id="h-tot">59</span> zebranych</span></p>
         <p><b class="n-mast" id="h-mast">4</b><span id="h-mast-l">opanowane</span></p>
@@ -637,7 +675,7 @@ main section[id]{scroll-margin-top:64px}
 </header>
 
 <nav class="toc" aria-label="Sekcje strony"><div class="toc-in">
-  <a href="#podsumowanie" class="after-only">Podsumowanie</a><a href="#plan" class="live">Plan łowów</a><a href="#mapa" class="live">Mapa</a><a href="#zloto">Złote dropy</a><a href="#album">Album</a><a href="#opanowanie" class="live">Opanowanie</a><a href="#druzyna">Drużyna</a><a href="#jak">Skąd duszki</a><a href="#zrodla">Źródła</a>
+  <a href="#podsumowanie" class="after-only">Podsumowanie</a><a href="#plan" class="live">Plan łowów</a><a href="#mapa" class="live">Mapa</a><a href="#zloto">Złote dropy</a><a href="#album">Album</a><a href="#opanowanie" class="live">Opanowanie</a><a href="#statystyki">Statystyki</a><a href="#druzyna">Drużyna</a><a href="#jak">Skąd duszki</a><a href="#zrodla">Źródła</a>
 </div></nav>
 
 <main class="wrap">
@@ -816,6 +854,35 @@ main section[id]{scroll-margin-top:64px}
   <p class="fine">Do 5. poziomu trzeba 450, 600, 1&nbsp;100 i 2&nbsp;100 PD, razem 4&nbsp;250. Pojemnik daje 75 PD, powalenie 100, eliminacja 200, asysta 75, a w lobby z botami ćwierć tego. Złoty wariant daje potrójny bonus PD za eliminacje. Kalkulator liczy od początku ustawionego poziomu i zakłada, że rozwijasz jednego duszka naraz.</p>
 </section>
 
+<section id="statystyki" aria-labelledby="h-stat">
+  <h2 id="h-stat">Statystyki skrzyń</h2>
+  <p class="lede live">Ile skrzyń jest otwartych i co statystycznie powinno z nich wypaść. Liczby są w grze: Zadania, zakładka Treasure Hunt. Licznik działa tylko w tym sezonie, a według poradników kończy się na 1000 skrzyń każdego rodzaju.</p>
+  <p class="lede after-only">Ile skrzyń było otwartych w sezonie, według licznika z zakładki Treasure Hunt, i co statystycznie powinno z nich wypaść.</p>
+  <div class="st-grid">
+    <div class="panel">
+      <h3 id="st-h">Twoje liczniki</h3>
+      <div class="st-in" id="st-in">
+        <label class="fld"><span>Skrzynie</span><input type="number" inputmode="numeric" min="0" max="999999" step="1" placeholder="0" data-stat="c"></label>
+        <label class="fld"><span>Rzadkie skrzynie</span><input type="number" inputmode="numeric" min="0" max="999999" step="1" placeholder="0" data-stat="r"></label>
+        <label class="fld"><span>Skrzynie duszków</span><input type="number" inputmode="numeric" min="0" max="999999" step="1" placeholder="0" data-stat="s"></label>
+        <label class="fld"><span>Mecze w sezonie</span><input type="number" inputmode="numeric" min="0" max="999999" step="1" placeholder="opcjonalnie" data-stat="m"></label>
+      </div>
+      <p class="fine" id="st-note"></p>
+    </div>
+    <div class="panel" id="st-out" aria-live="polite"></div>
+  </div>
+  <div id="st-more" hidden>
+    <h3 class="zl-h">Co powinno z tego wypaść</h3>
+    <div class="tablewrap"><table class="odds-t" id="st-exp"></table></div>
+    <p class="fine">Średnia to liczba skrzyń razy szansa z jednej skrzyni, przy zwykłych szansach: bez Złotego Tygodnia i Treasure Hours. Zakopanych skrzyń licznik w grze nie pokazuje. Nagrody ze skrzyń otwartych przez drużynę też trafiają do Ciebie, więc w kolekcji może być więcej, niż wychodzi z samych Twoich skrzyń. Gadżetów strona nie zaznacza.</p>
+  </div>
+  <div id="st-team" hidden>
+    <h3 class="zl-h">Skrzynie w drużynie</h3>
+    <div class="panel"><div class="st-rank" id="st-rank"></div></div>
+    <p class="fine" id="st-team-note"></p>
+  </div>
+</section>
+
 <section id="druzyna" aria-labelledby="h-druzyna">
   <h2 id="h-druzyna">Drużyna</h2>
   <p class="lede">Porównaj kolekcje ze znajomymi. Każdy może zaznaczyć swoje duszki jako własną kolekcję i wysłać link. Link do kolekcji z przeglądarki zawiera jej stan z chwili kopiowania, więc po zmianach trzeba wysłać nowy.</p>
@@ -877,6 +944,7 @@ main section[id]{scroll-margin-top:64px}
         <li class="live"><b>Złoty Tydzień w ostatnich Treasure Hours.</b> Epic liczy 20 razy częstsze złote stroje jako 10 razy z Treasure Hours i 2 razy ze Złotego Tygodnia. Wiki kończy jednak Złoty Tydzień 5 grudnia o 15:00, przed tymi Treasure Hours. Możliwe, że podbicie złotych strojów ze Złotego Tygodnia trwa do finału. Strona podaje 20 razy, jak Epic.</li>
         <li><b>Mapa.</b> Położenia z mapy fortnite.gg są przeliczone na obraz wyspy z fortnite-api.com, więc mogą być przesunięte o kilkadziesiąt metrów. Kropka oznacza miejsce, w którym coś może się pojawić. Jak często się tam pojawia, tego żadne źródło nie podaje.</li>
         <li class="live"><b>Skarbce.</b> Poradniki z 5 listopada podają w skarbcu 3 albo 4 rzadkie skrzynie.</li>
+        <li><b>Licznik skrzyń.</b> Według poradników zakładka Treasure Hunt liczy do 1000 skrzyń każdego rodzaju. Nie wiadomo, czy po 1000 liczy dalej; jeśli nie, a otwartych skrzyń jest więcej, wpisz własne liczenie. Licznik obejmuje tylko ten sezon.</li>
         <li><b>Co po 5 grudnia.</b> Epic nie potwierdził, co stanie się z kolekcją i Pyłem w Fortnite: Infinite. Przy poprzedniej zmianie sezonu kolekcja została, a Pył wyzerowano.</li>
       </ul>
     </div>
@@ -892,6 +960,7 @@ main section[id]{scroll-margin-top:64px}
         <li>Zapowiedź Epic Games „Final Treasure Hours This Saturday”: godziny ostatnich Treasure Hours (11:20–13:20 czasu wschodniego USA, czyli 17:20–19:20 w Polsce) i ich podbicia.</li>
         <li><a href="https://fortnite.gg/map">Mapa fortnite.gg</a> (wersja 43.11): bossowie, skarbce, punkty ekstrakcji, postacie, skrzynie i pozostałe warstwy mapy. <a href="https://fortnite-api.com/">fortnite-api.com</a>: obraz wyspy i współrzędne lokacji. Punkty orientacyjne z <a href="https://fortnite.weirdgloop.org/w/Crossbones_Isle/Maps">interaktywnej mapy Fortnite Wiki</a> (wersja 43.00), opisy lokacji z ich stron na wiki.</li>
         <li>Skarbce: <a href="https://www.igeeksblog.com/fortnite-treasure-hunters-vault-locations/">iGeeksBlog</a> i <a href="https://www.digitaltq.com/fortnite-treasure-hunters-vault-locations">DigitalTQ</a> (opisy i mapy z 5 listopada), zdjęcia skarbców na stronach <a href="https://fortnite.weirdgloop.org/w/Lil%27_Uzi%27s_Stronghold">Lil' Uzi's Stronghold</a> i <a href="https://fortnite.weirdgloop.org/w/The_$.$._Rocky">The $.$. Rocky</a> w Fortnite Wiki, opis klucza na stronie <a href="https://fortnite.weirdgloop.org/w/Vault_Key/Treasure_Hunters">Vault Key</a>.</li>
+        <li>Licznik skrzyń: <a href="https://www.destructoid.com/how-to-check-how-many-chests-youve-opened-in-fortnite-treasure-hunters/">Destructoid</a> (zakładka Treasure Hunt w zadaniach, osobno zwykłe, rzadkie i skrzynie duszków, do 1000 każdego rodzaju, tylko ten sezon).</li>
         <li><a href="https://fortnite.gg/sprites">fortnite.gg</a>: lista duszków. Dla mini-sezonu pokazuje tam 0%, koszt 0 i puste miejsce zdobycia.</li>
       </ul>
     </div>
@@ -901,7 +970,7 @@ main section[id]{scroll-margin-top:64px}
 </main>
 
 <footer class="foot">
-  <p>Strona fanowska, niezwiązana z Epic Games. Portions of the materials used are trademarks and/or copyrighted works of Epic Games, Inc. All rights reserved by Epic. This material is not official and is not endorsed by Epic.</p>
+  <p>Duszkownik to strona fanowska, niezwiązana z Epic Games. Portions of the materials used are trademarks and/or copyrighted works of Epic Games, Inc. All rights reserved by Epic. This material is not official and is not endorsed by Epic.</p>
   <p><a id="repo-link" href="#">Kod strony i plik kolekcji na GitHubie</a></p>
 </footer>
 
@@ -1080,8 +1149,15 @@ const GOLD_SET = new Set(GOLD_ITEMS.map(g => g.k));
 const cleanGold = o => { const out = {}; if (o && typeof o === 'object') for (const k of Object.keys(o)) if (GOLD_SET.has(k) && o[k]) out[k] = 1; return out; };
 /* Poziom posiadanego duszka, 2–4. Poziom 1 i opanowanie (5) wynikają z levels. */
 const cleanProg = (o, lev) => { const out = {}; if (o && typeof o === 'object') for (const k of Object.keys(o)) { const n = Math.round(Number(o[k])); if (lev[k] === 1 && n >= 2 && n <= 4) out[k] = n; } return out; };
-const cleanState = o => { const lev = clean(o && o.levels); return {levels:lev, gold:cleanGold(o && o.gold), prog:cleanProg(o && o.prog, lev)}; };
-const copyState = st => ({levels:Object.assign({}, st.levels), gold:Object.assign({}, st.gold), prog:Object.assign({}, st.prog)});
+/* Liczniki skrzyń z zakładki Treasure Hunt w grze: c zwykłe, r rzadkie, s skrzynie duszków; m to mecze, wpisywane z innego źródła.
+   Kolejność tej listy wyznacza bity w linkach #k=. Zero i brak wpisu znaczą to samo. */
+const STAT_KEYS = ['c', 'r', 's', 'm'], STAT_MAX = 999999;
+const cleanStats = o => { const out = {}; if (o && typeof o === 'object') for (const k of STAT_KEYS) { const n = Math.floor(Number(o[k])); if (n > 0) out[k] = Math.min(n, STAT_MAX); } return out; };
+const chestsOf = s => s ? (s.c || 0) + (s.r || 0) + (s.s || 0) : 0;
+const statsOf = st => (st && st.stats) || {};
+const PARTS = ['levels', 'gold', 'prog', 'stats'];
+const cleanState = o => { const lev = clean(o && o.levels); return {levels:lev, gold:cleanGold(o && o.gold), prog:cleanProg(o && o.prog, lev), stats:cleanStats(o && o.stats)}; };
+const copyState = st => ({levels:Object.assign({}, st.levels), gold:Object.assign({}, st.gold), prog:Object.assign({}, st.prog), stats:Object.assign({}, st.stats)});
 
 /* Kolekcja właściciela strony: plik kolekcja.js z repozytorium to stan, który widzi każdy. Zmiana zapisuje się w tej przeglądarce
    i obowiązuje tu, dopóki plik w repozytorium nie będzie nowszy. levels: 1 = mam, 5 = opanowany; gold: złote nagrody; prog: poziom 2–4. */
@@ -1259,6 +1335,8 @@ const renderHero = () => {
     }).join('') + '</span>';
   });
   $('#mos').innerHTML = html;
+  /* Pusta kolekcja: bez pustych kratek i zer w podziale na warianty, wstęp nad tytułem mówi, od czego zacząć. */
+  $('#mos').hidden = !own; $('#h-split').hidden = !own;
   $('#h-own').textContent = own; $('#h-tot').textContent = total; $('#h-mast').textContent = mast;
   $('#h-mast-l').textContent = plural(mast, 'opanowany', 'opanowane', 'opanowanych');
   if (typeof renderSummary === 'function') renderSummary();
@@ -1435,7 +1513,7 @@ const step = d => {
 const diffCount = () => {
   let n = 0;
   const cmp = (a, b) => { for (const k of new Set(Object.keys(a).concat(Object.keys(b)))) if ((a[k] || 0) !== (b[k] || 0)) n++; };
-  cmp(ownerState.levels, FILE.levels); cmp(ownerState.gold, FILE.gold); cmp(ownerState.prog, FILE.prog);
+  PARTS.forEach(part => cmp(ownerState[part] || {}, FILE[part] || {}));
   return n;
 };
 const when = t => new Date(t).toLocaleString('pl-PL', {day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'});
@@ -1476,8 +1554,8 @@ const saveMe = () => {
      zostaje zapisana wcześniej baza scalania i czas z bazy, inaczej scalanie wzięłoby całą kopię za zmiany z tej przeglądarki. */
   const live = !!(me.uid && ACC.user && ACC.user.id === me.uid && ACC.ready), prev = me.uid && !live ? loadAccCopy(me.uid) : null;
   try {
-    if (me.uid) localStorage.setItem(LS_ME_ACC, JSON.stringify({uid:me.uid, name:me.name, levels:me.levels, gold:me.gold, prog:me.prog, updatedAt:new Date(me.at).toISOString(), base:live ? ACC.base : prev ? prev.base : null, seenAt:live ? ACC.seenAt : prev ? prev.seenAt : '', baseName:live ? ACC.baseName : prev ? prev.baseName : null}));
-    else localStorage.setItem(LS_ME, JSON.stringify({name:me.name, levels:me.levels, gold:me.gold, prog:me.prog, updatedAt:new Date(me.at).toISOString()}));
+    if (me.uid) localStorage.setItem(LS_ME_ACC, JSON.stringify({uid:me.uid, name:me.name, levels:me.levels, gold:me.gold, prog:me.prog, stats:me.stats, updatedAt:new Date(me.at).toISOString(), base:live ? ACC.base : prev ? prev.base : null, seenAt:live ? ACC.seenAt : prev ? prev.seenAt : '', baseName:live ? ACC.baseName : prev ? prev.baseName : null}));
+    else localStorage.setItem(LS_ME, JSON.stringify({name:me.name, levels:me.levels, gold:me.gold, prog:me.prog, stats:me.stats, updatedAt:new Date(me.at).toISOString()}));
     stored = true;
   } catch (e) { stored = false; }
   if (me.uid && ACC.user && ACC.user.id === me.uid && !isOwnerAcc()) acctQueue();
@@ -1491,7 +1569,7 @@ const persist = () => {
       localAt = Date.now();
       /* Właściciel: obok zmian zapisuje się baza scalania (stan z konta), żeby po odświeżeniu połączyć je ze zmianami z innych urządzeń. */
       if (isOwnerAcc() && ACC.ready && ACC.base) localBase = copyState(ACC.base);
-      localStorage.setItem(LS_DATA, JSON.stringify(Object.assign({levels:ownerState.levels, gold:ownerState.gold, prog:ownerState.prog, updatedAt:new Date(localAt).toISOString()}, localBase ? {base:localBase} : {})));
+      localStorage.setItem(LS_DATA, JSON.stringify(Object.assign({levels:ownerState.levels, gold:ownerState.gold, prog:ownerState.prog, stats:ownerState.stats, updatedAt:new Date(localAt).toISOString()}, localBase ? {base:localBase} : {})));
     }
     else { localAt = 0; localBase = null; localStorage.removeItem(LS_DATA); }
     stored = true;
@@ -1530,11 +1608,11 @@ const fileText = () => {
   const rows = [...INDEX.keys()].filter(k => o.levels[k]).map(k => ('    "' + k + '": ' + o.levels[k] + ',').padEnd(34) + '// ' + nm(k));
   const grows = GOLD_ITEMS.filter(g => o.gold[g.k]).map(g => ('    "' + g.k + '": 1,').padEnd(34) + '// ' + goldName(g));
   const prows = [...INDEX.keys()].filter(k => o.prog[k]).map(k => ('    "' + k + '": ' + o.prog[k] + ',').padEnd(34) + '// ' + nm(k) + ', poziom ' + o.prog[k]);
-  return '/* Kolekcja duszków Czekoloczka. Ten plik to stan, który widzi każdy, kto otworzy stronę.\n' +
+  return '/* Kolekcja strony Duszkownik. Ten plik to stan, który widzi każdy, kto otworzy stronę.\n' +
     '   Aktualizacja: zmień statusy na stronie, kliknij „Kopiuj plik kolekcji” i wklej całość w miejsce tego pliku.\n' +
     '   levels: klucz sezon_duszek_wariant (m = mini-sezon Treasure Hunters, 4 = sezon 4, 3 = sezon 3); 1 = mam, 5 = opanowany, brak wpisu = nie mam.\n' +
-    '   gold: złote nagrody Treasure Hunt, które masz. prog: poziom posiadanego duszka, od 2 do 4. */\n' +
-    'window.KOLEKCJA = {\n  "updatedAt": "' + new Date(localAt || FILE.at || Date.now()).toISOString() + '",\n  "levels": {\n' + rows.join('\n') + '\n  },\n  "gold": {\n' + grows.join('\n') + '\n  },\n  "prog": {\n' + prows.join('\n') + '\n  }\n};\n';
+    '   gold: złote nagrody Treasure Hunt, które masz. prog: poziom posiadanego duszka, od 2 do 4. stats: liczniki skrzyń z gry. */\n' +
+    'window.KOLEKCJA = {\n  "updatedAt": "' + new Date(localAt || FILE.at || Date.now()).toISOString() + '",\n  "levels": {\n' + rows.join('\n') + '\n  },\n  "gold": {\n' + grows.join('\n') + '\n  },\n  "prog": {\n' + prows.join('\n') + '\n  },\n  "stats": ' + JSON.stringify(o.stats || {}) + '\n};\n';
 };
 const flash = (btn, text) => {
   if (!btn.dataset.t) btn.dataset.t = btn.textContent;
@@ -1927,7 +2005,7 @@ const DAY = [
 ];
 let zMode = Date.now() < GOLD_END ? 'gw' : Date.now() >= DAY[3].t && Date.now() < DAY[3].end ? 'th' : 'n';
 let gwPhase = Date.now() < GOLD_END;
-const fmtP = q => { const x = q * 100; return (x >= 99.95 ? '100' : x >= 1 ? x.toFixed(1) : x >= 0.1 ? x.toFixed(2) : x.toPrecision(2)).replace('.', ',') + '%'; };
+const fmtP = q => { const x = q * 100; return (x >= 99.95 ? '>99.9' : x >= 1 ? x.toFixed(1) : x >= 0.1 ? x.toFixed(2) : x.toPrecision(2)).replace('.', ',') + '%'; };
 const renderDay = () => {
   const now = Date.now();
   $('#day').innerHTML = DAY.map(d => '<li data-s="' + (now >= (d.end || d.t) ? 'past' : now >= d.t ? 'now' : 'next') + '"><time>' + d.time + (d.until ? '<small>' + d.until + '</small>' : '') + '</time><div><b>' + d.h + '</b><span>' + d.d + '</span></div></li>').join('');
@@ -1974,9 +2052,17 @@ const renderGoldSprites = () => {
 $('#zl-n').addEventListener('input', renderCalc);
 renderGoldAll(); renderDay();
 if ('IntersectionObserver' in window) {
-  const links = [...document.querySelectorAll('.toc a')];
-  const spy = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) links.forEach(a => a.setAttribute('aria-current', a.getAttribute('href') === '#' + en.target.id)); }), {rootMargin:'-40% 0px -55% 0px'});
+  const links = [...document.querySelectorAll('.toc a')], tin = document.querySelector('.toc-in');
+  const mark = id => links.forEach(a => {
+    const on = a.getAttribute('href') === '#' + id;
+    if (on === (a.getAttribute('aria-current') === 'true')) return;
+    a.setAttribute('aria-current', on);
+    if (on && tin.scrollWidth > tin.clientWidth + 2) { const r = a.getBoundingClientRect(), rr = tin.getBoundingClientRect(); tin.scrollBy({left:r.left + r.width / 2 - rr.left - rr.width / 2, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }
+  });
+  /* Nagłówek też jest obserwowany: nad pierwszą sekcją żaden link nie jest podświetlony. */
+  const spy = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) mark(en.target.id); }), {rootMargin:'-40% 0px -55% 0px'});
   links.forEach(a => { const el = document.querySelector(a.getAttribute('href')); if (el) spy.observe(el); });
+  spy.observe(document.querySelector('.hero'));
 }
 
 /* Opanowanie: PD do 5. poziomu i szacunek meczów. */
@@ -2016,6 +2102,9 @@ const encodeState = st => {
   put(sparse ? 2 : 1, 8);
   if (sparse) { put(nz.length, 9); nz.forEach(([i, v]) => { put(i, 9); put(v, 3); }); } else vals.forEach(v => put(v, 3));
   GOLD_ITEMS.forEach(g => put(st.gold[g.k] ? 1 : 0, 1));
+  /* Liczniki skrzyń, dopisane na końcu (starsze linki ich nie mają): bit obecności, potem przy każdej liczbie 5 bitów długości i sama liczba. */
+  const sv = STAT_KEYS.map(k => (st.stats && st.stats[k]) || 0);
+  if (sv.some(Boolean)) { put(1, 1); sv.forEach(v => { let n = 0; while (v >> n) n++; put(n, 5); put(v, n); }); }
   while (bits.length % 24) bits.push(0);
   let out = '';
   for (let i = 0; i < bits.length; i += 6) { let v = 0; for (let j = 0; j < 6; j++) v = v << 1 | bits[i + j]; out += B64[v]; }
@@ -2027,13 +2116,14 @@ const decodeState = code => {
   for (const ch of code) { const v = B64.indexOf(ch); for (let j = 5; j >= 0; j--) bits.push(v >> j & 1); }
   let pos = 0;
   const get = n => { let v = 0; for (let i = 0; i < n; i++) v = v << 1 | (bits[pos++] || 0); return v; };
-  const st = {levels:{}, gold:{}, prog:{}};
+  const st = {levels:{}, gold:{}, prog:{}, stats:{}};
   const set = (i, v) => { const k = ORDER[i]; if (!k || !v) return; if (v >= 5) st.levels[k] = 5; else { st.levels[k] = 1; if (v >= 2) st.prog[k] = v; } };
   const mode = get(8);
   if (mode === 1) ORDER.forEach((k, i) => set(i, get(3)));
   else if (mode === 2) { const n = get(9); for (let j = 0; j < n; j++) { const i = get(9); set(i, get(3)); } }
   else throw new Error('wersja');
   GOLD_ITEMS.forEach(g => { if (get(1)) st.gold[g.k] = 1; });
+  if (get(1)) STAT_KEYS.forEach(k => { const n = get(5); st.stats[k] = n ? get(n) : 0; });
   return cleanState(st);
 };
 const linkFor = (st, name) => location.origin + location.pathname + '#k=' + encodeState(st) + (name ? '&n=' + encodeURIComponent(cut32(name)) : '');
@@ -2067,7 +2157,8 @@ const readHash = () => {
 };
 const saveSquad = () => { try { localStorage.setItem(LS_SQUAD, JSON.stringify(squad)); } catch (e) {} };
 const viewName = () => VIEW.who === 'me' ? (me && me.name) || 'Moja kolekcja' : VIEW.who === 'friend' ? VIEW.name : OWNER_NAME;
-const isEmpty = st => !Object.keys(st.levels).length && !Object.keys(st.gold).length;
+const albumEmpty = st => !Object.keys(st.levels).length && !Object.keys(st.gold).length;
+const isEmpty = st => albumEmpty(st) && !Object.keys(st.stats || {}).length;
 
 /* Konta: logowanie przez Discord w PocketBase i zapis kolekcji w tabeli kolekcje (wiersz ma to samo ID co konto).
    Zasady: nic nie zapisuje się, dopóki stan z konta nie zostanie wczytany; przy zapisie i po powrocie do karty zmiany z innych urządzeń
@@ -2088,10 +2179,10 @@ const accName = u => cut32(String((u && u.name) || 'Gracz').trim()) || 'Gracz';
 const accAvatar = u => { const a = String((u && u.avatarUrl) || ''); return /^https:\/\/cdn\.discordapp\.com\/[A-Za-z0-9_./-]+(\?[A-Za-z0-9=&]*)?$/.test(a) ? a : ''; };
 const rowState = row => cleanState(row && row.dane);
 const isSiteRow = row => !!(row && row.dane && row.dane.strona === true);
-const canon = st => { const c = cleanState(st), o = {}; for (const part of ['levels', 'gold', 'prog']) o[part] = Object.keys(c[part]).sort().map(k => k + ':' + c[part][k]).join(','); return JSON.stringify(o); };
+const canon = st => { const c = cleanState(st), o = {}; for (const part of PARTS) o[part] = Object.keys(c[part]).sort().map(k => k + ':' + c[part][k]).join(','); return JSON.stringify(o); };
 const merge3 = (base, loc, srv) => {
-  const out = {levels:{}, gold:{}, prog:{}};
-  for (const part of ['levels', 'gold', 'prog']) {
+  const out = {levels:{}, gold:{}, prog:{}, stats:{}};
+  for (const part of PARTS) {
     const b = (base && base[part]) || {}, l = (loc && loc[part]) || {}, r = (srv && srv[part]) || {};
     for (const k of new Set(Object.keys(b).concat(Object.keys(l), Object.keys(r)))) { const v = (l[k] || 0) !== (b[k] || 0) ? l[k] : r[k]; if (v) out[part][k] = v; }
   }
@@ -2101,7 +2192,7 @@ const merge3 = (base, loc, srv) => {
 const mergeName = (local, srvName) => (typeof srvName === 'string' && srvName && ACC.baseName !== null && local === ACC.baseName) ? srvName : local;
 const writeAccCopy = () => {
   if (!ACC.user || !me || me.uid !== ACC.user.id) return;
-  try { localStorage.setItem(LS_ME_ACC, JSON.stringify({uid:me.uid, name:me.name, levels:me.levels, gold:me.gold, prog:me.prog, updatedAt:new Date().toISOString(), base:ACC.base, seenAt:ACC.seenAt, baseName:ACC.baseName})); } catch (e) {}
+  try { localStorage.setItem(LS_ME_ACC, JSON.stringify({uid:me.uid, name:me.name, levels:me.levels, gold:me.gold, prog:me.prog, stats:me.stats, updatedAt:new Date().toISOString(), base:ACC.base, seenAt:ACC.seenAt, baseName:ACC.baseName})); } catch (e) {}
 };
 const renderAcct = () => {
   const el = $('#acct');
@@ -2182,7 +2273,7 @@ const acctFlush = async () => {
       if (!owner) { const nm = mergeName(me.name, r.data.nazwa); if (nm !== me.name) { me.name = nm; renderWho(); renderSquad(); } }
     }
     /* Widoczności zwykły zapis nie zmienia (robi to tylko przełącznik); kolekcja strony jest zawsze publiczna. */
-    const row = {nazwa:owner ? OWNER_NAME : cut32(me.name || ACC.name), dane:Object.assign({levels:st.levels, gold:st.gold, prog:st.prog}, owner ? {strona:true} : {})};
+    const row = {nazwa:owner ? OWNER_NAME : cut32(me.name || ACC.name), dane:Object.assign({levels:st.levels, gold:st.gold, prog:st.prog, stats:st.stats}, owner ? {strona:true} : {})};
     if (owner) row.publiczna = true;
     const w = await writeRow(uid, row, !!r.data);
     if (!same()) throw gone;
@@ -2323,7 +2414,7 @@ const setShare = async v => {
     try { await col.update(uid, {publiczna:v}, {fields:'id'}); ok = true; }
     catch (e) {
       if (!(e && e.status === 404)) throw e;
-      await col.create({id:uid, user:uid, nazwa:cut32(me.name || ACC.name), dane:{levels:me.levels, gold:me.gold, prog:me.prog}, publiczna:v}, {fields:'id'}); ok = true;
+      await col.create({id:uid, user:uid, nazwa:cut32(me.name || ACC.name), dane:{levels:me.levels, gold:me.gold, prog:me.prog, stats:me.stats}, publiczna:v}, {fields:'id'}); ok = true;
     }
   } catch (e) {}
   ACC.shareBusy = false;
@@ -2395,10 +2486,13 @@ const renderWho = () => {
   if (VIEW.who === 'friend') {
     note.hidden = false;
     note.innerHTML = 'Podgląd kolekcji: <b>' + esc(VIEW.name) + '</b>. Tej kolekcji nie zmienisz.' + (VIEW.id ? '' : '<button type="button" class="linkbtn" data-addview="1">Dodaj do drużyny</button>') + (hasSite() ? '<button type="button" class="linkbtn" data-who="owner">Wróć do kolekcji strony</button>' : '<button type="button" class="linkbtn" data-who="me">Wróć do mojej kolekcji</button>');
-  } else if (VIEW.who === 'me' && isEmpty(me)) {
+  } else if (VIEW.who === 'me' && albumEmpty(me)) {
     note.hidden = false;
-    note.textContent = 'Twoja kolekcja jest pusta. Zaznacz kółkiem w rogu karty duszki, które masz. ' + (ACC.user ? 'Zapisuje się na Twoim koncie Discord.' : 'Zapisuje się w tej przeglądarce.');
+    note.innerHTML = '<b>Zacznij swoją kolekcję.</b> W albumie kliknij kółko w rogu karty duszka, którego masz; drugie kliknięcie oznacza opanowanego. ' +
+      (ACC.user ? 'Kolekcja zapisuje się na Twoim koncie Discord.' : KONF ? 'Kolekcja zapisuje się w tej przeglądarce, a po zalogowaniu przez Discord na Twoim koncie.' : 'Kolekcja zapisuje się w tej przeglądarce.') + '<a class="btn" href="#album">Otwórz album</a>';
   } else note.hidden = true;
+  note.classList.toggle('start', VIEW.who === 'me' && !note.hidden);
+  document.querySelector('.whobar [data-card]').hidden = albumEmpty(curState() || cleanState({}));
 };
 const members = () => {
   const list = hasSite() ? [{id:'owner', name:OWNER_NAME, st:ownerState, tag:'strona'}] : [];
@@ -2417,7 +2511,7 @@ const renderSquadTable = () => {
   const head = '<thead><tr><th scope="col">Duszek</th>' + list.map(m => {
     let own = 0; MSF.forEach(f => f.vars.forEach(v => { if (dl(m.st, v.key)) own++; }));
     const g = GOLD_ITEMS.filter(x => gl(m.st, x.k)).length;
-    return '<th scope="col" data-cur="' + (m.id === cur) + '"' + (m.id === cur ? ' tabindex="-1"' : '') + '><b title="' + esc(m.name) + '">' + esc(m.name) + '</b><small>' + m.tag + ', ' + own + ' z 59</small><small>złote ' + g + ' z ' + GOLD_ITEMS.length + '</small><span class="who-acts">' + (m.id === cur ? '' : '<button type="button" data-who="' + esc(m.id) + '" aria-label="' + esc('Pokaż kolekcję: ' + m.name) + '">pokaż</button>') + (m.sq ? '<button type="button" data-sqdel="' + esc(m.sq) + '" aria-label="' + esc('Usuń z drużyny: ' + m.name) + '">usuń</button>' : '') + '</span></th>';
+    return '<th scope="col" data-cur="' + (m.id === cur) + '"' + (m.id === cur ? ' tabindex="-1"' : '') + '><b title="' + esc(m.name) + '">' + esc(m.name) + '</b><small>' + m.tag + ', ' + own + ' z 59</small><small>złote ' + g + ' z ' + GOLD_ITEMS.length + '</small>' + (chestsOf(statsOf(m.st)) ? '<small>skrzynie ' + num(chestsOf(statsOf(m.st))) + '</small>' : '') + '<span class="who-acts">' + (m.id === cur ? '' : '<button type="button" data-who="' + esc(m.id) + '" aria-label="' + esc('Pokaż kolekcję: ' + m.name) + '">pokaż</button>') + (m.sq ? '<button type="button" data-sqdel="' + esc(m.sq) + '" aria-label="' + esc('Usuń z drużyny: ' + m.name) + '">usuń</button>' : '') + '</span></th>';
   }).join('') + '</tr></thead>';
   const body = '<tbody>' + MSF.map(f => '<tr><th scope="row">' + tile(f, f.vars[0]) + esc(f.n) + '</th>' + list.map(m => '<td><span class="mg">' + f.vars.map(v => { const l = dl(m.st, v.key); const t = esc(m.name + ': ' + full(f, v) + ', ' + STATE[l].toLowerCase()); return '<i class="pip" role="img" data-fin="' + finOf(f, v) + '" data-l="' + l + '" title="' + t + '" aria-label="' + t + '"></i>'; }).join('') + '</span></td>').join('') + '</tr>').join('') + '</tbody>';
   /* Złote nagrody Treasure Hunt: tydzień w wierszu (strój, dodatek, ekran wczytywania, auto, utwór) i osobno Pirate Shop Access. */
@@ -2428,9 +2522,64 @@ const renderSquadTable = () => {
     '<tr><th scope="row"><img class="gimg" src="img/zloto/pirateshop.webp" alt="" width="320" height="320" loading="lazy">Pirate Shop Access</th>' + list.map(m => '<td><span class="mg">' + gpip(m, 't_psa', 'Pirate Shop Access') + '</span></td>').join('') + '</tr></tbody>';
   let any = 0; MSF.forEach(f => f.vars.forEach(v => { if (list.some(m => dl(m.st, v.key))) any++; }));
   const anyGold = GOLD_ITEMS.filter(x => list.some(m => gl(m.st, x.k))).length;
+  renderStatsOut();
+  /* Jedna kolekcja to nie porównanie: zamiast długiej tabeli z jedną kolumną krótka wskazówka. */
+  const solo = list.length < 2;
+  $('#sq-table').parentElement.hidden = solo;
+  if (solo) { $('#sq-table').innerHTML = ''; $('#sq-sum').textContent = 'W drużynie jest na razie ' + (list.length ? 'tylko jedna kolekcja' : 'pusto') + '. Wklej wyżej link od znajomego, a pojawi się tu tabela: kto ma które warianty i złote nagrody.'; return; }
   $('#sq-table').innerHTML = head + body + goldBody;
   $('#sq-sum').textContent = 'Razem w tym zestawieniu: ' + any + ' z 59 wariantów i ' + anyGold + ' z ' + GOLD_ITEMS.length + ' złotych nagród ma co najmniej jedna osoba.' + (list.length < 2 ? (isOwnerAcc() || !hasSite() ? ' Dodaj znajomego, żeby porównać.' : ' Dodaj znajomego albo zacznij własną kolekcję, żeby porównać.') : '');
 };
+/* Statystyki skrzyń: liczniki z zakładki Treasure Hunt, wpisane ręcznie i zapisane razem z kolekcją. */
+const dec = (x, d) => x.toFixed(d).replace('.', ',');
+const fmtExp = x => x >= 9.95 ? num(Math.round(x)) : x >= 0.995 ? dec(x, 1) : x >= 0.1 ? dec(x, 2) : x >= 0.0001 ? x.toPrecision(2).replace('.', ',') : 'poniżej 0,0001';
+const sharePct = (a, t) => !a ? '0%' : a / t < 0.005 ? 'poniżej 1%' : Math.round(a / t * 100) + '%';
+const curId = () => VIEW.who === 'friend' ? (VIEW.id ? 'f:' + VIEW.id : 'link') : VIEW.who;
+const renderStatsIn = () => {
+  const s = statsOf(curState()), ed = editable();
+  document.querySelectorAll('#st-in [data-stat]').forEach(i => { i.disabled = !ed; if (document.activeElement !== i) i.value = s[i.dataset.stat] || ''; });
+  $('#st-h').textContent = VIEW.who === 'friend' ? 'Liczniki: ' + VIEW.name : VIEW.who === 'owner' ? 'Liczniki kolekcji strony' : 'Twoje liczniki';
+  $('#st-note').textContent = !ed ? 'To liczniki z oglądanej kolekcji, więc ich tu nie zmienisz.'
+    : (VIEW.who === 'me' ? 'Liczby zapisują się ' + (me && me.uid ? 'na Twoim koncie' : 'w tej przeglądarce') + ' razem z kolekcją i są w linku do niej.' : 'Liczby zapisują się razem z kolekcją strony.') +
+      ' Meczów zakładka Treasure Hunt nie pokazuje: wpisz je, jeśli znasz je z innej strony, a pojawi się średnia na mecz.';
+};
+const renderStatsOut = () => {
+  const s = statsOf(curState()), t = chestsOf(s), m = s.m || 0;
+  const kpi = (label, v, sub, cls) => '<div class="kpi' + (cls ? ' ' + cls : '') + '"><span>' + label + '</span><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
+  $('#st-out').innerHTML = t || m ? '<div class="kpis">' +
+      kpi('Otwarte skrzynie', num(t), m && t ? dec(t / m, 1) + ' na mecz' : 'zwykłe, rzadkie i skrzynie duszków razem', 'main') + '<div class="kpi-row">' +
+      kpi('Zwykłe', num(s.c || 0), t ? sharePct(s.c, t) + ' wszystkich' : '') +
+      kpi('Rzadkie', num(s.r || 0), t ? sharePct(s.r, t) + ' wszystkich' : '') +
+      kpi('Skrzynie duszków', num(s.s || 0), t ? sharePct(s.s, t) + ' wszystkich' : '') +
+      (m ? kpi('Mecze', num(m), '') : '') + '</div></div>'
+    : '<p class="empty">' + (editable() ? 'Wpisz liczby z gry. Pojawi się tu suma, udział każdego rodzaju skrzyń i średnia na mecz, a niżej to, co statystycznie powinno z nich wypaść.' : 'W tej kolekcji nie ma wpisanych liczników.') + '</p>';
+  $('#st-more').hidden = !t;
+  if (t) $('#st-exp').innerHTML = '<thead><tr><th scope="col">Nagroda</th><th scope="col">Średnio z ' + num(t) + ' ' + plural(t, 'skrzyni', 'skrzyń', 'skrzyń') + '</th><th scope="col">Szansa na co najmniej jedną</th><th scope="col">W tej kolekcji</th></tr></thead><tbody>' +
+    TREASURE.map(r => '<tr><th scope="row">' + r.n + (r.s ? ' <small class="sub">' + r.s + '</small>' : '') + '</th><td>' + fmtExp(t / r.p) + '</td><td>' + fmtP(1 - Math.pow(1 - 1 / r.p, t)) + '</td><td>' + (r.cat ? goldHave(r.cat) + ' z ' + goldAll(r.cat) : '<span class="same">—</span>') + '</td></tr>').join('') + '</tbody>';
+  /* Drużyna: kto otworzył najwięcej skrzyń. Oglądana kolekcja wyróżniona, reszta w kolorze tła. */
+  const list = members().map(x => { const st = statsOf(x.st); return {id:x.id, name:x.name, s:st, t:chestsOf(st)}; });
+  const has = list.filter(x => x.t).sort((a, b) => b.t - a.t), none = list.filter(x => !x.t), cur = curId();
+  $('#st-team').hidden = list.length < 2 || !has.length;
+  if ($('#st-team').hidden) return;
+  $('#st-rank').innerHTML = has.map(x => {
+    const parts = 'zwykłe ' + num(x.s.c || 0) + ' · rzadkie ' + num(x.s.r || 0) + ' · duszków ' + num(x.s.s || 0) + (x.s.m ? ' · ' + dec(x.t / x.s.m, 1) + ' na mecz' : '');
+    return '<div class="st-row' + (x.id === cur ? ' cur' : '') + '" title="' + esc(x.name + ': ' + num(x.t) + ' ' + plural(x.t, 'skrzynia', 'skrzynie', 'skrzyń') + ' (' + parts + ')') + '"><span class="st-nm"><b>' + esc(x.name) + '</b><small>' + parts + '</small></span><div class="track"><i style="width:' + Math.max(1, x.t / has[0].t * 100).toFixed(1) + '%"></i></div><b class="st-v">' + num(x.t) + '</b></div>';
+  }).join('');
+  $('#st-team-note').textContent = none.length ? 'Bez wpisanych liczników: ' + none.map(x => x.name).join(', ') + '.' : '';
+};
+const setStat = (k, raw) => {
+  const st = curState();
+  if (!editable() || !st || !STAT_KEYS.includes(k)) return;
+  if (!st.stats) st.stats = {};
+  const n = Math.min(STAT_MAX, Math.floor(Number(String(raw).replace(/\s+/g, ''))));
+  if (n > 0) st.stats[k] = n; else delete st.stats[k];
+  renderSquadTable(); renderSummary();
+  persist();
+};
+document.querySelectorAll('#st-in [data-stat]').forEach(i => {
+  i.addEventListener('input', () => setStat(i.dataset.stat, i.value));
+  i.addEventListener('change', () => { i.value = statsOf(curState())[i.dataset.stat] || ''; });
+});
 const renderSquad = () => {
   const h = $('#sq-me-h'), p = $('#sq-me-p');
   $('#me-name-l').hidden = VIEW.who !== 'me';
@@ -2465,7 +2614,7 @@ const applyView = () => {
   document.body.dataset.view = VIEW.who;
   shelfSig = '';
   $('#share-out').hidden = true; $('#share-out').value = '';
-  renderWho(); render(); renderGoldAll(); renderSquad(); renderSync(); syncPhase();
+  renderWho(); render(); renderGoldAll(); renderStatsIn(); renderSquad(); renderSync(); syncPhase();
 };
 const switchTo = val => {
   if (val === 'owner' && !hasSite()) val = 'me';
@@ -2662,12 +2811,12 @@ const renderSummary = () => {
   let own = 0, mast = 0, gv = 0, gvAll = 0;
   const owned = [];
   MSF.forEach(f => f.vars.forEach(v => { const l = lv(v.key); if (v.code === 'g') gvAll++; if (l >= 1) { own++; owned.push({f, v}); if (v.code === 'g') gv++; } if (l >= 5) mast++; }));
-  const gi = GOLD_ITEMS.filter(x => gold[x.k]).length;
+  const gi = GOLD_ITEMS.filter(x => gold[x.k]).length, ch = chestsOf(statsOf(curState()));
   owned.sort((a, b) => TIERRANK[a.f.r] - TIERRANK[b.f.r] || SPECIAL[b.v.code] - SPECIAL[a.v.code] || lv(b.v.key) - lv(a.v.key) || a.f.i - b.f.i);
   const best = owned[0];
   $('#sum-lede').textContent = 'Sezon Treasure Hunters skończył się 5 grudnia. Tak na koniec wygląda kolekcja: ' + viewName() + '.';
   const t = (n, of, label) => '<div><b>' + n + (of ? '<small> z ' + of + '</small>' : '') + '</b><span>' + label + '</span></div>';
-  $('#sum-grid').innerHTML = t(own, 59, 'zebranych wariantów') + t(mast, 0, plural(mast, 'opanowany', 'opanowane', 'opanowanych')) + t(gv, gvAll, 'złotych wariantów') + t(gi, GOLD_ITEMS.length, 'złotych nagród Treasure Hunt') +
+  $('#sum-grid').innerHTML = t(own, 59, 'zebranych wariantów') + t(mast, 0, plural(mast, 'opanowany', 'opanowane', 'opanowanych')) + t(gv, gvAll, 'złotych wariantów') + t(gi, GOLD_ITEMS.length, 'złotych nagród Treasure Hunt') + (ch ? t(num(ch), 0, plural(ch, 'otwarta skrzynia', 'otwarte skrzynie', 'otwartych skrzyń')) : '') +
     (best ? '<div class="sum-best">' + tile(best.f, best.v) + '<div><span>Najrzadszy w kolekcji</span><strong>' + esc(full(best.f, best.v)) + '</strong><span>' + RAR[best.f.r] + (lv(best.v.key) >= 5 ? ', opanowany' : '') + '</span></div></div>' : '');
 };
 const syncPhase = () => {
@@ -2726,7 +2875,8 @@ const makeCard = async () => {
     });
     px += 10;
   });
-  small('fortnite.pierdolnik.xyz', X, H - 44, col('overlay'));
+  const ch = chestsOf(statsOf(curState()));
+  small('Duszkownik · fortnite.pierdolnik.xyz' + (ch ? ' · ' + num(ch) + ' ' + plural(ch, 'otwarta skrzynia', 'otwarte skrzynie', 'otwartych skrzyń') : ''), X, H - 44, col('overlay'));
   const cx = W * .775, cy = H * .56;
   g.beginPath(); g.ellipse(cx, cy + 105, 230, 62, 0, 0, Math.PI * 2); g.fillStyle = tint('accent', .06); g.fill(); g.strokeStyle = tint('other', .12); g.lineWidth = 1.5; g.stroke();
   const best = bestOwned(), imgs = await Promise.all(best.map(b => loadImg('img/' + b.v.key + '.webp')));

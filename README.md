@@ -1,6 +1,6 @@
-# Duszki Czekoloczka
+# Duszkownik
 
-Album duszków (Sprites) z Fortnite z mini-sezonu Treasure Hunters: każdy zaznacza w nim swoją kolekcję, a do tego szanse na drop z plików gry, plan łowów na ostatnie dni sezonu, mapa wyspy z bossami i złote dropy z Treasure Hunt (szanse, nagrody tygodni, plan 5 grudnia). Sezony 3 i 4 są w albumie jako archiwum.
+Album duszków (Sprites) z Fortnite z mini-sezonu Treasure Hunters: każdy zaznacza w nim swoją kolekcję, a do tego szanse na drop z plików gry, plan łowów na ostatnie dni sezonu, mapa wyspy ze wszystkimi warstwami z fortnite.gg, złote dropy z Treasure Hunt (szanse, nagrody tygodni, plan 5 grudnia) i statystyki skrzyń. Sezony 3 i 4 są w albumie jako archiwum.
 
 Strona: **https://fortnite.pierdolnik.xyz/**
 
@@ -9,6 +9,10 @@ Jest statyczna i działa z GitHub Pages bez budowania. Adres ustawia plik `CNAME
 ## Twoja kolekcja
 
 Strona nie pokazuje niczyjej kolekcji. Każdy odwiedzający zaznacza swoje duszki, złote nagrody i poziomy: kliknięcie kółka w rogu karty zmienia status duszka (brak, mam, opanowany). Kolekcja zapisuje się w przeglądarce, a po zalogowaniu przez Discord na koncie.
+
+## Statystyki skrzyń
+
+Liczby z zakładki Treasure Hunt w zadaniach (zwykłe skrzynie, rzadkie i skrzynie duszków, do tego opcjonalnie liczba meczów) wpisuje się ręcznie w sekcji „Statystyki”. Strona liczy z nich sumę, udział każdego rodzaju, średnią na mecz i to, ile złotych nagród statystycznie powinno wypaść. Liczby zapisują się razem z kolekcją (w przeglądarce albo na koncie) i są w linku do niej, więc drużyna widzi ranking skrzyń.
 
 ## Kolekcje znajomych
 
@@ -32,8 +36,9 @@ Opcjonalne logowanie przez Discord: kolekcja na każdym urządzeniu. Jest prywat
 - Wagi pul i szanse: [Royal Arena](https://royal-arena.net/sprites), wersja gry 43.11.
 - Grafiki, koszty, źródła i terminy: [Fortnite Wiki](https://fortnite.weirdgloop.org/w/Sprites).
 - Złote dropy: [Treasure Hunt](https://fortnite.weirdgloop.org/w/Treasure_Hunt) (szanse według Epic Games), [Power Hours](https://fortnite.weirdgloop.org/w/Power_Hours), [Treasure Hunters Weeks](https://fortnite.weirdgloop.org/w/Treasure_Hunters_Weeks).
-- Mapa: obraz wyspy i współrzędne z [fortnite-api.com](https://fortnite-api.com/), punkty z [interaktywnej mapy Fortnite Wiki](https://fortnite.weirdgloop.org/w/Crossbones_Isle/Maps).
+- Mapa: obraz wyspy i współrzędne lokacji z [fortnite-api.com](https://fortnite-api.com/), bossowie, skarbce, punkty ekstrakcji, postacie i wszystkie warstwy z kropkami z [mapy fortnite.gg](https://fortnite.gg/map) (wersja 43.11), punkty orientacyjne z [interaktywnej mapy Fortnite Wiki](https://fortnite.weirdgloop.org/w/Crossbones_Isle/Maps).
 - Skarbce: mapy i opisy z poradników [iGeeksBlog](https://www.igeeksblog.com/fortnite-treasure-hunters-vault-locations/) i [DigitalTQ](https://www.digitaltq.com/fortnite-treasure-hunters-vault-locations) (5 listopada), zdjęcia skarbców w [Fortnite Wiki](https://fortnite.weirdgloop.org/w/Vault_Key/Treasure_Hunters).
+- Licznik skrzyń: [Destructoid](https://www.destructoid.com/how-to-check-how-many-chests-youve-opened-in-fortnite-treasure-hunters/).
 - Kolory: paleta [Evergarden](https://github.com/everviolet/nvim), wariant Winter.
 
 ## Licencja

@@ -51,7 +51,7 @@ Panel jest pod `https://pb.pierdolnik.xyz/_/`.
 
 ### 4. Aplikacja na Discordzie
 
-1. Wejdź na [discord.com/developers/applications](https://discord.com/developers/applications) i kliknij **New Application** (np. „Duszki”).
+1. Wejdź na [discord.com/developers/applications](https://discord.com/developers/applications) i kliknij **New Application** (np. „Duszkownik”).
 2. W **OAuth2 → Redirects** dodaj `https://fortnite.pierdolnik.xyz/`, dokładnie tak, z ukośnikiem na końcu. Po logowaniu Discord odsyła na stronę, a strona kończy logowanie w PocketBase.
 3. Skopiuj **Client ID**. **Client Secret** pokaże się po kliknięciu **Reset Secret**. Discord pokazuje go tylko raz, więc od razu wklej go w PocketBase (krok 5).
 
