@@ -14,8 +14,17 @@ Potrzebujesz serwera z Dockerem, subdomeny wskazującej na ten serwer (w przykł
 
 ### 1. PocketBase na serwerze
 
-1. Skopiuj na serwer katalog [`pocketbase/`](pocketbase) z repozytorium albo sklonuj całe repozytorium.
-2. W tym katalogu uruchom `docker compose up -d --build`. Przy pierwszym starcie PocketBase sam założy tabelę `kolekcje` i ustawi logowanie (plik z `pb_migrations`).
+1. Na serwerze utwórz katalog i pobierz do niego trzy pliki ze strony:
+
+   ```
+   mkdir -p ~/duszki-pocketbase/pb_migrations && cd ~/duszki-pocketbase
+   curl -fsSLO https://fortnite.pierdolnik.xyz/pocketbase/Dockerfile
+   curl -fsSLO https://fortnite.pierdolnik.xyz/pocketbase/docker-compose.yml
+   curl -fsSL -o pb_migrations/1764720000_duszki.js https://fortnite.pierdolnik.xyz/pocketbase/pb_migrations/1764720000_duszki.js
+   ```
+
+   Zamiast tego możesz sklonować repozytorium i wejść do jego katalogu `pocketbase/`.
+2. W tym katalogu uruchom `docker compose up -d --build`. Docker pobierze PocketBase, sprawdzi jego sumę kontrolną i uruchomi go w tle. Przy pierwszym starcie PocketBase sam założy tabelę `kolekcje` i ustawi logowanie (plik z `pb_migrations`). Działanie sprawdzisz poleceniem `curl http://127.0.0.1:8090/api/health`, które powinno zwrócić `API is healthy`. Jeśli port 8090 jest zajęty, zmień w `docker-compose.yml` pierwszą liczbę w `127.0.0.1:8090:8090`, np. na 8091, i użyj jej w reverse proxy.
 3. Jeśli strona ma inny adres niż `https://fortnite.pierdolnik.xyz`, popraw go w `docker-compose.yml` w linii `--origins`. PocketBase przyjmuje zapytania tylko od tej strony.
 
 ### 2. HTTPS
