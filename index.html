@@ -599,6 +599,9 @@ main section[id]{scroll-margin-top:64px}
 .st-v{text-align:right;font-variant-numeric:tabular-nums}
 @media (max-width:860px){.st-grid{grid-template-columns:1fr}}
 @media (max-width:520px){.st-row{grid-template-columns:minmax(0,1fr) 64px} .st-row .track{grid-column:1/-1;grid-row:2}}
+#st-exp .st-have{display:none;margin-top:2px;font-size:11.5px;font-weight:500;color:var(--subtext)}
+@media (max-width:680px){#st-exp{min-width:0} #st-exp thead th{white-space:normal}}
+@media (max-width:480px){#st-exp .st-kol{display:none} #st-exp .st-have{display:block}}
 /* tygodnie na telefonie: przewijane w bok, każda karta ma całą szerokość na nazwy nagród */
 @media (max-width:640px){
   .weeks{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;margin:0 -20px;padding:2px 20px 10px;scroll-padding:0 20px;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -2532,7 +2535,7 @@ const renderSquadTable = () => {
 };
 /* Statystyki skrzyń: liczniki z zakładki Treasure Hunt, wpisane ręcznie i zapisane razem z kolekcją. */
 const dec = (x, d) => x.toFixed(d).replace('.', ',');
-const fmtExp = x => x >= 9.95 ? num(Math.round(x)) : x >= 0.995 ? dec(x, 1) : x >= 0.1 ? dec(x, 2) : x >= 0.0001 ? x.toPrecision(2).replace('.', ',') : 'poniżej 0,0001';
+const fmtExp = x => x >= 9.95 ? num(Math.round(x)) : x >= 0.995 ? dec(x, 1) : x >= 0.1 ? dec(x, 2) : x >= 0.0001 ? x.toPrecision(2).replace('.', ',') : '<0,0001';
 const sharePct = (a, t) => !a ? '0%' : a / t < 0.005 ? 'poniżej 1%' : Math.round(a / t * 100) + '%';
 const curId = () => VIEW.who === 'friend' ? (VIEW.id ? 'f:' + VIEW.id : 'link') : VIEW.who;
 const renderStatsIn = () => {
@@ -2554,8 +2557,8 @@ const renderStatsOut = () => {
       (m ? kpi('Mecze', num(m), '') : '') + '</div></div>'
     : '<p class="empty">' + (editable() ? 'Wpisz liczby z gry. Pojawi się tu suma, udział każdego rodzaju skrzyń i średnia na mecz, a niżej to, co statystycznie powinno z nich wypaść.' : 'W tej kolekcji nie ma wpisanych liczników.') + '</p>';
   $('#st-more').hidden = !t;
-  if (t) $('#st-exp').innerHTML = '<thead><tr><th scope="col">Nagroda</th><th scope="col">Średnio z ' + num(t) + ' ' + plural(t, 'skrzyni', 'skrzyń', 'skrzyń') + '</th><th scope="col">Szansa na co najmniej jedną</th><th scope="col">W tej kolekcji</th></tr></thead><tbody>' +
-    TREASURE.map(r => '<tr><th scope="row">' + r.n + (r.s ? ' <small class="sub">' + r.s + '</small>' : '') + '</th><td>' + fmtExp(t / r.p) + '</td><td>' + fmtP(1 - Math.pow(1 - 1 / r.p, t)) + '</td><td>' + (r.cat ? goldHave(r.cat) + ' z ' + goldAll(r.cat) : '<span class="same">—</span>') + '</td></tr>').join('') + '</tbody>';
+  if (t) $('#st-exp').innerHTML = '<thead><tr><th scope="col">Nagroda</th><th scope="col">Średnio z ' + num(t) + ' ' + plural(t, 'skrzyni', 'skrzyń', 'skrzyń') + '</th><th scope="col">Szansa na co najmniej jedną</th><th scope="col" class="st-kol">W tej kolekcji</th></tr></thead><tbody>' +
+    TREASURE.map(r => '<tr><th scope="row">' + r.n + (r.s ? ' <small class="sub">' + r.s + '</small>' : '') + (r.cat ? '<small class="st-have">w kolekcji ' + goldHave(r.cat) + ' z ' + goldAll(r.cat) + '</small>' : '') + '</th><td>' + fmtExp(t / r.p) + '</td><td>' + fmtP(1 - Math.pow(1 - 1 / r.p, t)) + '</td><td class="st-kol">' + (r.cat ? goldHave(r.cat) + ' z ' + goldAll(r.cat) : '<span class="same">—</span>') + '</td></tr>').join('') + '</tbody>';
   /* Drużyna: kto otworzył najwięcej skrzyń. Oglądana kolekcja wyróżniona, reszta w kolorze tła. */
   const list = members().map(x => { const st = statsOf(x.st); return {id:x.id, name:x.name, s:st, t:chestsOf(st)}; });
   const has = list.filter(x => x.t).sort((a, b) => b.t - a.t), none = list.filter(x => !x.t), cur = curId();
