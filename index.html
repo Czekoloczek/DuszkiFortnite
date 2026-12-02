@@ -1002,10 +1002,13 @@ const clean = o => {
   }
   return out;
 };
-/* Złote nagrody Treasure Hunt, które da się mieć: po cztery z każdego tygodnia i żeton Pirate Shop Access. */
+/* Złote nagrody Treasure Hunt, które da się mieć: po pięć z każdego tygodnia (strój, dodatek, ekran wczytywania, auto, utwór) i żeton Pirate Shop Access.
+   Kolejność tej listy wyznacza bity w linkach #k=, dlatego utwory są dopisane na końcu: starsze linki czytają się tak jak wcześniej. */
+const WCATS = ['outfit', 'extra', 'ls', 'car', 'jam'];
 const GOLD_ITEMS = [];
 ['w1', 'w2', 'w3', 'w4', 'w5'].forEach(w => ['outfit', 'extra', 'ls', 'car'].forEach(c => GOLD_ITEMS.push({k:'t_' + w + '_' + c, w, c})));
 GOLD_ITEMS.push({k:'t_psa', w:'', c:'psa'});
+['w1', 'w2', 'w3', 'w4', 'w5'].forEach(w => GOLD_ITEMS.push({k:'t_' + w + '_jam', w, c:'jam'}));
 const GOLD_SET = new Set(GOLD_ITEMS.map(g => g.k));
 const cleanGold = o => { const out = {}; if (o && typeof o === 'object') for (const k of Object.keys(o)) if (GOLD_SET.has(k) && o[k]) out[k] = 1; return out; };
 /* Poziom posiadanego duszka, 2–4. Poziom 1 i opanowanie (5) wynikają z levels. */
@@ -1452,7 +1455,7 @@ const setGold = (k, on) => {
 const goldName = g => {
   if (g.c === 'psa') return 'Pirate Shop Access';
   const w = WEEKS.find(x => x.k === g.w);
-  return g.c === 'outfit' ? w.outfit : g.c === 'extra' ? w.extra[0] : g.c === 'ls' ? w.ls : w.car + ' z naklejką ' + (w.decal || 'Golden Llama Crew');
+  return g.c === 'outfit' ? w.outfit : g.c === 'extra' ? w.extra[0] : g.c === 'ls' ? w.ls : g.c === 'jam' ? w.jam[0] + ' (utwór)' : w.car + ' z naklejką ' + (w.decal || 'Golden Llama Crew');
 };
 /* Treść pliku kolekcja.js dla kolekcji strony, w kolejności z gry i z nazwą przy każdym wpisie. */
 const fileText = () => {
@@ -1555,16 +1558,16 @@ const TREASURE = [
   {n:'Pirate Shop Access', s:'żeton', p:137500, th:13750, cat:'psa'},
   {n:'Auto ze złotą naklejką', s:'zestaw', p:7813, th:781, cat:'car'},
   {n:'Złoty kilof albo plecak', p:568, cat:'extra'},
-  {n:'Utwór', s:'Jam Track', p:391},
+  {n:'Utwór', s:'Jam Track', p:391, cat:'jam'},
   {n:'Ekran wczytywania', p:272, cat:'ls'},
   {n:'Gadżet do duszków', p:127}
 ];
 const WEEKS = [
-  {n:'Tydzień 1: A$AP Rocky', k:'w1', outfit:'Solid Gold A$AP Rocky', extra:['Solid Gold Gauntlets', 'kilof'], ls:'Plunder in Paradise', car:"Mercedes-AMG G 63 'G-Wagon'", carImg:'w1'},
-  {n:'Tydzień 2: Lil Uzi Vert', k:'w2', outfit:'Solid Gold Lil Uzi Vert', extra:['Diamond and Gold', 'plecak'], ls:'So Kawaii', car:'Cadillac CT5-V Blackwing', carImg:'w2'},
-  {n:'Tydzień 3: Hatsune Miku', k:'w3', outfit:'Solid Gold Miku', extra:["Miku's Takarabako", 'plecak'], ls:'May Fortune Find You', car:'Chevrolet Corvette ZR1', carImg:'w3'},
-  {n:'Tydzień 4: Kasane Teto', k:'w4', outfit:'Solid Gold Kasane Teto', extra:['Solid Gold High Tide and Wavecutter', 'plecak'], ls:"Oscar's Wraps", car:'Lamborghini Urus SE', carImg:'w4'},
-  {n:'Tydzień 5: Złoty Tydzień', k:'w5', outfit:'Solid Gold Captain X', extra:['Solid Gold Roasted Meat', 'plecak'], ls:'Jones and the Straw Hats', car:"Mercedes-AMG G 63 'G-Wagon'", carImg:'w1', decal:'Golden Llama Crew – Sleek'}
+  {n:'Tydzień 1: A$AP Rocky', k:'w1', outfit:'Solid Gold A$AP Rocky', extra:['Solid Gold Gauntlets', 'kilof'], ls:'Plunder in Paradise', car:"Mercedes-AMG G 63 'G-Wagon'", carImg:'w1', jam:['NO TRESPASSING', 'A$AP Rocky']},
+  {n:'Tydzień 2: Lil Uzi Vert', k:'w2', outfit:'Solid Gold Lil Uzi Vert', extra:['Diamond and Gold', 'plecak'], ls:'So Kawaii', car:'Cadillac CT5-V Blackwing', carImg:'w2', jam:['London', 'Lil Uzi Vert']},
+  {n:'Tydzień 3: Hatsune Miku', k:'w3', outfit:'Solid Gold Miku', extra:["Miku's Takarabako", 'plecak'], ls:'May Fortune Find You', car:'Chevrolet Corvette ZR1', carImg:'w3', jam:['PPPP', 'TAK, Hatsune Miku i Kasane Teto']},
+  {n:'Tydzień 4: Kasane Teto', k:'w4', outfit:'Solid Gold Kasane Teto', extra:['Solid Gold High Tide and Wavecutter', 'plecak'], ls:"Oscar's Wraps", car:'Lamborghini Urus SE', carImg:'w4', jam:['Wellerman', 'szanta']},
+  {n:'Tydzień 5: Złoty Tydzień', k:'w5', outfit:'Solid Gold Captain X', extra:['Solid Gold Roasted Meat', 'plecak'], ls:'Jones and the Straw Hats', car:"Mercedes-AMG G 63 'G-Wagon'", carImg:'w1', decal:'Golden Llama Crew – Sleek', jam:['I Follow Rivers (The Magician Remix)', 'Lykke Li i The Magician']}
 ];
 const ALWAYS = [
   ['firework', 'Golden Firework', 'gadżet, częsty'], ['portableextractor', 'Portable Extractor', 'gadżet, częsty'], ['extractionaccelerator', 'Extraction Accelerator', 'gadżet, częsty'],
@@ -1604,11 +1607,12 @@ const renderGoldAll = () => {
   $('#odds-t').innerHTML = '<thead><tr><th scope="col">Nagroda</th><th scope="col">Zwykle</th><th scope="col">Złoty Tydzień</th><th scope="col">Ostatnie Treasure Hours</th></tr></thead><tbody>' +
     TREASURE.map(r => '<tr><th scope="row">' + r.n + (r.s ? ' <small style="font-weight:500;color:var(--overlay)">' + r.s + '</small>' : '') + (r.cat ? '<span class="own">zebrane ' + goldHave(r.cat) + ' z ' + goldAll(r.cat) + '</span>' : '') + '</th><td>1 na ' + num(r.p) + '<small>' + fmtP(1 / r.p) + '</small></td>' + cell(r.gw) + cell(r.th) + '</tr>').join('') + '</tbody>';
   $('#weeks').innerHTML = WEEKS.map(w => {
-    const k = c => 't_' + w.k + '_' + c, have = ['outfit', 'extra', 'ls', 'car'].filter(c => gold[k(c)]).length;
-    return '<article class="wk"><p class="wn">' + esc(w.n) + '<span>' + have + ' z 4</span></p><div class="ofw" data-own="' + !!gold[k('outfit')] + '"><img class="of" src="img/zloto/' + w.k + '_outfit.webp" alt="' + esc(w.outfit) + '" width="320" height="320" loading="lazy">' + gtBtn(k('outfit'), w.outfit) + '</div><h4>' + esc(w.outfit) + '<small>złoty strój</small></h4><ul>' +
+    const k = c => 't_' + w.k + '_' + c, have = WCATS.filter(c => gold[k(c)]).length;
+    return '<article class="wk"><p class="wn">' + esc(w.n) + '<span>' + have + ' z ' + WCATS.length + '</span></p><div class="ofw" data-own="' + !!gold[k('outfit')] + '"><img class="of" src="img/zloto/' + w.k + '_outfit.webp" alt="' + esc(w.outfit) + '" width="320" height="320" loading="lazy">' + gtBtn(k('outfit'), w.outfit) + '</div><h4>' + esc(w.outfit) + '<small>złoty strój</small></h4><ul>' +
       '<li data-own="' + !!gold[k('extra')] + '"><img src="img/zloto/' + w.k + '_extra.webp" alt="" width="320" height="320" loading="lazy"><span><b>' + esc(w.extra[0]) + '</b>' + w.extra[1] + '</span>' + gtBtn(k('extra'), w.extra[0]) + '</li>' +
       '<li data-own="' + !!gold[k('ls')] + '"><img class="ls" src="img/zloto/' + w.k + '_ls.webp" alt="" width="480" height="270" loading="lazy"><span><b>' + esc(w.ls) + '</b>ekran wczytywania</span>' + gtBtn(k('ls'), w.ls) + '</li>' +
-      '<li data-own="' + !!gold[k('car')] + '"><img src="img/zloto/' + w.carImg + '_car.webp" alt="" width="320" height="320" loading="lazy"><span><b>' + esc(w.car) + '</b>auto z naklejką ' + esc(w.decal || 'Golden Llama Crew') + '</span>' + gtBtn(k('car'), w.car + ' z naklejką ' + (w.decal || 'Golden Llama Crew')) + '</li></ul></article>';
+      '<li data-own="' + !!gold[k('car')] + '"><img src="img/zloto/' + w.carImg + '_car.webp" alt="" width="320" height="320" loading="lazy"><span><b>' + esc(w.car) + '</b>auto z naklejką ' + esc(w.decal || 'Golden Llama Crew') + '</span>' + gtBtn(k('car'), w.car + ' z naklejką ' + (w.decal || 'Golden Llama Crew')) + '</li>' +
+      '<li data-own="' + !!gold[k('jam')] + '"><img src="img/zloto/' + w.k + '_jam.webp" alt="" width="160" height="160" loading="lazy"><span><b>' + esc(w.jam[0]) + '</b>utwór, ' + esc(w.jam[1]) + '</span>' + gtBtn(k('jam'), w.jam[0] + ' (utwór)') + '</li></ul></article>';
   }).join('');
   $('#always').innerHTML = ALWAYS.map(a => '<figure><img src="img/zloto/' + a[0] + '.webp" alt="" width="320" height="320" loading="lazy">' + (a[0] === 'pirateshop' ? gtBtn('t_psa', 'Pirate Shop Access') : '') + '<figcaption><b>' + a[1] + '</b>' + a[2] + '</figcaption></figure>').join('');
   const wk = GOLD_ITEMS.filter(g => g.w);
@@ -2073,11 +2077,11 @@ const renderSquadTable = () => {
     return '<th scope="col" data-cur="' + (m.id === cur) + '"' + (m.id === cur ? ' tabindex="-1"' : '') + '><b title="' + esc(m.name) + '">' + esc(m.name) + '</b><small>' + m.tag + ', ' + own + ' z 59</small><small>złote ' + g + ' z ' + GOLD_ITEMS.length + '</small><span class="who-acts">' + (m.id === cur ? '' : '<button type="button" data-who="' + esc(m.id) + '" aria-label="' + esc('Pokaż kolekcję: ' + m.name) + '">pokaż</button>') + (m.sq ? '<button type="button" data-sqdel="' + esc(m.sq) + '" aria-label="' + esc('Usuń z drużyny: ' + m.name) + '">usuń</button>' : '') + '</span></th>';
   }).join('') + '</tr></thead>';
   const body = '<tbody>' + MSF.map(f => '<tr><th scope="row">' + tile(f, f.vars[0]) + esc(f.n) + '</th>' + list.map(m => '<td><span class="mg">' + f.vars.map(v => { const l = dl(m.st, v.key); const t = esc(m.name + ': ' + full(f, v) + ', ' + STATE[l].toLowerCase()); return '<i class="pip" role="img" data-fin="' + finOf(f, v) + '" data-l="' + l + '" title="' + t + '" aria-label="' + t + '"></i>'; }).join('') + '</span></td>').join('') + '</tr>').join('') + '</tbody>';
-  /* Złote nagrody Treasure Hunt: tydzień w wierszu (strój, dodatek, ekran wczytywania, auto) i osobno Pirate Shop Access. */
+  /* Złote nagrody Treasure Hunt: tydzień w wierszu (strój, dodatek, ekran wczytywania, auto, utwór) i osobno Pirate Shop Access. */
   const gpip = (m, k, label) => { const l = gl(m.st, k), t = esc(m.name + ': ' + label + ', ' + (l ? 'mam' : 'brak')); return '<i class="pip" role="img" data-fin="gold" data-l="' + l + '" title="' + t + '" aria-label="' + t + '"></i>'; };
-  const gname = (w, c) => c === 'outfit' ? w.outfit + ' (złoty strój)' : c === 'extra' ? w.extra[0] + ' (' + w.extra[1] + ')' : c === 'ls' ? w.ls + ' (ekran wczytywania)' : w.car + ' z naklejką ' + (w.decal || 'Golden Llama Crew');
-  const goldBody = '<tbody class="sq-gold"><tr><th scope="rowgroup" class="sq-sec" colspan="' + (list.length + 1) + '">Złote nagrody Treasure Hunt <small>strój, dodatek, ekran wczytywania, auto</small></th></tr>' +
-    WEEKS.map(w => { const [wk, who] = w.n.split(': '); return '<tr><th scope="row" title="' + esc(w.n) + '"><img class="gimg" src="img/zloto/' + w.k + '_outfit.webp" alt="" width="320" height="320" loading="lazy"><span class="gl">' + esc(wk) + '<small>' + esc(who || '') + '</small></span></th>' + list.map(m => '<td><span class="mg">' + ['outfit', 'extra', 'ls', 'car'].map(c => gpip(m, 't_' + w.k + '_' + c, gname(w, c))).join('') + '</span></td>').join('') + '</tr>'; }).join('') +
+  const gname = (w, c) => c === 'outfit' ? w.outfit + ' (złoty strój)' : c === 'extra' ? w.extra[0] + ' (' + w.extra[1] + ')' : c === 'ls' ? w.ls + ' (ekran wczytywania)' : c === 'jam' ? w.jam[0] + ' (utwór)' : w.car + ' z naklejką ' + (w.decal || 'Golden Llama Crew');
+  const goldBody = '<tbody class="sq-gold"><tr><th scope="rowgroup" class="sq-sec" colspan="' + (list.length + 1) + '">Złote nagrody Treasure Hunt <small>strój, dodatek, ekran wczytywania, auto, utwór</small></th></tr>' +
+    WEEKS.map(w => { const [wk, who] = w.n.split(': '); return '<tr><th scope="row" title="' + esc(w.n) + '"><img class="gimg" src="img/zloto/' + w.k + '_outfit.webp" alt="" width="320" height="320" loading="lazy"><span class="gl">' + esc(wk) + '<small>' + esc(who || '') + '</small></span></th>' + list.map(m => '<td><span class="mg">' + WCATS.map(c => gpip(m, 't_' + w.k + '_' + c, gname(w, c))).join('') + '</span></td>').join('') + '</tr>'; }).join('') +
     '<tr><th scope="row"><img class="gimg" src="img/zloto/pirateshop.webp" alt="" width="320" height="320" loading="lazy">Pirate Shop Access</th>' + list.map(m => '<td><span class="mg">' + gpip(m, 't_psa', 'Pirate Shop Access') + '</span></td>').join('') + '</tr></tbody>';
   let any = 0; MSF.forEach(f => f.vars.forEach(v => { if (list.some(m => dl(m.st, v.key))) any++; }));
   const anyGold = GOLD_ITEMS.filter(x => list.some(m => gl(m.st, x.k))).length;
