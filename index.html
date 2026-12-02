@@ -1892,7 +1892,7 @@ const acctDown = msg => {
   ACC.state = 'off'; ACC.down = true; ACC.msg = msg; renderAcct();
   const fix = o => { if (o && o.live && o.loading) { o.loading = false; o.missing = true; } };
   fix(LINKVIEW); fix(VIEW.who === 'friend' ? VIEW : null);
-  if (VIEW.who === 'friend' && VIEW.live) applyView(); else { renderWho(); renderSquadTable(); }
+  if (VIEW.who === 'friend' && VIEW.live) applyView(); else { renderWho(); renderSquadTable(); renderSync(); }
 };
 const acctInit = async () => {
   if (!KONF) { renderAcct(); return; }
