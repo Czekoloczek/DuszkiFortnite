@@ -434,7 +434,14 @@ main section[id]{scroll-margin-top:64px}
 .pin:hover,.pin[aria-pressed="true"]{z-index:5}
 .pin.boss:hover,.pin.boss[aria-pressed="true"],.pin.event[aria-pressed="true"]{box-shadow:0 0 0 3px var(--mythic),0 0 0 8px color-mix(in srgb,var(--mythic) 35%,transparent),0 8px 16px rgba(0,0,0,.5)}
 .pin.place[aria-pressed="true"],.pin.spot[aria-pressed="true"]{background:var(--mythic);box-shadow:0 0 0 2.5px var(--crust),0 0 0 7px color-mix(in srgb,var(--mythic) 40%,transparent)}
-.map[data-hide~="boss"] .pin.boss,.map[data-hide~="place"] .pin.place,.map[data-hide~="place"] .pin.event,.map[data-hide~="spot"] .pin.spot{display:none}
+.map[data-hide~="boss"] .pin.boss,.map[data-hide~="place"] .pin.place,.map[data-hide~="place"] .pin.event,.map[data-hide~="spot"] .pin.spot,.map[data-hide~="vault"] .pin.vault,.map[data-hide~="vault"] .pin .vb{display:none}
+.pin.vault{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:var(--crust);color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 4px 10px rgba(0,0,0,.6);z-index:2}
+.pin.vault svg{width:14px;height:14px;fill:currentColor}
+.pin.vault .pl{display:none}
+.pin.vault:hover .pl,.pin.vault[aria-pressed="true"] .pl{display:block}
+.pin.vault[aria-pressed="true"]{background:var(--gold);color:var(--crust);box-shadow:0 0 0 2px var(--crust),0 0 0 7px color-mix(in srgb,var(--gold) 40%,transparent)}
+.pin.boss .vb{position:absolute;bottom:-6px;left:-8px;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:var(--crust);color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.pin.boss .vb svg{width:12px;height:12px;fill:currentColor}
 .map-info{display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:22px;background:var(--mantle);border:1px solid var(--surface0);min-width:0}
 .map-info .k{margin:0;font-size:13px;font-weight:700;color:var(--legendary)}
 .map-info h3{font:400 24px/1.05 var(--display);text-transform:uppercase;margin:0;padding-top:.1em}
@@ -500,7 +507,7 @@ main section[id]{scroll-margin-top:64px}
 .gold-prog span{font-weight:600;color:var(--subtext)}
 @media (max-width:1040px){.weeks{grid-template-columns:repeat(3,minmax(0,1fr))} .always{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:860px){.map-grid,.zl-grid{grid-template-columns:1fr}}
-@media (max-width:640px){.pin .pl{display:none} .pin[aria-pressed="true"] .pl{display:block} .pin.boss{width:36px;height:36px} .pin.boss b{min-width:18px;height:18px;font-size:11px;top:-5px;right:-7px} .crow{grid-template-columns:minmax(0,1fr) 70px} .crow .track{grid-column:1/-1;grid-row:2}}
+@media (max-width:640px){.pin .pl{display:none} .pin[aria-pressed="true"] .pl{display:block} .pin.vault{width:17px;height:17px;border-radius:5px;box-shadow:0 0 0 1.5px var(--gold),0 3px 8px rgba(0,0,0,.6)} .pin.vault svg{width:10px;height:10px} .pin.boss .vb{width:15px;height:15px;border-radius:4px;bottom:-4px;left:-6px} .pin.boss .vb svg{width:9px;height:9px} .pin.boss{width:36px;height:36px} .pin.boss b{min-width:18px;height:18px;font-size:11px;top:-5px;right:-7px} .crow{grid-template-columns:minmax(0,1fr) 70px} .crow .track{grid-column:1/-1;grid-row:2}}
 @media (max-width:520px){.weeks,.always{grid-template-columns:repeat(2,minmax(0,1fr))} .toc-in{padding:8px 12px} .calc-in .seg,.map-tools .seg{width:100%;border-radius:18px} .calc-in .seg button,.map-tools .seg button{flex:1 1 auto;padding:8px 6px;font-size:13px;border-radius:14px}}
 
 @media (max-width:1040px){.album{grid-template-columns:1fr}}
@@ -590,11 +597,12 @@ main section[id]{scroll-margin-top:64px}
 
 <section id="mapa" class="live" aria-labelledby="h-mapa">
   <h2 id="h-mapa">Mapa łowów</h2>
-  <p class="lede">Crossbones Isle: gdzie są bossowie i postacie, od których zdobędziesz duszki, gdzie będzie finał i jak nazywają się lokacje. Liczba przy ikonie to warianty, których jeszcze brakuje w pokazanej kolekcji. Kliknij punkt, żeby zobaczyć szczegóły.</p>
+  <p class="lede">Crossbones Isle: gdzie są bossowie i postacie, od których zdobędziesz duszki, gdzie są skarbce ze skrzynią duszków, gdzie będzie finał i jak nazywają się lokacje. Liczba przy ikonie to warianty, których jeszcze brakuje w pokazanej kolekcji, a kłódka przy bossie oznacza skarbiec w tym samym miejscu. Kliknij punkt, żeby zobaczyć szczegóły.</p>
   <div class="map-tools">
     <div class="seg" id="f-layers" role="group" aria-label="Co pokazać na mapie">
       <button type="button" data-layer="boss" aria-pressed="true">Bossowie i postacie</button>
       <button type="button" data-layer="place" aria-pressed="true">Lokacje</button>
+      <button type="button" data-layer="vault" aria-pressed="true">Skarbce</button>
       <button type="button" data-layer="spot" aria-pressed="false">Punkty orientacyjne</button>
     </div>
   </div>
@@ -602,7 +610,7 @@ main section[id]{scroll-margin-top:64px}
     <div class="map" id="map" data-hide="spot"><img src="img/mapa.webp" alt="Mapa wyspy Crossbones Isle z mini-sezonu Treasure Hunters" width="1260" height="1260"><div class="pins" id="pins"></div></div>
     <div class="map-info" id="map-info" aria-live="polite"></div>
   </div>
-  <p class="fine">Obraz wyspy i współrzędne lokacji z fortnite-api.com, punkty orientacyjne z interaktywnej mapy Fortnite Wiki dla wersji 43.00. Twierdza Lil Uzi, Friendship Villa i The Tiger's Eye stoją w miejscu lokacji, które zastąpiły.</p>
+  <p class="fine">Obraz wyspy i współrzędne lokacji z fortnite-api.com, punkty orientacyjne z interaktywnej mapy Fortnite Wiki dla wersji 43.00. Twierdza Lil Uzi, Friendship Villa i The Tiger's Eye stoją w miejscu lokacji, które zastąpiły. Skarbce zaznaczone według map z dwóch poradników z 5 listopada, przeniesionych na tę mapę po położeniu lokacji, więc z dokładnością do kilkudziesięciu metrów. Skarbce w twierdzy Lil Uzi i na jachcie potwierdzają zdjęcia w Fortnite Wiki.</p>
 </section>
 
 <section id="zloto" aria-labelledby="h-zloto">
@@ -796,6 +804,7 @@ main section[id]{scroll-margin-top:64px}
         <li><b>Pule „pity” i efektu Cursed.</b> Wagi są w plikach, ale nikt nie opisał, kiedy gra z nich losuje.</li>
         <li class="live"><b>Złoty Tydzień w ostatnich Treasure Hours.</b> Epic liczy 20 razy częstsze złote stroje jako 10 razy z Treasure Hours i 2 razy ze Złotego Tygodnia. Wiki kończy jednak Złoty Tydzień 5 grudnia o 15:00, przed tymi Treasure Hours. Możliwe, że podbicie złotych strojów ze Złotego Tygodnia trwa do finału. Strona podaje 20 razy, jak Epic.</li>
         <li><b>Mapa.</b> Interaktywna mapa wiki ma dane tylko z 1 listopada. Twierdza Lil Uzi, Friendship Villa i The Tiger's Eye są zaznaczone w miejscu lokacji, które zastąpiły. Położeń skrzyń, list gończych i punktów ekstrakcji nie ma w żadnym z tych źródeł, więc nie ma ich na mapie.</li>
+        <li class="live"><b>Skarbce.</b> Oba poradniki są z 5 listopada, sprzed zmian lokacji. Nie wiadomo, czy skarbce na plaży przy Friendship Villa (dawniej Rubber Resort) i za wodospadem przy Buggy's Beachhead (dawniej Loot Lagoon) nadal są. Przy Lantern Landing i Cursed Cavern teksty poradników podają inny kierunek niż ich mapy; pinezki stoją tam, gdzie pokazują mapy. Poradniki różnią się też liczbą rzadkich skrzyń w skarbcu (3 albo 4).</li>
         <li><b>Co po 5 grudnia.</b> Epic nie potwierdził, co stanie się z kolekcją i Pyłem w Fortnite: Infinite. Przy poprzedniej zmianie sezonu kolekcja została, a Pył wyzerowano.</li>
       </ul>
     </div>
@@ -810,6 +819,7 @@ main section[id]{scroll-margin-top:64px}
         <li><a href="https://fortnite.weirdgloop.org/w/Treasure_Hunt">Fortnite Wiki, Treasure Hunt</a>: szanse na nagrody ze skrzyń według Epic Games, nagrody tygodni i zasady. <a href="https://fortnite.weirdgloop.org/w/Power_Hours">Power Hours</a>: Treasure Hours. Plan 5 grudnia: Treasure Hunters Weeks.</li>
         <li>Zapowiedź Epic Games „Final Treasure Hours This Saturday”: godziny ostatnich Treasure Hours (11:20–13:20 czasu wschodniego USA, czyli 17:20–19:20 w Polsce) i ich podbicia.</li>
         <li><a href="https://fortnite-api.com/">fortnite-api.com</a>: obraz wyspy i współrzędne lokacji. Punkty orientacyjne z <a href="https://fortnite.weirdgloop.org/w/Crossbones_Isle/Maps">interaktywnej mapy Fortnite Wiki</a> (wersja 43.00), opisy lokacji z ich stron na wiki.</li>
+        <li>Skarbce: <a href="https://www.igeeksblog.com/fortnite-treasure-hunters-vault-locations/">iGeeksBlog</a> i <a href="https://www.digitaltq.com/fortnite-treasure-hunters-vault-locations">DigitalTQ</a> (opisy i mapy z 5 listopada), zdjęcia skarbców na stronach <a href="https://fortnite.weirdgloop.org/w/Lil%27_Uzi%27s_Stronghold">Lil' Uzi's Stronghold</a> i <a href="https://fortnite.weirdgloop.org/w/The_$.$._Rocky">The $.$. Rocky</a> w Fortnite Wiki, opis klucza na stronie <a href="https://fortnite.weirdgloop.org/w/Vault_Key/Treasure_Hunters">Vault Key</a>.</li>
         <li><a href="https://fortnite.gg/sprites">fortnite.gg</a>: lista duszków. Dla mini-sezonu pokazuje tam 0%, koszt 0 i puste miejsce zdobycia.</li>
       </ul>
     </div>
@@ -1460,8 +1470,8 @@ const copyText = async text => { try { await navigator.clipboard.writeText(text)
 /* Mapa łowów. Pozycje w procentach obrazu img/mapa.webp: wycinek 1260 px z mapy 2048 px, od piksela 470 w obu osiach. */
 const MAP = [
   {"id":"buggy","kind":"boss","x":44.5,"y":30.58,"label":"Buggy's Beachhead","giver":0,"note":"Od 12 listopada w miejscu Loot Lagoon."},
-  {"id":"asap","kind":"boss","x":74.33,"y":60.28,"label":"The $.$. Rocky","giver":1,"note":"Od 1 listopada."},
-  {"id":"uzi","kind":"boss","x":65.08,"y":28.12,"label":"Lil' Uzi's Stronghold","giver":2,"note":"Twierdza stoi od 8 listopada w miejscu Fortune's Fort. Na wschód od niej jest wodospad, a za nim jaskinia: uderz w skałę na jej końcu, a na samym końcu jaskini wykonaj dowolną emotkę. Ściana się podniesie i odsłoni więcej łupu, w tym rzadką skrzynię."},
+  {"id":"asap","kind":"boss","x":74.33,"y":60.28,"label":"The $.$. Rocky","giver":1,"note":"Od 1 listopada.","vault":"Na dolnym pokładzie jachtu, w środku statku. To jedyny skarbiec, do którego nie trzeba rozbijać ściany."},
+  {"id":"uzi","kind":"boss","x":65.08,"y":28.12,"label":"Lil' Uzi's Stronghold","giver":2,"note":"Twierdza stoi od 8 listopada w miejscu Fortune's Fort. Na wschód od niej jest wodospad, a za nim jaskinia: uderz w skałę na jej końcu, a na samym końcu jaskini wykonaj dowolną emotkę. Ściana się podniesie i odsłoni więcej łupu, w tym rzadką skrzynię.","vault":"W głównym budynku twierdzy (w Fortune's Fort był już na tym samym miejscu)."},
   {"id":"oscar","kind":"boss","x":77.7,"y":41.61,"label":"The Tiger's Eye","giver":3,"note":"Statek stoi od 22 listopada w miejscu Boogie Boat."},
   {"id":"miku","kind":"boss","x":26.9,"y":19.01,"label":"Friendship Villa","giver":4,"note":"Od 15 listopada w miejscu Rubber Resort. Są tu Cap'n Hatsune Miku i Kasane Teto."},
   {"id":"chest","kind":"event","x":22.3,"y":32.3,"label":"The Chest","note":"Tu odbędzie się finał Out of Time 5 grudnia: przedpokaz od 19:20, wydarzenie o 20:00. W okolicy pojawił się też jeden z dwóch ostatnich fragmentów mapy."},
@@ -1472,6 +1482,13 @@ const MAP = [
   {"id":"logue","kind":"place","x":41.69,"y":74.84,"label":"Loguetown"},
   {"id":"plunder","kind":"place","x":55.41,"y":92.74,"label":"Plunder Port"},
   {"id":"busy","kind":"place","x":73.61,"y":81.53,"label":"Busy Bay"},
+  {"id":"v_rubber","kind":"vault","x":20.72,"y":25.6,"label":"Skarbiec na plaży","note":"Na plaży na południe od dawnego Rubber Resort, niedaleko The Chest. Od 15 listopada stoi tu Friendship Villa i nie wiadomo, czy skarbiec został.","unsure":1},
+  {"id":"v_lagoon","kind":"vault","x":49.6,"y":37.2,"label":"Skarbiec za wodospadem","note":"Za wodospadem na południe od dawnego Loot Lagoon: najłatwiej skoczyć w jego stronę z pirackiego statku. Od 12 listopada stoi tu Buggy's Beachhead i nie wiadomo, czy skarbiec został.","unsure":1},
+  {"id":"v_lantern","kind":"vault","x":30.03,"y":46.76,"label":"Skarbiec przy Lantern Landing","note":"W zboczu wzgórza przy Lantern Landing."},
+  {"id":"v_cavern","kind":"vault","x":45.79,"y":56.79,"label":"Skarbiec przy Cursed Cavern","note":"W kamiennej budowli na zachód od Cursed Cavern, na skraju fioletowego lasu. Wejście jest pod schodami."},
+  {"id":"v_logue","kind":"vault","x":44.3,"y":78.6,"label":"Skarbiec w kanałach","note":"W kanałach pod południową częścią Loguetown. Wejście jest od wody, od południa albo zachodu."},
+  {"id":"v_windmill","kind":"vault","x":13.81,"y":75.25,"label":"Skarbiec przy Windmill Village","note":"Przy klifie na północny zachód od Windmill Village, tuż przy brzegu."},
+  {"id":"v_busy","kind":"vault","x":72.11,"y":86.72,"label":"Skarbiec przy Busy Bay","note":"W klifie na plaży na południe od Busy Bay. Obok są tyrolki, którymi szybko uciekniesz."},
   {"id":"s0","kind":"spot","x":58.06,"y":61.12,"label":"The Salty Skull"},
   {"id":"s1","kind":"spot","x":57.96,"y":83.67,"label":"Henry"},
   {"id":"s2","kind":"spot","x":75.01,"y":81.52,"label":"Baratie"},
@@ -1483,7 +1500,10 @@ const MAP = [
   {"id":"s8","kind":"spot","x":10.63,"y":70.3,"label":"Nothing but Nets"},
   {"id":"s9","kind":"spot","x":13.07,"y":37.17,"label":"Kite's Flight"}
 ];
-const KIND = {boss:'Boss albo postać z duszkami', event:'Finał sezonu', place:'Lokacja', spot:'Punkt orientacyjny'};
+const KIND = {boss:'Boss albo postać z duszkami', event:'Finał sezonu', place:'Lokacja', spot:'Punkt orientacyjny', vault:'Skarbiec'};
+/* Skarbce: położenia z map w dwóch poradnikach z 5 listopada, dwa potwierdzone zdjęciami w Fortnite Wiki. */
+const VAULT_HOW = 'Otwiera go klucz do skarbca (Vault Key), który wypada losowo ze zwykłych skrzyń. Z kluczem mapa w grze pokazuje kłódkę przy najbliższym zamkniętym skarbcu. Wejście jest zwykle za ścianą do rozbicia, przy czerwonej fladze. W środku są rzadkie skrzynie i skrzynia duszków, która daje losowego duszka, niekoniecznie nowego.';
+const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V8a3 3 0 0 0-6 0z"/></svg>';
 let pinSel = null;
 const giverMissing = g => { const f = MSF.find(x => x.key === g.fam); return f.vars.filter(v => g.vars.includes(v.code) && lv(v.key) < 1).map(v => ({f, v})); };
 const renderMapInfo = () => {
@@ -1493,8 +1513,10 @@ const renderMapInfo = () => {
     const g = GIVERS[p.giver], miss = giverMissing(g);
     h = '<p class="k">' + esc(p.label) + '</p><h3>' + esc(g.who) + '</h3><p>' + esc(g.say) + '</p>' +
       (miss.length ? '<p>Brakuje Ci:</p><div class="hits">' + miss.map(x => hit(x)).join('') + '</div>' : '<p>Wszystko stąd jest już w tej kolekcji.</p>');
-  } else h = '<p class="k">' + KIND[p.kind] + '</p><h3>' + esc(p.label) + '</h3>';
+  } else h = '<p class="k">' + KIND[p.kind] + (p.unsure ? ', niepewny' : '') + '</p><h3>' + esc(p.label) + '</h3>';
   if (p.note) h += '<p>' + esc(p.note) + '</p>';
+  if (p.vault) h += '<p><b>Skarbiec:</b> ' + esc(p.vault) + '</p>';
+  if (p.kind === 'vault' || p.vault) h += '<p class="fine">' + esc(VAULT_HOW) + '</p>';
   $('#map-info').innerHTML = h;
 };
 const renderMap = () => {
@@ -1503,9 +1525,10 @@ const renderMap = () => {
     let inner = '', aria = p.label;
     if (p.kind === 'boss') {
       const g = GIVERS[p.giver], n = giverMissing(g).length;
-      inner = '<img src="img/m_' + g.fam + '_b.webp" alt="" width="400" height="400"><b' + (n ? '' : ' class="ok"') + '>' + (n || '✓') + '</b>';
-      aria = p.label + ', ' + g.who + (n ? ', brakuje ' + n : ', komplet');
+      inner = '<img src="img/m_' + g.fam + '_b.webp" alt="" width="400" height="400"><b' + (n ? '' : ' class="ok"') + '>' + (n || '✓') + '</b>' + (p.vault ? '<i class="vb" title="Tu jest skarbiec">' + LOCK + '</i>' : '');
+      aria = p.label + ', ' + g.who + (n ? ', brakuje ' + n : ', komplet') + (p.vault ? ', jest tu skarbiec' : '');
     } else if (p.kind === 'event') { inner = '★'; aria = p.label + ', finał sezonu'; }
+    else if (p.kind === 'vault') { inner = LOCK; aria = p.label + (p.unsure ? ', skarbiec, niepewny' : ', skarbiec'); }
     return '<button type="button" class="pin ' + p.kind + '" data-pin="' + p.id + '" aria-pressed="' + (p.id === pinSel) + '" style="left:' + p.x + '%;top:' + p.y + '%" aria-label="' + esc(aria) + '">' + inner + '<span class="pl" aria-hidden="true">' + esc(p.label) + '</span></button>';
   }).join('');
   renderMapInfo();
