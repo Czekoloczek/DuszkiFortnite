@@ -438,20 +438,44 @@ body.after section.after-only,body.after .toc a.after-only,body.after p.after-on
 @media (max-width:860px){.sum-grid{grid-template-columns:repeat(2,minmax(0,1fr))} .sum-grid .sum-best{grid-column:1/-1}}
 
 /* konto */
-.acct{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
-.acct img{width:24px;height:24px;border-radius:50%;box-shadow:0 0 0 1px var(--surface1)}
-.acct-n{color:var(--text);font-weight:700}
-.acct-s{font-size:13px;font-weight:500;color:var(--subtext)}
-.acct-s.warn{color:var(--warn)}
+.acct{position:relative;display:flex;align-items:center;gap:8px;min-width:0}
+.acct-btn{display:inline-flex;align-items:center;gap:8px;max-width:210px;border:0;border-radius:99px;padding:3px 13px 3px 3px;background:var(--base);box-shadow:inset 0 0 0 1px var(--surface1);color:var(--text);font:600 13.5px var(--body);cursor:pointer}
+.acct-btn:hover,.acct-btn[aria-expanded="true"]{box-shadow:inset 0 0 0 1px var(--overlay)}
+.acct-av{width:28px;height:28px;flex:none;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--surface0);color:var(--text);font:700 13px/1 var(--body)}
+.acct-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:20;min-width:230px;padding:6px;border-radius:14px;background:var(--mantle);box-shadow:0 12px 32px rgba(0,0,0,.45),inset 0 0 0 1px var(--surface1);display:flex;flex-direction:column}
+.acct-menu[hidden]{display:none}
+.acct-who{margin:0 0 4px;padding:8px 10px 10px;font-size:12.5px;font-weight:500;color:var(--subtext);border-bottom:1px solid var(--surface0)}
+.acct-who b{display:block;margin-top:2px;color:var(--text);font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.acct-mi{display:block;width:100%;text-align:left;border:0;background:none;border-radius:9px;padding:9px 10px;color:var(--text);font:600 14px var(--body);cursor:pointer;text-decoration:none}
+.acct-mi:hover{background:var(--base)}
+.acct-s{font-size:13px;font-weight:500;color:var(--subtext);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acct-s.warn{color:var(--warn);max-width:260px}
 .btn.discord{background:#5865f2;color:#fff;padding:7px 14px}
 .btn.discord:hover{background:#4752c4;color:#fff}
+.l-short{display:none}
+@media (max-width:720px){
+  .topbar-in{gap:8px}
+  .top-epic{padding:8px}
+  .top-epic span,.acct-n,.l-long{display:none}
+  .l-short{display:inline}
+  .acct-btn{padding:3px}
+  .acct-s.warn{max-width:34vw}
+  /* Zakładki przewijają się w bok: wygaszenie przy prawej krawędzi pokazuje, że jest ich więcej. */
+  .toc{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+}
 #acct-id{word-break:break-all;margin:0}
 
 /* nawigacja */
 html{scroll-behavior:smooth}
 main section[id]{scroll-margin-top:64px}
-.toc{position:sticky;top:0;z-index:15;background:color-mix(in srgb,var(--crust) 86%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--surface0)}
-.toc-in{max-width:1240px;margin:0 auto;padding:8px 20px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.topbar{position:sticky;top:0;z-index:15;background:color-mix(in srgb,var(--crust) 86%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--surface0)}
+.topbar-in{max-width:1240px;margin:0 auto;padding:8px 20px;display:flex;align-items:center;gap:12px}
+.toc{flex:1;min-width:0}
+.toc-in{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.top-act{flex:none;display:flex;align-items:center;gap:8px}
+.top-act .btn{gap:7px;white-space:nowrap}
+.top-epic svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 .toc-in::-webkit-scrollbar{display:none}
 .toc a{flex:none;padding:7px 14px;border-radius:99px;color:var(--subtext);font-weight:600;font-size:14px;text-decoration:none}
 .toc a:hover{color:var(--text);background:var(--base)}
@@ -648,7 +672,7 @@ main section[id]{scroll-margin-top:64px}
 @media (max-width:1040px){.weeks{grid-template-columns:repeat(3,minmax(0,1fr))} .always{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:860px){.map-grid,.zl-grid{grid-template-columns:1fr} .map{width:100%;max-width:calc(100vh - 90px);max-width:calc(100svh - 90px);margin:0 auto} .map-side{max-height:none} .layers{min-height:0}}
 @media (max-width:640px){.map .pin .pl{display:none} .map.zoomed .pin.place .pl,.map.zoomed .pin.event .pl,.map.zoomed .pin.boss .pl,.map .pin[aria-pressed="true"] .pl{display:block} .pin.vault{width:17px;height:17px;border-radius:5px;box-shadow:0 0 0 1.5px var(--gold),0 3px 8px rgba(0,0,0,.6)} .pin.vault svg{width:10px;height:10px} .pin.extract{width:18px;height:18px} .pin.extract svg{width:11px;height:11px} .pin.npc{width:16px;height:16px} .pin.npc svg{width:9px;height:9px} .zoom button{width:36px;height:36px} .pin.boss .vb{width:15px;height:15px;border-radius:4px;bottom:-4px;left:-6px} .pin.boss .vb svg{width:9px;height:9px} .pin.boss{width:36px;height:36px} .pin.boss b{min-width:18px;height:18px;font-size:11px;top:-5px;right:-7px} .crow{grid-template-columns:minmax(0,1fr) 70px} .crow .track{grid-column:1/-1;grid-row:2}}
-@media (max-width:520px){.always{grid-template-columns:repeat(2,minmax(0,1fr))} .toc-in{padding:8px 12px} .calc-in .seg{width:100%;border-radius:18px} .calc-in .seg button{flex:1 1 auto;padding:8px 6px;font-size:13px;border-radius:14px}}
+@media (max-width:520px){.always{grid-template-columns:repeat(2,minmax(0,1fr))} .topbar-in{padding:8px 12px} .calc-in .seg{width:100%;border-radius:18px} .calc-in .seg button{flex:1 1 auto;padding:8px 6px;font-size:13px;border-radius:14px}}
 
 @media (max-width:1040px){.album{grid-template-columns:1fr}}
 @media (max-width:980px){.odds,.routes{grid-template-columns:repeat(2,minmax(0,1fr))} .meter.wide{grid-column:1/-1}}
@@ -687,14 +711,25 @@ main section[id]{scroll-margin-top:64px}
 <symbol id="i-pin" viewBox="0 0 48 48"><path d="M24 44s13-12.5 13-23a13 13 0 0 0-26 0c0 10.5 13 23 13 23z"/><circle cx="24" cy="21" r="4.5"/></symbol>
 <symbol id="i-swords" viewBox="0 0 48 48"><path d="M8 8l30 30M40 8 10 38M30 40l10-10M18 40 8 30"/></symbol>
 <symbol id="i-heart" viewBox="0 0 48 48"><path d="M24 40C11 31 6 24 6 17a9.5 9.5 0 0 1 18-4 9.5 9.5 0 0 1 18 4c0 7-5 14-18 23z"/></symbol>
+<symbol id="i-dl" viewBox="0 0 48 48"><path d="M24 7v24M14 22l10 10 10-10M8 34v5a2 2 0 0 0 2 2h28a2 2 0 0 0 2-2v-5"/></symbol>
 </defs></svg>
+
+<div class="topbar"><div class="topbar-in">
+  <nav class="toc" aria-label="Sekcje strony"><div class="toc-in">
+  <a href="#podsumowanie" class="after-only">Podsumowanie</a><a href="#plan" class="live">Plan łowów</a><a href="#mapa" class="live">Mapa</a><a href="#zloto">Złote dropy</a><a href="#album">Album</a><a href="#opanowanie" class="live">Opanowanie</a><a href="#statystyki">Statystyki</a><a href="#druzyna">Drużyna</a><a href="#jak">Skąd duszki</a><a href="#zrodla">Źródła</a>
+  </div></nav>
+  <div class="top-act">
+    <button type="button" class="btn top-epic" id="epic-go" data-epic="1" aria-label="Pobierz z Fortnite" title="Pobierz swoją kolekcję z konta Fortnite" hidden><svg aria-hidden="true"><use href="#i-dl"/></svg><span>Pobierz z Fortnite</span></button>
+    <div class="acct" id="acct" hidden></div>
+  </div>
+</div></div>
 
 <header class="hero">
   <canvas id="hero-cv" aria-hidden="true"></canvas>
   <div class="hero-in">
     <div class="hero-main">
       <p class="eyebrow">Fortnite, mini-sezon Treasure Hunters</p>
-      <div class="whobar"><label for="who-sel">Kolekcja</label><select id="who-sel"></select><button type="button" class="linkbtn" data-card="1">Karta do udostępnienia</button><button type="button" class="linkbtn" id="epic-go" data-epic="1" hidden>Pobierz z Fortnite</button><span class="acct" id="acct" hidden></span><p class="whonote" id="who-note" hidden></p></div>
+      <div class="whobar"><label for="who-sel">Kolekcja</label><select id="who-sel"></select><button type="button" class="linkbtn" data-card="1">Karta do udostępnienia</button><p class="whonote" id="who-note" hidden></p></div>
       <h1>Duszkownik</h1>
       <div class="score">
         <p><b class="n-own" id="h-own">12</b><span>z <span id="h-tot">59</span> zebranych</span></p>
@@ -712,9 +747,6 @@ main section[id]{scroll-margin-top:64px}
   </div>
 </header>
 
-<nav class="toc" aria-label="Sekcje strony"><div class="toc-in">
-  <a href="#podsumowanie" class="after-only">Podsumowanie</a><a href="#plan" class="live">Plan łowów</a><a href="#mapa" class="live">Mapa</a><a href="#zloto">Złote dropy</a><a href="#album">Album</a><a href="#opanowanie" class="live">Opanowanie</a><a href="#statystyki">Statystyki</a><a href="#druzyna">Drużyna</a><a href="#jak">Skąd duszki</a><a href="#zrodla">Źródła</a>
-</div></nav>
 
 <main class="wrap">
 
@@ -2258,14 +2290,47 @@ const writeAccCopy = () => {
   if (!ACC.user || !me || me.uid !== ACC.user.id) return;
   try { localStorage.setItem(LS_ME_ACC, JSON.stringify({uid:me.uid, name:me.name, levels:me.levels, gold:me.gold, prog:me.prog, stats:me.stats, updatedAt:new Date().toISOString(), base:ACC.base, seenAt:ACC.seenAt, baseName:ACC.baseName})); } catch (e) {}
 };
+/* Konto w pasku u góry: przycisk logowania albo awatar z nazwą, który otwiera menu (udostępnianie, wylogowanie). */
 const renderAcct = () => {
   const el = $('#acct');
   if (!KONF) { el.hidden = true; return; }
   el.hidden = false;
-  if (ACC.state === 'loading') el.innerHTML = '<span class="acct-s">Łączenie z kontem…</span>';
-  else if (ACC.user) el.innerHTML = (ACC.avatar ? '<img src="' + esc(ACC.avatar) + '" alt="" width="24" height="24" referrerpolicy="no-referrer">' : '') + '<span class="acct-n">' + esc(ACC.name) + '</span><button type="button" class="linkbtn" data-logout="1">Wyloguj</button>';
-  else el.innerHTML = (ACC.pb ? '<button type="button" class="btn discord" data-login="1">Zaloguj przez Discord</button>' : '') + (ACC.msg ? '<span class="acct-s warn">' + esc(ACC.msg) + '</span>' : '');
+  let h;
+  if (ACC.state === 'loading') h = '<span class="acct-s">Łączenie z kontem…</span>';
+  else if (ACC.user) {
+    const av = ACC.avatar ? '<img class="acct-av" src="' + esc(ACC.avatar) + '" alt="" width="28" height="28" referrerpolicy="no-referrer">' : '<span class="acct-av" aria-hidden="true">' + esc((Array.from(ACC.name)[0] || '?').toUpperCase()) + '</span>';
+    h = '<button type="button" class="acct-btn" data-acctmenu="1" aria-expanded="false" aria-controls="acct-menu" aria-label="Konto Discord: ' + esc(ACC.name) + '">' + av + '<span class="acct-n">' + esc(ACC.name) + '</span></button>' +
+      '<div class="acct-menu" id="acct-menu" hidden><p class="acct-who">Konto Discord<b>' + esc(ACC.name) + '</b></p>' +
+      (isOwnerAcc() ? '' : '<button type="button" class="acct-mi" data-acctshare="1">Udostępnianie i nick</button>') + '<button type="button" class="acct-mi" data-logout="1">Wyloguj</button></div>';
+  }
+  else h = (ACC.pb ? '<button type="button" class="btn discord" data-login="1"' + (ACC.msg ? ' title="' + esc(ACC.msg) + '"' : '') + '><span class="l-long">Zaloguj przez Discord</span><span class="l-short">Zaloguj</span></button>' : '') +
+    (ACC.msg ? '<span class="acct-s warn" role="status" title="' + esc(ACC.msg) + '">' + esc(ACC.msg) + '</span>' : '');
+  if (el.dataset.h === h) return;
+  el.dataset.h = h; el.innerHTML = h;
 };
+const acctMenu = open => {
+  const b = document.querySelector('#acct [data-acctmenu]'), m = $('#acct-menu');
+  if (!b || !m || m.hidden === !open) return;
+  m.hidden = !open; b.setAttribute('aria-expanded', String(open));
+  if (open) { const f = m.querySelector('button'); if (f) f.focus(); }
+};
+$('#acct').addEventListener('click', e => {
+  const b = e.target.closest('[data-acctmenu]');
+  if (b) { acctMenu(b.getAttribute('aria-expanded') !== 'true'); return; }
+  if (e.target.closest('[data-acctshare]')) {
+    acctMenu(false);
+    if (!isOwnerAcc() && VIEW.who !== 'me') switchTo('me');
+    $('#druzyna').scrollIntoView();
+    const c = $('#share-on'); if (c && !c.closest('[hidden]')) c.focus({preventScroll:true});
+  }
+});
+$('#acct').addEventListener('focusout', e => { if (!e.relatedTarget || !$('#acct').contains(e.relatedTarget)) acctMenu(false); });
+document.addEventListener('click', e => { if (!e.target.closest('#acct')) acctMenu(false); });
+document.addEventListener('keydown', e => {
+  const m = $('#acct-menu');
+  if (e.key !== 'Escape' || !m || m.hidden) return;
+  acctMenu(false); const b = document.querySelector('#acct [data-acctmenu]'); if (b) b.focus();
+});
 /* Czy serwer zna pola do dodawania po nicku: starszy pomija nieznane pola w odpowiedzi. Bez nich pole „Dodaj znajomego” przyjmuje tylko linki. */
 const nickCap = rec => { const ok = !!rec && 'szukaj' in rec; if (rec && ACC.nickOff === ok) { ACC.nickOff = !ok; renderSqLabel(); } return ok; };
 /* Odczyt wiersza: {ok:false} przy błędzie, {ok:true, data} gdy się udało (data = null, gdy wiersza nie ma).
@@ -2596,7 +2661,8 @@ const renderWho = () => {
   } else note.hidden = true;
   note.classList.toggle('start', VIEW.who === 'me' && !note.hidden);
   document.querySelector('.whobar [data-card]').hidden = albumEmpty(curState() || cleanState({}));
-  $('#epic-go').hidden = !epicOk() || (VIEW.who === 'me' && !note.hidden);
+  /* Przycisk w pasku jest zawsze, gdy serwer umie pobierać z Fortnite; przy cudzej kolekcji najpierw przełącza na własną. */
+  $('#epic-go').hidden = !EPIC.on;
   $('#st-epic').hidden = !epicOk();
 };
 const members = () => {
@@ -2864,7 +2930,7 @@ document.addEventListener('click', e => {
   if (t.closest('[data-eretry]')) { epicStart(); return; }
   if (t.closest('[data-ecopy]')) { epicCopy(); return; }
   const eg = t.closest('[data-epic]');
-  if (eg) { epicOpen(eg); return; }
+  if (eg) { if (EPIC.on && !epicOk()) switchTo('me'); epicOpen(eg); return; }
   const st = t.closest('.st');
   if (st) {
     const k = st.dataset.k, l = lv(k);

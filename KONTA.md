@@ -1,6 +1,6 @@
 # Konta przez Discord
 
-Strona działa bez kont. Po ich włączeniu w nagłówku pojawia się przycisk **Zaloguj przez Discord**:
+Strona działa bez kont. Po ich włączeniu w pasku u góry strony, obok zakładek, pojawia się przycisk **Zaloguj przez Discord**. Po zalogowaniu jest tam awatar z nazwą, a pod nim menu z ustawieniami udostępniania i wylogowaniem.
 
 - Kolekcja zalogowanej osoby jest taka sama na każdym urządzeniu.
 - Kolekcja jest od razu udostępniona: link do niej (`#u=…`) pokazuje zawsze jej aktualny stan, a znajomi mogą dodać ją do drużyny, wpisując nick właściciela. Właściciel może to wyłączyć w sekcji **Drużyna**.
@@ -108,7 +108,7 @@ Przebieg:
 
    Resztę pliku, np. zmieniony port, zostaw bez zmian. PocketBase sam szuka tych plików w `/pb/pb_hooks`, obok `/pb/pb_data`.
 3. Uruchom `docker compose up -d`.
-4. Sprawdź działanie poleceniem `curl https://pb.pierdolnik.xyz/api/duszki/epic`. Powinno zwrócić `{"ok":true,…}`. Po odświeżeniu strony przycisk jest obok wyboru kolekcji i w sekcji „Statystyki”.
+4. Sprawdź działanie poleceniem `curl https://pb.pierdolnik.xyz/api/duszki/epic`. Powinno zwrócić `{"ok":true,…}`. Po odświeżeniu strony przycisk jest w pasku u góry strony i w sekcji „Statystyki”.
 5. Zalecane: ustaw prawdziwy adres IP odwiedzających. Bez tego serwer widzi wszystkich pod adresem reverse proxy, a limit 20 prób na 10 minut obejmuje wszystkich razem.
    1. W panelu otwórz **Settings → Application → IP proxy headers**.
    2. W polu **Trusted IP proxy headers** wpisz `X-Forwarded-For` i zapisz. Caddy wysyła ten nagłówek sam, a nginx po dodaniu `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`.
