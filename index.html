@@ -573,6 +573,7 @@ main section[id]{scroll-margin-top:64px}
 .calc{margin-top:14px}
 .calc-in{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
 .calc-in label{font-weight:700;font-size:15px}
+.calc-q{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px} .calc-q .linkbtn{margin-left:0}
 .calc-in input[type=range]{flex:1 1 180px;min-width:140px;accent-color:var(--mythic)}
 .calc-in output{min-width:3.4ch;font:400 26px/1 var(--display);color:var(--mythic);padding-top:.1em}
 .cr{display:flex;flex-direction:column;gap:10px}
@@ -778,7 +779,7 @@ main section[id]{scroll-margin-top:64px}
   <p class="fine live">Szanse podał Epic Games, za Fortnite Wiki. W ostatnich Treasure Hours (5 grudnia, 17:20–19:20) Epic podbija Pirate Shop Access 10 razy, złote stroje 20 razy (10 razy z Treasure Hours i 2 razy ze Złotego Tygodnia) i auta ze złotą naklejką 10 razy. Pozostałe nagrody zostają bez zmian. Dla porównania w złotych Treasure Hours 28 listopada złoty strój miał 1 na 104 167. Od 19:20 skrzynie mają mocno podbite szanse na wszystkie nagrody, których nie masz, ale dokładnych wartości nie podano.</p>
   <div class="panel calc live">
     <div class="calc-in">
-      <label for="zl-n">Ile skrzyń otworzysz?</label>
+      <span class="calc-q"><label for="zl-n">Ile skrzyń otworzysz?</label><button type="button" class="linkbtn" id="zl-mine" title="Suma zwykłych, rzadkich i skrzyń duszków z liczników w sekcji Statystyki" hidden></button></span>
       <input type="range" id="zl-n" min="10" max="2000" step="10" value="300">
       <output id="zl-n-out" for="zl-n">300</output>
       <div class="seg" id="zl-mode" role="group" aria-label="Kiedy otwierasz skrzynie">
@@ -2055,9 +2056,12 @@ const renderDay = () => {
 };
 const goldHave = cat => GOLD_ITEMS.filter(g => g.c === cat && gold[g.k]).length;
 const goldAll = cat => GOLD_ITEMS.filter(g => g.c === cat).length;
+/* Dokładna liczba z przycisku „Ustaw na otwarte”. Suwak ma krok 10, więc pokazuje najbliższą wartość. Ruch suwaka ją kasuje. */
+let zN = 0;
 const renderCalc = () => {
-  const n = Number($('#zl-n').value);
+  const inp = $('#zl-n'), n = zN || Number(inp.value);
   $('#zl-n-out').textContent = num(n);
+  inp.setAttribute('aria-valuetext', num(n));
   document.querySelectorAll('#zl-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.zmode === zMode));
   $('#zl-out').innerHTML = TREASURE.map(r => {
     const one = (zMode === 'gw' && r.gw) || (zMode === 'th' && r.th) || r.p, q = 1 - Math.pow(1 - 1 / one, n), half = Math.ceil(Math.log(0.5) / Math.log(1 - 1 / one));
@@ -2092,7 +2096,13 @@ const renderGoldSprites = () => {
   $('#gold-sprites').innerHTML = '<h3>Złote duszki w tej kolekcji</h3><div class="gold-prog"><b>' + (goldv.length - miss.length) + '</b><span>z ' + goldv.length + ' złotych wariantów</span></div>' +
     (miss.length ? '<p>Brakuje. Procent to udział w zakopanej skrzyni Gold:</p><div class="hits">' + miss.map(x => hit(x, share(x) ? pct1(share(x)) : 'poza pulą')).join('') + '</div>' : '<p>Komplet złotych wariantów.</p>');
 };
-$('#zl-n').addEventListener('input', renderCalc);
+$('#zl-n').addEventListener('input', () => { zN = 0; renderCalc(); });
+$('#zl-mine').addEventListener('click', () => {
+  const t = chestsOf(statsOf(curState()));
+  if (!t) return;
+  zN = t; $('#zl-n').value = t;
+  renderCalc();
+});
 renderGoldAll(); renderDay();
 if ('IntersectionObserver' in window) {
   const links = [...document.querySelectorAll('.toc a')], tin = document.querySelector('.toc-in');
@@ -2590,7 +2600,9 @@ const renderStatsIn = () => {
       (epicOk() ? ' Liczniki i mecze możesz też pobrać z konta Fortnite.' : ' Meczów zakładka Treasure Hunt nie pokazuje: wpisz je, jeśli znasz je z innej strony, a pojawi się średnia na mecz.');
 };
 const renderStatsOut = () => {
-  const s = statsOf(curState()), t = chestsOf(s), m = s.m || 0;
+  const s = statsOf(curState()), t = chestsOf(s), m = s.m || 0, zb = $('#zl-mine');
+  zb.hidden = !t;
+  if (t) zb.textContent = 'Ustaw na otwarte (' + num(t) + ')';
   const kpi = (label, v, sub, cls) => '<div class="kpi' + (cls ? ' ' + cls : '') + '"><span>' + label + '</span><b>' + v + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
   $('#st-out').innerHTML = t || m ? '<div class="kpis">' +
       kpi('Otwarte skrzynie', num(t), m && t ? dec(t / m, 1) + ' na mecz' : 'zwykłe, rzadkie i skrzynie duszków razem', 'main') + '<div class="kpi-row">' +
