@@ -12,7 +12,7 @@
  *     skrzynie w zakładce Treasure Hunt, a ze statystyk liczbę meczów od początku mini-sezonu. Potem od razu zamyka obie sesje Epic.
  *
  * Tokeny Epic nigdy nie wychodzą z serwera i nie są nigdzie zapisywane. Przeglądarka dostaje tylko nazwę konta, listę duszków,
- * liczniki misji ze skrzyniami i liczbę meczów.
+ * liczniki misji (ze skrzyniami w całości, pozostałe w skrócie), liczbę meczów i krótkie opisy błędów Epic (krok, kod HTTP, kod błędu).
  */
 
 const ACCOUNT = $os.getenv("DUSZKI_EPIC_ACCOUNT") || "https://account-public-service-prod.ol.epicgames.com";
@@ -102,46 +102,63 @@ function inventory(eos, accountId) {
   return r.data.inventory || [];
 }
 
-/* Misje z profilu gry (athena), w których jest mowa o skrzyniach. Z takich misji gra liczy skrzynie w zakładce Treasure Hunt
- * (zwykłe do 1000, rzadkie i skrzynie duszków do 100). Epic nie podaje ich nazw w czytelnej formie, więc wracają wszystkie pasujące
- * z licznikami celów, a którą jest która, rozpoznaje strona. Błąd tu nie przerywa pobierania duszków: wtedy wraca null. */
-function chestQuests(tok, accountId) {
+/* Misje z profilu gry (athena), w których jest mowa o skrzyniach: w nazwie misji, jej celów albo paczki misji (challenge bundle).
+ * Z takich misji gra liczy skrzynie w zakładce Treasure Hunt (zwykłe do 1000, rzadkie i skrzynie duszków do 100). Epic nie podaje ich nazw
+ * w czytelnej formie (Treasure Hunt ma w plikach gry nazwę „Delilah”), więc wracają wszystkie pasujące z licznikami celów, a którą jest która, rozpoznaje strona. Pozostałe misje z licznikami
+ * wracają w skrócie (other), żeby dało się sprawdzić, czy strona dobrze rozpoznaje liczniki. Błąd tu nie przerywa pobierania duszków:
+ * wtedy wraca null, a krótki opis błędu trafia do diag. */
+function chestQuests(tok, accountId, diag) {
   let r;
   try {
     r = call("POST", MCP + "/fortnite/api/game/v2/profile/" + encodeURIComponent(accountId) + "/client/QueryProfile?profileId=athena&rvn=-1",
       {"Authorization": "bearer " + tok.access_token, "Content-Type": "application/json"}, "{}");
-  } catch (err) { return null; }
+  } catch (err) { if (diag) diag.push("misje: " + ((err && err.detail) || "brak połączenia")); return null; }
   const ch = r.data && r.data.profileChanges, prof = ch && ch[0] && ch[0].profile;
-  if (r.status !== 200 || !prof) { epicFail("misje", r); return null; }
-  const items = prof.items || {}, out = [];
+  if (r.status !== 200 || !prof) { const f = epicFail("misje", r); if (diag) diag.push(f.detail); return null; }
+  const items = prof.items || {}, bundles = {}, out = [], other = [];
+  let n = 0, cut = 0;
+  Object.keys(items).forEach(id => {
+    const t = String((items[id] || {}).templateId || "");
+    if (/^challengebundle:/i.test(t)) bundles[id] = t.slice(16, 116);
+  });
   Object.keys(items).forEach(id => {
     const it = items[id] || {}, t = String(it.templateId || "");
-    if (!/^quest:/i.test(t) || out.length >= 80) return;
+    if (!/^quest:/i.test(t)) return;
+    n++;
     const a = it.attributes || {}, c = {};
     Object.keys(a).forEach(k => {
-      const n = Math.floor(Number(a[k]));
-      if (/^completion_/i.test(k) && isFinite(n) && n >= 0 && Object.keys(c).length < 8) c[k.slice(11, 91)] = Math.min(n, 999999);
+      const v = Math.floor(Number(a[k]));
+      if (/^completion_/i.test(k) && isFinite(v) && v >= 0 && Object.keys(c).length < 8) c[k.slice(11, 91)] = Math.min(v, 999999);
     });
-    if (Object.keys(c).length && /chest|treasure|relic|booty|pirate|container/i.test(t + " " + Object.keys(c).join(" ")))
-      out.push({t: t.slice(6, 106), s: String(a.quest_state || "").slice(0, 16), c: c});
+    if (!Object.keys(c).length) return;
+    const b = bundles[String(a.challenge_bundle_id || "")] || "";
+    if (/chest|treasure|relic|booty|pirate|container|loot|delilah/i.test(t + " " + b + " " + Object.keys(c).join(" "))) {
+      if (out.length < 120) out.push({t: t.slice(6, 106), b: b, s: String(a.quest_state || "").slice(0, 16), c: c});
+    } else if (other.length < 400) {
+      other.push(t.slice(6, 106) + (b ? " [" + b + "]" : "") + " " + Math.max.apply(null, Object.keys(c).map(k => c[k])));
+    } else cut++;
   });
-  return out;
+  if (!out.length && diag) diag.push("misje: " + n + " misji w profilu, żadna ze skrzyniami");
+  if (cut && diag) diag.push("misje: lista pozostałych ucięta, pominięto " + cut);
+  return {list: out, other: other};
 }
 
 /* Mecze Battle Royale od początku mini-sezonu ze statystyk gry: suma wszystkich trybów i sterowań. Gdy Epic ich nie poda
- * (np. statystyki ukryte w ustawieniach konta), wraca null. */
-function matches(tok, accountId) {
+ * (np. statystyki ukryte w ustawieniach konta), wraca null, a krótki opis trafia do diag. */
+function matches(tok, accountId, diag) {
   let r;
   try {
     r = call("GET", STATS + "/statsproxy/api/statsv2/account/" + encodeURIComponent(accountId) + "?startTime=" + SEASON_START + "&endTime=" + Math.floor(Date.now() / 1000),
       {"Authorization": "bearer " + tok.access_token});
-  } catch (err) { return null; }
-  if (r.status !== 200 || !r.data || !r.data.stats) { epicFail("statystyki", r); return null; }
+  } catch (err) { if (diag) diag.push("statystyki: " + ((err && err.detail) || "brak połączenia")); return null; }
+  if (r.status !== 200 || !r.data || !r.data.stats) { const f = epicFail("statystyki", r); if (diag) diag.push(f.detail); return null; }
   let n = 0, seen = false;
-  Object.keys(r.data.stats).forEach(k => {
+  const keys = Object.keys(r.data.stats);
+  keys.forEach(k => {
     const v = Math.floor(Number(r.data.stats[k]));
     if (/^br_matchesplayed_/i.test(k) && isFinite(v) && v > 0) { n += v; seen = true; }
   });
+  if (!seen && diag) diag.push("statystyki: brak pól br_matchesplayed_* wśród " + keys.length);
   return seen ? Math.min(n, 999999) : null;
 }
 
@@ -248,8 +265,10 @@ function poll(e) {
     sw = t.data;
     pc = exchangeTo(sw, PC);
     const eos = eosToken(pc);
-    const acc = sw.account_id || pc.account_id, mods = pack(inventory(eos, acc));
-    return e.json(200, {state: "done", name: String(sw.displayName || pc.displayName || "").slice(0, 64), mods: mods, quests: chestQuests(pc, acc), matches: matches(pc, acc)});
+    const acc = sw.account_id || pc.account_id, mods = pack(inventory(eos, acc)), diag = [];
+    const q = chestQuests(pc, acc, diag), m = matches(pc, acc, diag);
+    return e.json(200, {state: "done", name: String(sw.displayName || pc.displayName || "").slice(0, 64), mods: mods,
+      quests: q ? q.list : null, qx: q ? q.other : null, matches: m, diag: diag.map(d => String(d).slice(0, 200))});
   } catch (f) {
     if (f instanceof Fail) return send(e, f);
     throw f;

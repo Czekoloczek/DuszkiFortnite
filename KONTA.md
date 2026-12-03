@@ -131,8 +131,8 @@ Wyłączenie: usuń oba pliki z `pb_hooks`. PocketBase sam się przeładuje, a p
   - Liczniki skrzyń: bierze je z misji Treasure Hunt. Gra liczy je tylko do ostatniego etapu: zwykłe do 1000, rzadkie i skrzynie duszków do 100. Strona nigdy nie zmniejsza liczników, więc wpisane ręcznie większe liczby zostają.
   - Mecze: Epic czasem nie podaje ich liczby, np. przy ukrytych statystykach konta.
   - Złotych nagród Epic nie podaje, więc dalej zaznacza się je ręcznie.
-- **Sprawdź liczniki po pierwszym pobraniu:** Epic nie podaje czytelnych nazw misji, a strona rozpoznaje je po nazwach wewnętrznych. Porównaj liczby z zakładką Treasure Hunt w grze. W podglądzie rozwiń „Misje ze skrzyniami z konta”, a zobaczysz, z czego je wzięła.
-- **Błędy Epic** są w logach PocketBase (`docker compose logs pocketbase`): krok i kod błędu, bez tokenów.
+- **Sprawdź liczniki po pierwszym pobraniu:** Epic nie podaje czytelnych nazw misji, a strona rozpoznaje je po nazwach wewnętrznych. Porównaj liczby z zakładką Treasure Hunt w grze. W podglądzie rozwiń „Misje ze skrzyniami z konta”, a zobaczysz, z czego je wzięła. Jeśli się nie zgadzają, kliknij „Kopiuj dane misji”: tekst zawiera wszystkie misje z licznikami (bez nazwy konta) i pozwala poprawić rozpoznawanie.
+- **Błędy Epic:** okno pobierania pokazuje je jako „Szczegóły” albo „Uwagi serwera”: krok, kod HTTP i kod błędu Epic, bez tokenów. Te same wpisy są w panelu PocketBase w zakładce **Logs**. W `docker compose logs` ich nie ma.
 - **Aktualizacja pobierania z Fortnite:** gdy w repozytorium zmienią się pliki w `pocketbase/pb_hooks`, pobierz oba pliki jeszcze raz poleceniami z kroku 8. PocketBase sam się przeładuje.
 - **Aktualizacje PocketBase:** wersja jest przypięta w `pocketbase/Dockerfile` (`PB_VERSION`). PocketBase jest jeszcze przed wersją 1.0, więc przed podbiciem przeczytaj [listę zmian](https://github.com/pocketbase/pocketbase/releases), zrób kopię `pb_data`, a potem uruchom `docker compose up -d --build`.
 - **Usunięcie konta:** w panelu usuń konto z kolekcji `users`. Jego kolekcja zniknie razem z nim.
