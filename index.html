@@ -399,6 +399,7 @@ table{border-collapse:collapse;width:100%}
 .tr-ppl{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0;padding:0;list-style:none;font-size:13.5px;color:var(--subtext)}
 .tr-ppl b{color:var(--text)}
 .tr-plan{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.tr-ppl:empty,.tr-plan:empty{display:none}
 .tr-m > b{display:block;margin:0 0 6px;font-size:12.5px;color:var(--subtext);text-transform:uppercase;letter-spacing:.05em}
 .tr-m ul{display:grid;gap:6px;margin:0;padding:0;list-style:none}
 .tr-t{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;padding:6px 10px 6px 6px;border-radius:12px;background:var(--base);box-shadow:inset 0 0 0 1px var(--surface0);font-size:13.5px;min-width:0}
@@ -500,6 +501,15 @@ main section[id]{scroll-margin-top:64px}
 .top-act{flex:none;display:flex;align-items:center;gap:8px}
 .top-act .btn{gap:7px;white-space:nowrap}
 .top-epic svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+/* Czyją kolekcję widać: przełącznik zawsze pod ręką w pasku, ten sam co na górze strony. */
+.top-who{position:relative;display:flex;align-items:center;min-width:0}
+.top-who[hidden]{display:none}
+.top-who svg{position:absolute;left:11px;top:50%;width:17px;height:17px;margin-top:-8.5px;fill:none;stroke:var(--subtext);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.top-who select{font:600 13.5px var(--body);color:var(--text);background:var(--base);border:0;box-shadow:inset 0 0 0 1px var(--surface1);border-radius:99px;padding:8px 12px 8px 35px;max-width:210px;cursor:pointer;text-overflow:ellipsis}
+.top-who select:hover{box-shadow:inset 0 0 0 1px var(--overlay)}
+.top-who.other select{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--mythic) 65%,var(--surface1))}
+.top-who.other svg{stroke:var(--mythic)}
+@media (max-width:720px){.top-who select{max-width:31vw;padding:8px 6px 8px 31px} .top-who svg{left:9px}}
 .toc-in::-webkit-scrollbar{display:none}
 .toc a{flex:none;padding:7px 14px;border-radius:99px;color:var(--subtext);font-weight:600;font-size:14px;text-decoration:none}
 .toc a:hover{color:var(--text);background:var(--base)}
@@ -734,6 +744,7 @@ main section[id]{scroll-margin-top:64px}
 <symbol id="i-crown" viewBox="0 0 48 48"><path d="M9 33 6 14l10 8 8-12 8 12 10-8-3 19zM10 40h28"/></symbol>
 <symbol id="i-pin" viewBox="0 0 48 48"><path d="M24 44s13-12.5 13-23a13 13 0 0 0-26 0c0 10.5 13 23 13 23z"/><circle cx="24" cy="21" r="4.5"/></symbol>
 <symbol id="i-swords" viewBox="0 0 48 48"><path d="M8 8l30 30M40 8 10 38M30 40l10-10M18 40 8 30"/></symbol>
+<symbol id="i-ppl" viewBox="0 0 48 48"><circle cx="18" cy="16" r="7"/><path d="M5 40c0-7.7 5.8-13 13-13s13 5.3 13 13M31.5 9.4A7 7 0 1 1 34 23M36.5 27.6C41 29.4 43 33.8 43 40"/></symbol>
 <symbol id="i-heart" viewBox="0 0 48 48"><path d="M24 40C11 31 6 24 6 17a9.5 9.5 0 0 1 18-4 9.5 9.5 0 0 1 18 4c0 7-5 14-18 23z"/></symbol>
 <symbol id="i-dl" viewBox="0 0 48 48"><path d="M24 7v24M14 22l10 10 10-10M8 34v5a2 2 0 0 0 2 2h28a2 2 0 0 0 2-2v-5"/></symbol>
 </defs></svg>
@@ -743,6 +754,7 @@ main section[id]{scroll-margin-top:64px}
   <a href="#podsumowanie" class="after-only">Podsumowanie</a><a href="#plan" class="live">Plan łowów</a><a href="#mapa" class="live">Mapa</a><a href="#zloto">Złote dropy</a><a href="#album">Album</a><a href="#opanowanie" class="live">Opanowanie</a><a href="#statystyki">Statystyki</a><a href="#druzyna">Drużyna</a><a href="#jak">Skąd duszki</a><a href="#zrodla">Źródła</a>
   </div></nav>
   <div class="top-act">
+    <div class="top-who" id="top-who" hidden><svg aria-hidden="true"><use href="#i-ppl"/></svg><select id="who-top" aria-label="Kolekcja" title="Czyją kolekcję widzisz"></select></div>
     <button type="button" class="btn top-epic" id="epic-go" data-epic="1" aria-label="Pobierz z Fortnite" title="Pobierz swoją kolekcję z konta Fortnite" hidden><svg aria-hidden="true"><use href="#i-dl"/></svg><span>Pobierz z Fortnite</span></button>
     <div class="acct" id="acct" hidden></div>
   </div>
@@ -1006,10 +1018,10 @@ main section[id]{scroll-margin-top:64px}
   </div>
   <div class="tablewrap sq-wrap"><table class="sq" id="sq-table"></table></div>
   <p class="fine" id="sq-sum"></p>
-  <div class="panel tr" id="tr" hidden>
+  <div class="panel tr" id="tr">
     <div class="tr-h"><h3>Wymiany w drużynie</h3><button type="button" class="btn ghost" id="tr-copy">Kopiuj plan</button></div>
     <p>Plan na kolejne mecze: kto komu oddaje którego duszka, żeby każdy dostał jak najwięcej brakujących w jak najmniejszej liczbie meczów. Najpierw najrzadsze. Gdy kilka osób ma tego samego duszka, oddaje ten, kto go opanował, bo odzyska go za pół ceny.</p>
-    <fieldset class="tr-who"><legend>Kto gra razem w meczu (najwyżej 4 osoby)</legend><div class="tr-who" id="tr-who"></div></fieldset>
+    <fieldset class="tr-who" id="tr-whof"><legend>Kto gra razem w meczu (najwyżej 4 osoby)</legend><div class="tr-who" id="tr-who"></div></fieldset>
     <p class="tr-sum" id="tr-sum" role="status"></p>
     <ul class="tr-ppl" id="tr-ppl"></ul>
     <ol class="tr-plan" id="tr-plan"></ol>
@@ -2685,13 +2697,28 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', () => { if (ACC.saving && ACC.ready && !ACC.busy) { clearTimeout(ACC.timer); acctFlush(); } });
 
 /* Przełącznik kolekcji i drużyna. */
+const sqName = q => (q.uid && ACC.live[q.uid] && ACC.live[q.uid].name) || q.name;
 const renderWho = () => {
   const opts = hasSite() ? [['owner', OWNER_NAME + (isOwnerAcc() ? ' (strona, Twoje konto)' : ' (strona)')]] : [];
   if (!isOwnerAcc()) opts.push(['me', me ? (hasSite() ? 'Moja: ' + (me.name || 'bez nazwy') : 'Moja kolekcja' + (me.name ? ': ' + me.name : '')) + (me.uid ? ' (konto)' : '') : 'Moja kolekcja (zacznij)']);
-  squad.forEach(q => opts.push(['f:' + q.id, 'Znajomy: ' + q.name]));
-  if (LINKVIEW && !LINKVIEW.id) opts.push(['link', 'Z linku: ' + LINKVIEW.name]);
+  /* Krótsze nazwy do paska u góry ekranu: tam jest mało miejsca. */
+  const short = hasSite() ? [OWNER_NAME] : [];
+  if (!isOwnerAcc()) short.push('Moja kolekcja');
+  squad.forEach(q => { const n = sqName(q); opts.push(['f:' + q.id, 'Znajomy: ' + n]); short.push(n); });
+  if (LINKVIEW && !LINKVIEW.id) { opts.push(['link', 'Z linku: ' + LINKVIEW.name]); short.push(LINKVIEW.name + ' (z linku)'); }
   const cur = VIEW.who === 'friend' ? (VIEW.id ? 'f:' + VIEW.id : 'link') : VIEW.who;
-  $('#who-sel').innerHTML = opts.map(o => '<option value="' + esc(o[0]) + '"' + (o[0] === cur ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('');
+  /* Listę przebudowuje tylko zmiana, żeby wczytanie kolekcji w tle nie zamykało otwartej listy. Wybór zawsze ustawia się na bieżącą kolekcję. */
+  const fill = (el, names) => {
+    const h = opts.map((o, i) => '<option value="' + esc(o[0]) + '">' + esc(names[i]) + '</option>').join('');
+    if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
+    el.selectedIndex = Math.max(0, opts.findIndex(o => o[0] === cur));
+  };
+  fill($('#who-sel'), opts.map(o => o[1]));
+  fill($('#who-top'), short);
+  $('#top-who').hidden = opts.length < 2;
+  /* Cudza kolekcja: obwódka przypomina, że to podgląd, a nie Twoja. */
+  $('#top-who').classList.toggle('other', VIEW.who === 'friend');
+  $('#who-top').title = VIEW.who === 'friend' ? 'Oglądasz kolekcję: ' + VIEW.name : 'Czyją kolekcję widzisz';
   const note = $('#who-note');
   if (VIEW.who === 'friend') {
     note.hidden = false;
@@ -2780,6 +2807,16 @@ const tradePlanMemo = ps => {
 };
 let trOn = null, trSeen = new Set(), trText = '';
 const renderTrades = list => {
+  /* Bez co najmniej dwóch kolekcji panel zostaje i mówi, co zrobić, żeby plan się pojawił. */
+  $('#tr-whof').hidden = list.length < 2;
+  if (list.length < 2) {
+    trText = ''; $('#tr-copy').hidden = true; $('#tr-ppl').innerHTML = ''; $('#tr-plan').innerHTML = ''; $('#tr-plan2').innerHTML = ''; $('#tr-more').hidden = true;
+    const add = sqNickOn() ? 'wpisz wyżej nick znajomego albo wklej link do jego kolekcji' : 'wklej wyżej link do kolekcji znajomego';
+    const mine = list.length && (list[0].id === 'me' || (list[0].id === 'owner' && isOwnerAcc()));
+    $('#tr-sum').innerHTML = 'Plan pojawi się, gdy w drużynie będą co najmniej dwie kolekcje. ' + (mine ? 'Twoja już jest, więc ' + add + '.' : list.length ? 'Zacznij własną kolekcję (zaznacz duszki w albumie albo pobierz je z Fortnite) albo ' + add + '.' : 'Zacznij własną kolekcję i ' + add + '.') +
+      ' <button type="button" class="linkbtn" data-sqfocus="1">Dodaj znajomego</button>';
+    return;
+  }
   if (!trOn) trOn = new Set();
   list.forEach(m => { if (!trSeen.has(m.id)) { trSeen.add(m.id); if (trOn.size < 4) trOn.add(m.id); } });
   for (const id of [...trOn]) if (!list.some(m => m.id === id)) trOn.delete(id);
@@ -2838,8 +2875,7 @@ const renderSquadTable = () => {
   /* Jedna kolekcja to nie porównanie: zamiast długiej tabeli z jedną kolumną krótka wskazówka. */
   const solo = list.length < 2;
   $('#sq-table').parentElement.hidden = solo;
-  $('#tr').hidden = solo;
-  if (!solo) renderTrades(list);
+  renderTrades(list);
   if (solo) { $('#sq-table').innerHTML = ''; $('#sq-sum').textContent = 'W drużynie jest na razie ' + (list.length ? 'tylko jedna kolekcja' : 'pusto') + '. Wklej wyżej link od znajomego, a pojawi się tu tabela: kto ma które warianty i złote nagrody.'; return; }
   $('#sq-table').innerHTML = head + body + goldBody;
   $('#sq-sum').textContent = 'Razem w tym zestawieniu: ' + any + ' z 59 wariantów i ' + anyGold + ' z ' + GOLD_ITEMS.length + ' złotych nagród ma co najmniej jedna osoba.' + (list.length < 2 ? (isOwnerAcc() || !hasSite() ? ' Dodaj znajomego, żeby porównać.' : ' Dodaj znajomego albo zacznij własną kolekcję, żeby porównać.') : '');
@@ -2964,6 +3000,7 @@ const addFriend = lk => {
   return q;
 };
 $('#who-sel').addEventListener('change', e => switchTo(e.target.value));
+$('#who-top').addEventListener('change', e => switchTo(e.target.value));
 $('#share-on').addEventListener('change', e => setShare(e.target.checked));
 $('#find-on').addEventListener('change', e => setFind(e.target.checked));
 $('#me-name').addEventListener('input', e => { if (VIEW.who !== 'me') return; me.name = cut32(e.target.value); saveMe(); renderWho(); renderSquadTable(); renderSummary(); renderFindLabel(); });
@@ -3092,6 +3129,7 @@ document.addEventListener('click', e => {
   if (t.closest('[data-close]')) { closeModal(); return; }
   const gtb = t.closest('.gt');
   if (gtb) { setGold(gtb.dataset.g, gtb.getAttribute('aria-pressed') !== 'true'); const again = document.querySelector('.gt[data-g="' + gtb.dataset.g + '"]'); if (again) again.focus(); return; }
+  if (t.closest('[data-sqfocus]')) { const i = $('#sq-link'); i.scrollIntoView({block:'center'}); i.focus({preventScroll:true}); return; }
   const wb = t.closest('[data-who]');
   if (wb) { const inTable = !!wb.closest('#sq-table'); switchTo(wb.dataset.who); const f = inTable ? document.querySelector('#sq-table th[data-cur="true"]') : $('#who-sel'); if (f) f.focus(); return; }
   const sd = t.closest('[data-sqdel]');
