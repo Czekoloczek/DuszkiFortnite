@@ -226,6 +226,15 @@ input::placeholder{color:var(--overlay)}
 
 /* tabela */
 .tablewrap{overflow-x:auto;margin-top:18px;background:var(--mantle);border-radius:18px;box-shadow:inset 0 0 0 1px var(--surface0);padding:4px 16px 8px}
+/* Wiersz nagłówka zostaje na ekranie przy przewijaniu. Tabela, która mieści się w szerokości (.flat), przykleja go pod paskiem u góry ekranu.
+   Tabela, którą trzeba przewijać w bok (.scrollx), dostaje własne pole przewijania, najwyżej na wysokość ekranu, i przykleja nagłówek w nim. */
+.tablewrap thead th{position:sticky;top:0;z-index:3;background:var(--mantle);box-shadow:inset 0 -1px 0 var(--surface0)}
+.tablewrap.flat{overflow:visible}
+.tablewrap.flat thead th{top:var(--barh,52px)}
+.tablewrap.scrollx{overflow:auto;max-height:calc(100vh - var(--barh,52px) - 24px);max-height:calc(100svh - var(--barh,52px) - 24px);overscroll-behavior-x:contain;box-shadow:none;border:1px solid var(--surface0);padding:0 15px 7px}
+/* W polu przewijania obramowanie zamiast cienia, a odstęp nad nagłówkiem w samym nagłówku: przewijane wiersze nie prześwitują nad nim. */
+.tablewrap.scrollx.sq-wrap{padding-left:0}
+.tablewrap.scrollx thead th{padding-top:11px}
 table{border-collapse:collapse;width:100%}
 .lt{min-width:760px;font-size:14px}
 .lt th,.lt td{padding:8px 10px;border-top:1px solid var(--surface0);vertical-align:middle;text-align:right}
@@ -367,7 +376,7 @@ table{border-collapse:collapse;width:100%}
 .sq-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
 .sq-wrap{margin-top:14px;padding-left:0}
 .sq th:first-child{padding-left:16px}
-.sq thead th:first-child{position:sticky;left:0;z-index:2;background:var(--mantle)}
+.sq thead th:first-child{position:sticky;left:0;z-index:4;background:var(--mantle)}
 .sq thead th[tabindex]:focus-visible{outline-offset:-2px}
 .sq{min-width:460px;font-size:14px}
 .sq th,.sq td{padding:8px 12px;border-top:1px solid var(--surface0);vertical-align:middle;text-align:left}
@@ -1394,6 +1403,7 @@ const EPIC = {on:false, run:0, st:'', id:'', url:'', code:'', every:5, until:0, 
 const epicOk = () => EPIC.on && (VIEW.who === 'me' || (VIEW.who === 'owner' && isOwnerAcc()));
 
 const ui = {season:'ms', status:'all', variant:'all', sort:'dex', view:'cards', q:''};
+const wrapMode = {};
 try { Object.assign(ui, JSON.parse(localStorage.getItem(LS_UI) || '{}')); ui.q = ''; } catch (e) {}
 if (!['ms','s4','s3','all'].includes(ui.season)) ui.season = 'ms';
 if (!['all','owned','missing','mastered'].includes(ui.status)) ui.status = 'all';
@@ -1494,7 +1504,7 @@ const tableHtml = items => {
       (f.p === 'm' ? oddsCells(f, v.code) + '<td class="num">✦ ' + num(c) + (f.starter && v.code === 'b' ? ' albo 100' : '') + '<small>opanowany ' + num(c / 2) + '</small></td>'
                    : '<td class="nodata" colspan="4">wycofany z gry</td>') + '</tr>';
   }).join('')).join('');
-  return '<div class="tablewrap"><table class="lt"><thead><tr><th scope="col">Duszek</th><th scope="col">Rzadkość</th><th scope="col">Skrzynia duszków</th><th scope="col">Skrzynia wariantu</th><th scope="col">Zwykłe skrzynie, udział</th><th scope="col">Koszt przywołania</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  return '<div class="tablewrap ' + (wrapMode.lt || '') + '"><table class="lt"><thead><tr><th scope="col">Duszek</th><th scope="col">Rzadkość</th><th scope="col">Skrzynia duszków</th><th scope="col">Skrzynia wariantu</th><th scope="col">Zwykłe skrzynie, udział</th><th scope="col">Koszt przywołania</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
 };
 
 /* Nagłówek: liczby, pasek, mapa kolekcji i gablota z najlepszymi duszkami. */
@@ -3972,10 +3982,30 @@ const drawHero = () => {
 let rz = 0;
 window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawHero, 120); });
 
+/* Długie tabele: mieszczą się w szerokości (.flat) czy trzeba je przewijać w bok (.scrollx). Sprawdza po każdej zmianie treści i rozmiaru.
+   Tabela albumu powstaje od nowa przy każdym rysowaniu, więc od razu dostaje ostatni tryb i strona nie skacze. */
+let fitRaf = 0, barH = 0;
+const fitTables = () => {
+  fitRaf = 0;
+  const bar = document.querySelector('.topbar'), h = bar ? bar.offsetHeight : 0;
+  if (h !== barH) { barH = h; document.documentElement.style.setProperty('--barh', h + 'px'); }
+  document.querySelectorAll('.tablewrap').forEach(w => {
+    const t = w.querySelector('table'); if (!t || !w.clientWidth) return;
+    const cs = getComputedStyle(w), fits = t.offsetWidth <= w.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + 1;
+    w.classList.toggle('flat', fits); w.classList.toggle('scrollx', !fits);
+    const k = t.id || t.classList[0]; if (k) wrapMode[k] = fits ? 'flat' : 'scrollx';
+  });
+};
+const fitSoon = () => { if (!fitRaf) fitRaf = requestAnimationFrame(fitTables); };
+new MutationObserver(fitSoon).observe(document.querySelector('main'), {childList:true, subtree:true});
+if (window.ResizeObserver) { const ro = new ResizeObserver(fitSoon); ro.observe(document.querySelector('main')); ro.observe(document.querySelector('.topbar')); }
+else window.addEventListener('resize', fitSoon);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
+
 /* Na starcie: bez kolekcji strony każdy widzi swoją (pustą, jeśli zaczyna); z kolekcją strony ostatnio oglądaną. */
 const fromLink = readHash();
 if (!fromLink) { if (!hasSite()) VIEW = homeView(); else if (ui.who === 'me' && me) VIEW = {who:'me'}; }
-applyView(); tick(); setInterval(tick, 30000);
+applyView(); fitTables(); tick(); setInterval(tick, 30000);
 if (fromLink) mutOnLink();
 acctInit();
 epicCheck();
