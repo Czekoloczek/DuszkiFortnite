@@ -389,6 +389,24 @@ table{border-collapse:collapse;width:100%}
 .who-acts{display:flex;gap:10px;margin-top:4px}
 .who-acts button{border:0;background:none;padding:0;color:var(--other);font:600 12.5px var(--body);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .share-out{font:500 13px var(--body);color:var(--text);background:var(--base);border:0;box-shadow:inset 0 0 0 1px var(--surface1);border-radius:10px;padding:8px 10px;width:100%}
+/* plan wymian w drużynie */
+.tr{margin-top:14px}
+.tr-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.tr-who{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0;border:0;min-width:0}
+.tr-who legend{float:left;width:100%;padding:0;margin:0 0 6px;font-size:13px;color:var(--subtext)}
+.tr-who .chk small{color:var(--overlay);font-size:12.5px}
+.tr-sum{margin:0;font-size:14.5px;color:var(--text)}
+.tr-ppl{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0;padding:0;list-style:none;font-size:13.5px;color:var(--subtext)}
+.tr-ppl b{color:var(--text)}
+.tr-plan{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:0;padding:0;list-style:none}
+.tr-m > b{display:block;margin:0 0 6px;font-size:12.5px;color:var(--subtext);text-transform:uppercase;letter-spacing:.05em}
+.tr-m ul{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.tr-t{display:grid;grid-template-columns:38px minmax(0,1fr);gap:10px;align-items:center;padding:6px 10px 6px 6px;border-radius:12px;background:var(--base);box-shadow:inset 0 0 0 1px var(--surface0);font-size:13.5px;min-width:0}
+.tr-t .tile{width:38px;border-radius:9px}
+.tr-t > span{min-width:0;overflow-wrap:anywhere}
+.tr-t small{display:block;color:var(--subtext);font-size:12.5px}
+.tr-t.me{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mythic) 60%,transparent)}
+.tr-more summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--text);margin-bottom:10px}
 @media (max-width:860px){.sq-grid{grid-template-columns:1fr} .mast-list{grid-template-columns:1fr}}
 @media (max-width:520px){.sq tbody th .tile,.sq tbody th .gimg{display:none} .sq tbody th{white-space:normal;min-width:92px} .sq .sq-sec small{display:block;margin:4px 0 0}}
 @media (max-width:640px){.mast-f{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -988,6 +1006,16 @@ main section[id]{scroll-margin-top:64px}
   </div>
   <div class="tablewrap sq-wrap"><table class="sq" id="sq-table"></table></div>
   <p class="fine" id="sq-sum"></p>
+  <div class="panel tr" id="tr" hidden>
+    <div class="tr-h"><h3>Wymiany w drużynie</h3><button type="button" class="btn ghost" id="tr-copy">Kopiuj plan</button></div>
+    <p>Plan na kolejne mecze: kto komu oddaje którego duszka, żeby każdy dostał jak najwięcej brakujących w jak najmniejszej liczbie meczów. Najpierw najrzadsze. Gdy kilka osób ma tego samego duszka, oddaje ten, kto go opanował, bo odzyska go za pół ceny.</p>
+    <fieldset class="tr-who"><legend>Kto gra razem w meczu (najwyżej 4 osoby)</legend><div class="tr-who" id="tr-who"></div></fieldset>
+    <p class="tr-sum" id="tr-sum" role="status"></p>
+    <ul class="tr-ppl" id="tr-ppl"></ul>
+    <ol class="tr-plan" id="tr-plan"></ol>
+    <details class="tr-more" id="tr-more" hidden><summary id="tr-more-s"></summary><ol class="tr-plan" id="tr-plan2"></ol></details>
+    <p class="fine">Jak to działa w grze (według Fortnite Wiki): do meczu każdy wnosi jednego duszka, tego założonego. Dawca upuszcza go, a odbiorca podnosi i ekstrahuje. Duszek trafia wtedy do kolekcji odbiorcy z poziomem, jaki miał, ale bez odznaki 1st Edition. Ekstrakcja na 5. poziomie od razu go opanowuje. Dawca traci duszka z ekwipunku i może go odzyskać w lobby za Pył duszków (opanowanego za pół ceny). W kolekcji zostaje mu jako odkryty. Niesione duszki zajmują miejsca w ekwipunku, najwyżej 5. Kto zginie albo wyjdzie z meczu, traci wszystkie, które niesie.</p>
+  </div>
 </section>
 
 <section id="jak" aria-labelledby="h-how">
@@ -2690,6 +2718,104 @@ const members = () => {
   if (LINKVIEW && !LINKVIEW.id) list.push({id:'link', name:LINKVIEW.name, st:LINKVIEW.state, tag:LINKVIEW.live ? 'na żywo, z linku' : 'z linku'});
   return list;
 };
+/* Plan wymian. W meczu każdy wnosi jednego duszka (założonego) i może go oddać jednej osobie z drużyny. Kto dostał duszka,
+   może go oddać w kolejnym meczu. Mecz po meczu liczymy wszystkie układy podań i bierzemy najlepszy: najwięcej podań, potem
+   duszki, które ma tylko jedna osoba (musi je oddać ona), potem te, których brakuje wielu, i osoby, którym brakuje najwięcej
+   (dostają najwyżej jednego od każdego), potem najrzadsze. Premia za danie czegoś osobie, która nie ma jeszcze czego oddać,
+   liczy się raz na osobę: dzięki temu w następnym meczu podaje dalej. Na losowych drużynach to prawie zawsze najmniejsza
+   możliwa liczba meczów, a liczy się w milisekundy. */
+const trVal = (f, v) => (5 - TIERRANK[f.r]) * 20 + SPECIAL[v.code] * 5;
+const tradePlan = ps => {
+  const keys = [];
+  MSF.forEach(f => f.vars.forEach(v => keys.push({f, v, k:v.key, val:trVal(f, v)})));
+  const n = ps.length, matches = [];
+  const has = ps.map(p => { const o = {}; keys.forEach(x => { const l = p.st.levels[x.k] || 0; o[x.k] = l >= 5 ? 5 : l >= 1 ? 1 : 0; }); return o; });
+  for (let round = 0; round < 400; round++) {
+    const hold = {}, need = {}, needR = new Array(n).fill(0);
+    keys.forEach(x => {
+      let h = 0; for (let i = 0; i < n; i++) if (has[i][x.k]) h++;
+      hold[x.k] = h; need[x.k] = h ? n - h : 0;
+      if (h) for (let i = 0; i < n; i++) if (!has[i][x.k]) needR[i]++;
+    });
+    const useful = has.map(h => keys.some(x => h[x.k] && need[x.k]));
+    const cand = has.map((h, g) => {
+      const all = [];
+      for (let r = 0; r < n; r++) {
+        if (r === g) continue;
+        const c = [];
+        keys.forEach(x => { if (h[x.k] && !has[r][x.k]) c.push({g, r, x, lvl:h[x.k], rel:!useful[r] && need[x.k] > 1,
+          w:1000 + (hold[x.k] === 1 ? 200 : 0) + need[x.k] * 30 + needR[r] * 20 + x.val + (h[x.k] === 5 ? 3 : 0)}); });
+        c.sort((a, b) => b.w - a.w || a.x.v.no - b.x.v.no);
+        all.push(...c.slice(0, 2));
+      }
+      return all.sort((a, b) => b.w - a.w || a.x.v.no - b.x.v.no);
+    });
+    let best = [], bestW = 0;
+    const used = new Set(), acc = [];
+    const go = g => {
+      if (g === n) {
+        if (!acc.length) return;
+        const w = acc.reduce((a, c) => a + c.w, 0) + 150 * new Set(acc.filter(c => c.rel).map(c => c.r)).size;
+        if (w > bestW) { bestW = w; best = acc.slice(); }
+        return;
+      }
+      go(g + 1);
+      for (const c of cand[g]) {
+        const id = c.x.k + '|' + c.r; if (used.has(id)) continue;
+        used.add(id); acc.push(c); go(g + 1); acc.pop(); used.delete(id);
+      }
+    };
+    go(0);
+    if (!best.length) break;
+    best.forEach(c => { has[c.r][c.x.k] = 1; });
+    matches.push(best.sort((a, b) => a.g - b.g));
+  }
+  return matches;
+};
+let trMemo = {sig:'', plan:[]};
+const tradePlanMemo = ps => {
+  const sig = ps.map(p => p.id + ':' + MSF.map(f => f.vars.map(v => { const l = p.st.levels[v.key] || 0; return l >= 5 ? 5 : l >= 1 ? 1 : 0; }).join('')).join('')).join('|');
+  if (sig !== trMemo.sig) trMemo = {sig, plan:tradePlan(ps)};
+  return trMemo.plan;
+};
+let trOn = null, trSeen = new Set(), trText = '';
+const renderTrades = list => {
+  if (!trOn) trOn = new Set();
+  list.forEach(m => { if (!trSeen.has(m.id)) { trSeen.add(m.id); if (trOn.size < 4) trOn.add(m.id); } });
+  for (const id of [...trOn]) if (!list.some(m => m.id === id)) trOn.delete(id);
+  const full4 = trOn.size >= 4;
+  const who = list.map((m, i) => '<label class="chk"><input type="checkbox" data-trid="' + esc(m.id) + '"' + (trOn.has(m.id) ? ' checked' : full4 ? ' disabled' : '') + '><span>' + esc(m.name) + ' <small>' + esc(m.tag) + '</small></span></label>').join('');
+  const el = $('#tr-who');
+  if (el.dataset.h !== who) {
+    /* Przebudowa listy nie może zgubić fokusu z pola, które właśnie zmieniono klawiaturą. */
+    const fid = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.trid : null;
+    el.dataset.h = who; el.innerHTML = who;
+    if (fid) { const f = [...el.querySelectorAll('input[data-trid]')].find(x => x.dataset.trid === fid); if (f) f.focus(); }
+  }
+  const ps = list.filter(m => trOn.has(m.id));
+  const plan = ps.length >= 2 ? tradePlanMemo(ps) : [];
+  const tot = plan.reduce((a, m) => a + m.length, 0);
+  trText = '';
+  $('#tr-copy').hidden = !tot; $('#tr-ppl').innerHTML = ''; $('#tr-plan').innerHTML = ''; $('#tr-plan2').innerHTML = ''; $('#tr-more').hidden = true;
+  if (ps.length < 2) { $('#tr-sum').textContent = 'Zaznacz co najmniej dwie osoby, które grają razem.'; return; }
+  if (!tot) { $('#tr-sum').textContent = 'Nikt z zaznaczonych nie ma duszka, którego brakowałoby komuś innemu, więc wymiany nic tu nie dadzą.'; return; }
+  const gets = ps.map(() => 0), gives = ps.map(() => 0), dust = ps.map(() => 0);
+  const cost = c => { const k = costOf(c.x.f, c.x.v); return c.lvl === 5 ? k / 2 : k; };
+  plan.forEach(m => m.forEach(c => { gets[c.r]++; gives[c.g]++; dust[c.g] += cost(c); }));
+  $('#tr-sum').innerHTML = 'Wymiany dadzą drużynie <b>' + tot + '</b> ' + plural(tot, 'brakującego duszka', 'brakujące duszki', 'brakujących duszków') + ' w <b>' + plan.length + '</b> ' + plural(plan.length, 'meczu', 'meczach', 'meczach') + '.' + (plan.length > 3 ? ' Pierwsze mecze dają najrzadsze, więc warto zacząć od góry.' : '');
+  $('#tr-ppl').innerHTML = ps.map((p, i) => '<li><b>' + esc(p.name) + '</b>: dostaje ' + gets[i] + ', oddaje ' + gives[i] + (dust[i] ? ', odzyskanie ✦ ' + num(dust[i]) : '') + '</li>').join('');
+  const tLine = c => '<li class="tr-t' + (ps[c.g].id === 'me' || ps[c.r].id === 'me' ? ' me' : '') + '">' + tile(c.x.f, c.x.v) + '<span><b>' + esc(ps[c.g].name) + '</b><span aria-hidden="true"> → </span><span class="vh"> oddaje, </span><b>' + esc(ps[c.r].name) + '</b><span class="vh"> odbiera</span>' +
+    '<small>' + noTag(c.x.v) + esc(full(c.x.f, c.x.v)) + ', ' + RAR[c.x.f.r].toLowerCase() + (c.lvl === 5 ? ', opanowany, odzyskanie ✦ ' : ', odzyskanie ✦ ') + num(cost(c)) + '</small></span></li>';
+  const mLine = (m, i) => '<li class="tr-m"><b>Mecz ' + (i + 1) + '</b><ul>' + m.map(tLine).join('') + '</ul></li>';
+  const SHOW = 4;
+  $('#tr-plan').innerHTML = plan.slice(0, SHOW).map(mLine).join('');
+  if (plan.length > SHOW) {
+    $('#tr-more').hidden = false;
+    $('#tr-more-s').textContent = 'Pokaż kolejne mecze (' + (plan.length - SHOW) + ')';
+    $('#tr-plan2').innerHTML = plan.slice(SHOW).map((m, i) => mLine(m, i + SHOW)).join('');
+  }
+  trText = 'Plan wymian duszków (' + plan.length + ' ' + plural(plan.length, 'mecz', 'mecze', 'meczów') + '):\n' + plan.map((m, i) => 'Mecz ' + (i + 1) + ':\n' + m.map(c => '- ' + ps[c.g].name + ' → ' + ps[c.r].name + ': #' + c.x.v.no + ' ' + full(c.x.f, c.x.v)).join('\n')).join('\n');
+};
 const renderSquadTable = () => {
   const list = members(), cur = VIEW.who === 'friend' ? (VIEW.id ? 'f:' + VIEW.id : 'link') : VIEW.who;
   const dl = (st, k) => { const l = st.levels[k] || 0; return l >= 5 ? 5 : l >= 1 ? 1 : 0; };
@@ -2712,6 +2838,8 @@ const renderSquadTable = () => {
   /* Jedna kolekcja to nie porównanie: zamiast długiej tabeli z jedną kolumną krótka wskazówka. */
   const solo = list.length < 2;
   $('#sq-table').parentElement.hidden = solo;
+  $('#tr').hidden = solo;
+  if (!solo) renderTrades(list);
   if (solo) { $('#sq-table').innerHTML = ''; $('#sq-sum').textContent = 'W drużynie jest na razie ' + (list.length ? 'tylko jedna kolekcja' : 'pusto') + '. Wklej wyżej link od znajomego, a pojawi się tu tabela: kto ma które warianty i złote nagrody.'; return; }
   $('#sq-table').innerHTML = head + body + goldBody;
   $('#sq-sum').textContent = 'Razem w tym zestawieniu: ' + any + ' z 59 wariantów i ' + anyGold + ' z ' + GOLD_ITEMS.length + ' złotych nagród ma co najmniej jedna osoba.' + (list.length < 2 ? (isOwnerAcc() || !hasSite() ? ' Dodaj znajomego, żeby porównać.' : ' Dodaj znajomego albo zacznij własną kolekcję, żeby porównać.') : '');
@@ -3047,6 +3175,13 @@ $('#copy').addEventListener('click', async e => {
   const ok = await copyText(lines.length ? 'Brakujące duszki, Treasure Hunters:\n' + lines.join('\n') : 'Komplet duszków Treasure Hunters.');
   flash(btn, ok ? 'Skopiowano' : 'Nie udało się skopiować');
 });
+$('#tr-who').addEventListener('change', e => {
+  const i = e.target.closest('input[data-trid]'); if (!i) return;
+  if (!trOn) trOn = new Set();
+  if (i.checked && trOn.size < 4) trOn.add(i.dataset.trid); else trOn.delete(i.dataset.trid);
+  renderSquadTable();
+});
+$('#tr-copy').addEventListener('click', async e => { flash(e.currentTarget, trText && await copyText(trText) ? 'Skopiowano' : 'Nie udało się skopiować'); });
 $('#p-copy').addEventListener('click', async e => {
   const btn = e.currentTarget;
   flash(btn, await copyText(fileText()) ? 'Skopiowano, wklej w kolekcja.js' : 'Nie udało się skopiować');

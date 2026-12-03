@@ -22,6 +22,8 @@ Przycisk „Pobierz z Fortnite” odczytuje z konta Epic duszki, liczniki skrzy�
 
 W sekcji „Drużyna” jest przycisk, który kopiuje link z całym stanem kolekcji (np. `https://fortnite.pierdolnik.xyz/#k=…&n=Kuba`). Kto otworzy link, zobaczy tę kolekcję do podglądu i może dodać ją do drużyny, a tabela pokaże, kto ma które warianty. Link to zdjęcie stanu, więc po zmianach trzeba wysłać nowy. Kolekcja z konta Discord jest domyślnie udostępniona na żywo (link `#u=…`), a znajomych z kontem można też dodać do drużyny po nicku. Właściciel kolekcji może to wyłączyć.
 
+Pod tabelą jest plan wymian: kto komu oddaje którego duszka w kolejnych meczach, żeby każdy dostał jak najwięcej brakujących w jak najmniejszej liczbie meczów. Plan zakłada zasady z Fortnite Wiki: w meczu każdy wnosi jednego, założonego duszka. Dawca go upuszcza, odbiorca podnosi i ekstrahuje, a dawca może go potem odzyskać za Pył duszków. Najpierw idą najrzadsze, a gdy kilka osób ma tego samego duszka, oddaje ten, kto go opanował (odzyska go za pół ceny). Można wybrać, kto gra razem w meczu (najwyżej 4 osoby), i skopiować plan.
+
 ## Konta przez Discord
 
 Opcjonalne logowanie przez Discord: kolekcja na każdym urządzeniu. Domyślnie jest udostępniona: link pokazuje zawsze jej aktualny stan, a znajomi mogą dodać ją do drużyny po nicku. Właściciel może ją ukryć w sekcji „Drużyna”. Jak włączyć: [KONTA.md](KONTA.md). Dopóki `konfiguracja.js` jest pusty, strona działa bez kont.
