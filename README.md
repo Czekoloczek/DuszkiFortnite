@@ -20,11 +20,11 @@ Przycisk „Pobierz z Fortnite” odczytuje z konta Epic duszki, liczniki skrzy�
 
 ## Kolekcje znajomych
 
-W sekcji „Drużyna” jest przycisk, który kopiuje link z całym stanem kolekcji (np. `https://fortnite.pierdolnik.xyz/#k=…&n=Kuba`). Kto otworzy link, zobaczy tę kolekcję do podglądu i może dodać ją do drużyny, a tabela pokaże, kto ma które warianty. Link to zdjęcie stanu, więc po zmianach trzeba wysłać nowy. Kolekcję z konta Discord można udostępnić na żywo (link `#u=…`), ale tylko wtedy, gdy jej właściciel sam to włączy.
+W sekcji „Drużyna” jest przycisk, który kopiuje link z całym stanem kolekcji (np. `https://fortnite.pierdolnik.xyz/#k=…&n=Kuba`). Kto otworzy link, zobaczy tę kolekcję do podglądu i może dodać ją do drużyny, a tabela pokaże, kto ma które warianty. Link to zdjęcie stanu, więc po zmianach trzeba wysłać nowy. Kolekcja z konta Discord jest domyślnie udostępniona na żywo (link `#u=…`), a znajomych z kontem można też dodać do drużyny po nicku. Właściciel kolekcji może to wyłączyć.
 
 ## Konta przez Discord
 
-Opcjonalne logowanie przez Discord: kolekcja na każdym urządzeniu. Jest prywatna, dopóki właściciel nie zaznaczy w sekcji „Drużyna” pokazywania osobom z linkiem; wtedy link pokazuje zawsze jej aktualny stan. Jak włączyć: [KONTA.md](KONTA.md). Dopóki `konfiguracja.js` jest pusty, strona działa bez kont.
+Opcjonalne logowanie przez Discord: kolekcja na każdym urządzeniu. Domyślnie jest udostępniona: link pokazuje zawsze jej aktualny stan, a znajomi mogą dodać ją do drużyny po nicku. Właściciel może ją ukryć w sekcji „Drużyna”. Jak włączyć: [KONTA.md](KONTA.md). Dopóki `konfiguracja.js` jest pusty, strona działa bez kont.
 
 ## Pliki
 

@@ -3,7 +3,7 @@
 Strona działa bez kont. Po ich włączeniu w nagłówku pojawia się przycisk **Zaloguj przez Discord**:
 
 - Kolekcja zalogowanej osoby jest taka sama na każdym urządzeniu.
-- Kolekcja jest prywatna. Jeśli jej właściciel zaznaczy w sekcji **Drużyna** „Pokazuj moją kolekcję osobom z linkiem”, link do niej (`#u=…`) pokazuje zawsze jej aktualny stan.
+- Kolekcja jest od razu udostępniona: link do niej (`#u=…`) pokazuje zawsze jej aktualny stan, a znajomi mogą dodać ją do drużyny, wpisując nick właściciela. Właściciel może to wyłączyć w sekcji **Drużyna**.
 
 Logowanie i bazę obsługuje [PocketBase](https://pocketbase.io) na Twoim serwerze: jeden program z bazą SQLite. Strona dalej stoi na GitHub Pages.
 
@@ -13,7 +13,7 @@ Potrzebujesz serwera z Dockerem, subdomeny wskazującej na ten serwer (w przykł
 
 ### 1. PocketBase na serwerze
 
-1. Na serwerze utwórz katalog i pobierz do niego trzy pliki ze strony:
+1. Na serwerze utwórz katalog i pobierz do niego pliki ze strony:
 
    ```
    mkdir -p ~/duszki-pocketbase/pb_migrations ~/duszki-pocketbase/pb_hooks && cd ~/duszki-pocketbase
@@ -21,6 +21,7 @@ Potrzebujesz serwera z Dockerem, subdomeny wskazującej na ten serwer (w przykł
    curl -fsSLO https://fortnite.pierdolnik.xyz/pocketbase/docker-compose.yml
    curl -fsSL -o pb_migrations/1764720000_duszki.js https://fortnite.pierdolnik.xyz/pocketbase/pb_migrations/1764720000_duszki.js
    curl -fsSL -o pb_migrations/1764740000_prywatne.js https://fortnite.pierdolnik.xyz/pocketbase/pb_migrations/1764740000_prywatne.js
+   curl -fsSL -o pb_migrations/1764760000_nick.js https://fortnite.pierdolnik.xyz/pocketbase/pb_migrations/1764760000_nick.js
    ```
 
    Zamiast tego możesz sklonować repozytorium i wejść do jego katalogu `pocketbase/`.
@@ -117,14 +118,16 @@ Wyłączenie: usuń oba pliki z `pb_hooks`. PocketBase sam się przeładuje, a p
 
 ## Dobrze wiedzieć
 
-- **Co jest w bazie:** przy koncie nazwa z Discorda, adres awatara i ID konta Discord, bez adresu e-mail i hasła. W tabeli `kolekcje` nazwa kolekcji, jej stan, czas ostatniej zmiany i to, czy jest udostępniona. Listy wszystkich kolekcji nie da się pobrać. Wszystko widzisz tylko Ty w panelu.
-- **Widoczność:** nowa kolekcja jest prywatna i widzi ją tylko jej właściciel. Przełącznik „Pokazuj moją kolekcję osobom z linkiem” w sekcji **Drużyna** udostępnia ją osobom, które dostaną link `#u=…`; wyłączenie go od razu ją ukrywa. Przy prywatnej kolekcji przycisk udostępniania daje migawkę (`#k=…`), która się nie aktualizuje.
+- **Co jest w bazie:** przy koncie nazwa z Discorda, adres awatara i ID konta Discord, bez adresu e-mail i hasła. W tabeli `kolekcje` nazwa kolekcji, jej nick (ta sama nazwa małymi literami), stan, czas ostatniej zmiany, to, czy jest udostępniona, i to, czy można ją dodać po nicku. Listy wszystkich kolekcji nie da się pobrać: po nicku serwer zwraca tylko kolekcje o dokładnie takim nicku. Wszystko widzisz tylko Ty w panelu.
+- **Widoczność:** nowa kolekcja jest udostępniona. Widzą ją osoby, które dostaną link `#u=…`, a znajomi mogą ją dodać do drużyny, wpisując w sekcji **Drużyna** nick, czyli nazwę w drużynie jej właściciela. Wielkość liter i spacje na początku i końcu nie mają znaczenia, reszta musi się zgadzać. Dwa przełączniki w sekcji **Drużyna** to zmieniają: „Pokazuj moją kolekcję osobom z linkiem” ukrywa całą kolekcję, a „Pozwól dodać mnie do drużyny po nicku” wyłącza samo dodawanie po nicku. Prywatnej kolekcji nikt nie znajdzie po nicku. Przy prywatnej kolekcji przycisk udostępniania daje migawkę (`#k=…`), która się nie aktualizuje.
 - **Kilka urządzeń:** przy zapisie i po powrocie do karty strona łączy zmiany. Co zmieniono na tym urządzeniu, wygrywa tutaj, a resztę bierze z konta. Nazwa kolekcji łączy się tak samo.
 - **Nieudany zapis:** zmiany czekają w przeglądarce, a strona sama ponawia zapis przez około dwie minuty. Potem prosi, żeby coś zmienić albo odświeżyć stronę. Zapisane w przeglądarce zmiany trafią na konto przy następnym udanym zapisie.
 - **Pierwsze logowanie:** jeśli konto nie ma jeszcze kolekcji, a w przeglądarce jest zaznaczona „Moja kolekcja”, strona zapyta, czy ją przenieść. Bez zgody nic nie przenosi.
 - **Wylogowanie** działa tylko na tym urządzeniu, telefon i inne przeglądarki zostają zalogowane. Usuwa z przeglądarki kopię kolekcji konta (zostaje na koncie) i przywraca kolekcję zaznaczoną bez logowania, jeśli była. Jeśli jakaś zmiana nie zdążyła się zapisać, kopia zostaje i połączy się z kontem przy następnym logowaniu. Sesja trwa 30 dni i odnawia się przy każdej wizycie.
 - **Gdy serwer nie działa,** logowanie i linki `#u=` nie działają. Zmiany zalogowanych czekają w przeglądarce.
-- **Aktualizacja z wcześniejszej wersji:** jeśli PocketBase stał już przed dodaniem pliku `1764740000_prywatne.js`, pobierz go do `pb_migrations` (polecenie z kroku 1) i uruchom `docker compose restart`. Plik raz ustawia wszystkie istniejące kolekcje jako prywatne.
+- **Aktualizacja z wcześniejszej wersji:** pobierz do `pb_migrations` pliki z kroku 1, których tam brakuje, i uruchom `docker compose restart`. PocketBase przy starcie wykona każdy nowy plik raz.
+  - `1764740000_prywatne.js` ustawia wszystkie kolekcje, które już były, jako prywatne.
+  - `1764760000_nick.js` dodaje dodawanie do drużyny po nicku i włącza je w kolekcjach, które już były (poza kolekcją strony). Prywatnych nie udostępnia. Dopóki go nie ma, strona przyjmuje w drużynie tylko linki, a nowe kolekcje są udostępnione tylko przez link.
 - **Co zmienia „Pobierz z Fortnite”:**
   - Duszki z mini-sezonu Treasure Hunters: dodaje i zmienia poziomy. Duszki, których nie ma na koncie Epic, usuwa tylko po zaznaczeniu tego w podglądzie.
   - Duszki z archiwum sezonów 3 i 4: tylko dodaje i podnosi poziomy. Epic zapisuje je pod nazwami kodowymi, a strona nie zna wszystkich. Tych, których nie zna, nie zmienia i pokazuje jako „Nierozpoznane”.

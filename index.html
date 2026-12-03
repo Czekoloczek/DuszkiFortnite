@@ -314,7 +314,14 @@ table{border-collapse:collapse;width:100%}
 .chk{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--text);cursor:pointer}
 .chk input{width:18px;height:18px;margin:0;accent-color:var(--mythic)}
 .chk input:disabled + span{color:var(--overlay)}
-.share-l{margin:0 0 12px}
+.share-l{display:flex;width:fit-content;align-items:flex-start;margin:0 0 12px}
+.share-l input{margin-top:1px}
+.share-l.sub{margin:-4px 0 12px 26px}
+.sq-pick{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:8px}
+.sq-pick p{margin:0}
+.sq-pk{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;max-width:100%;text-align:left;font:600 14px var(--body);color:var(--text);background:var(--base);border:0;box-shadow:inset 0 0 0 1px var(--surface1);border-radius:12px;padding:8px 12px;cursor:pointer}
+.sq-pk:hover{box-shadow:inset 0 0 0 1px var(--mythic)}
+.sq-pk small{font:500 12.5px var(--body);color:var(--subtext)}
 /* złote nagrody: zaznaczanie */
 .gt{width:27px;height:27px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;flex:none;color:var(--text);font:700 14px/1 var(--body);
   background:color-mix(in srgb,var(--crust) 82%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--text) 32%,transparent)}
@@ -924,6 +931,7 @@ main section[id]{scroll-margin-top:64px}
       <p id="sq-me-p"></p>
       <label class="fld" id="me-name-l" hidden><span>Twoja nazwa w drużynie</span><input type="text" id="me-name" maxlength="32" placeholder="np. Kuba" autocomplete="nickname"></label>
       <label class="chk share-l" id="share-l" hidden><input type="checkbox" id="share-on"><span>Pokazuj moją kolekcję osobom z linkiem</span></label>
+      <label class="chk share-l sub" id="find-l" hidden><input type="checkbox" id="find-on"><span id="find-t">Pozwól dodać mnie do drużyny po nicku</span></label>
       <div class="pending-a">
         <button type="button" class="btn" id="share-link">Kopiuj link</button>
         <button type="button" class="btn ghost" id="share-card" data-card="1">Karta do udostępnienia</button>
@@ -934,9 +942,10 @@ main section[id]{scroll-margin-top:64px}
     </div>
     <div class="panel">
       <h3>Dodaj znajomego</h3>
-      <label class="fld"><span>Link od znajomego</span><input type="url" id="sq-link" placeholder="https://fortnite.pierdolnik.xyz/#k=…"></label>
+      <label class="fld"><span id="sq-link-t">Link od znajomego</span><input type="text" id="sq-link" placeholder="https://fortnite.pierdolnik.xyz/#k=…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></label>
       <div class="pending-a"><button type="button" class="btn" id="sq-add">Dodaj do drużyny</button></div>
       <p class="fine" id="sq-msg" role="status"></p>
+      <div class="sq-pick" id="sq-pick" hidden></div>
     </div>
   </div>
   <div class="tablewrap sq-wrap"><table class="sq" id="sq-table"></table></div>
@@ -1054,6 +1063,8 @@ const oneIn = p => 'średnio 1 na ' + num(Math.round(100 / p));
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 /* Nazwy przycinane po znakach, nie po połówkach emoji. */
 const cut32 = s => Array.from(String(s || '')).slice(0, 32).join('');
+/* Nick do dodawania po nicku: nazwa w drużynie bez zbędnych spacji, małymi literami. Tak samo liczy go zapis, wyszukiwanie i migracja serwera. */
+const nickKey = s => cut32(String(s || '').normalize('NFC').trim().replace(/\s+/g, ' ')).toLowerCase();
 const plural = (n, one, few, many) => n === 1 ? one : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? few : many;
 
 /* Wagi pul: Royal Arena, v43.11 (28 XI 2026). cost: [bazowy, wariant], Fortnite Wiki. */
@@ -1246,7 +1257,7 @@ const KONF = (() => {
 /* Kolekcja strony jest tylko wtedy, gdy kolekcja.js ma duszki albo działa tryb właściciela. Bez niej każdy widzi i zaznacza tylko swoją. */
 const hasSite = () => !!(KONF && KONF.owner) || !!(FILE.ok && (Object.keys(FILE.levels).length || Object.keys(FILE.gold).length));
 const homeView = () => { if (hasSite()) return {who:'owner'}; if (!me) me = Object.assign(cleanState({}), {name:'', at:0}); return {who:'me'}; };
-const ACC = {pb:null, share:false, shareBusy:false, user:null, name:'', avatar:'', state:'off', msg:'', saving:false, busy:false, again:false, queued:false, ready:false, retry:0, fails:0, gen:0, timer:0, loadSeq:0, loadTimer:0, base:null, baseName:null, seenAt:'', down:false, live:{}, dead:{}};
+const ACC = {pb:null, share:false, shareBusy:false, find:false, findBusy:false, nickOk:false, nickOff:false, flagGen:0, user:null, name:'', avatar:'', state:'off', msg:'', saving:false, busy:false, again:false, queued:false, ready:false, retry:0, fails:0, gen:0, timer:0, loadSeq:0, loadTimer:0, base:null, baseName:null, seenAt:'', down:false, live:{}, dead:{}};
 const isOwnerAcc = () => !!(ACC.user && KONF && KONF.owner && ACC.user.id === KONF.owner);
 /* Kopia kolekcji konta w tej przeglądarce (z ID konta, ostatnio zsynchronizowanym stanem i czasem z bazy). Zwykła "moja" kolekcja bez konta leży osobno. */
 const loadAccCopy = uid => {
@@ -2255,17 +2266,34 @@ const renderAcct = () => {
   else if (ACC.user) el.innerHTML = (ACC.avatar ? '<img src="' + esc(ACC.avatar) + '" alt="" width="24" height="24" referrerpolicy="no-referrer">' : '') + '<span class="acct-n">' + esc(ACC.name) + '</span><button type="button" class="linkbtn" data-logout="1">Wyloguj</button>';
   else el.innerHTML = (ACC.pb ? '<button type="button" class="btn discord" data-login="1">Zaloguj przez Discord</button>' : '') + (ACC.msg ? '<span class="acct-s warn">' + esc(ACC.msg) + '</span>' : '');
 };
-/* Odczyt wiersza: {ok:false} przy błędzie, {ok:true, data} gdy się udało (data = null, gdy wiersza nie ma). */
+/* Czy serwer zna pola do dodawania po nicku: starszy pomija nieznane pola w odpowiedzi. Bez nich pole „Dodaj znajomego” przyjmuje tylko linki. */
+const nickCap = rec => { const ok = !!rec && 'szukaj' in rec; if (rec && ACC.nickOff === ok) { ACC.nickOff = !ok; renderSqLabel(); } return ok; };
+/* Odczyt wiersza: {ok:false} przy błędzie, {ok:true, data} gdy się udało (data = null, gdy wiersza nie ma).
+   nickOk: serwer zna już pola do dodawania po nicku (starszy pomija nieznane pola, więc ich w odpowiedzi nie ma). */
 const readRow = async uid => {
-  try { const r = await ACC.pb.collection('kolekcje').getOne(uid, {fields:'nazwa,dane,updated,publiczna'}); return {ok:true, data:{nazwa:r.nazwa, dane:r.dane, updated_at:r.updated, publiczna:!!r.publiczna}}; }
+  try {
+    const r = await ACC.pb.collection('kolekcje').getOne(uid, {fields:'nazwa,dane,updated,publiczna,szukaj,nick'}), nickOk = nickCap(r);
+    return {ok:true, data:{nazwa:r.nazwa, dane:r.dane, updated_at:r.updated, publiczna:!!r.publiczna, szukaj:!!r.szukaj, nick:typeof r.nick === 'string' ? r.nick : '', nickOk}};
+  }
   catch (e) { return e && e.status === 404 ? {ok:true, data:null} : {ok:false}; }
 };
+/* Ustawienia z wiersza na koncie: udostępnianie, dodawanie po nicku i to, czy serwer je zna. Zwraca true, gdy coś się zmieniło.
+   Bez wiersza obowiązują domyślne: kolekcja udostępniona i do dodania po nicku. */
+const FLAGS_NEW = {publiczna:true, szukaj:true, nickOk:false};
+const srvFlags = d => {
+  const was = [ACC.share, ACC.find, ACC.nickOk].join();
+  ACC.share = !!d.publiczna; ACC.find = !!d.szukaj; ACC.nickOk = !!d.nickOk;
+  return was !== [ACC.share, ACC.find, ACC.nickOk].join();
+};
+const rowName = () => cut32(me.name || ACC.name);
+/* Przełączniki zmieniają ustawienia osobno od zapisu kolekcji; zapis, który odczytał wiersz przed ich zmianą, ich nie cofa. */
+const flagsQuiet = fg => fg === ACC.flagGen && !ACC.shareBusy && !ACC.findBusy;
 /* Zapis: wiersz istnieje, więc update; nie ma go, więc create z ID konta. Gdy w międzyczasie powstał gdzie indziej, create się nie uda i idzie update. */
 const writeRow = async (uid, body, exists) => {
-  const col = ACC.pb.collection('kolekcje'), opt = {fields:'updated'};
+  const col = ACC.pb.collection('kolekcje'), opt = {fields:'updated,szukaj'};
   if (exists) return col.update(uid, body, opt);
-  /* Nowa kolekcja jest prywatna; udostępnia ją dopiero przełącznik. */
-  try { return await col.create(Object.assign({id:uid, user:uid, publiczna:false}, body), opt); }
+  /* Nowa kolekcja dostaje ustawienia z przełączników: domyślnie jest udostępniona osobom z linkiem i do dodania po nicku. */
+  try { return await col.create(Object.assign({id:uid, user:uid, publiczna:!!ACC.share, szukaj:!!ACC.find}, body), opt); }
   catch (e) { if (e && e.status === 400) return col.update(uid, body, opt); throw e; }
 };
 const fetchLive = async uid => {
@@ -2313,23 +2341,26 @@ const acctFlush = async () => {
   if (ACC.busy) { ACC.again = true; return; }
   ACC.busy = true;
   const owner = isOwnerAcc(), uid = ACC.user.id, gone = {}, same = () => !!(ACC.user && ACC.user.id === uid && ACC.ready);
-  let error = null, gen = -1;
+  let error = null, gen = -1, fg = ACC.flagGen;
   try {
     const r = await readRow(uid);
     if (!same()) throw gone;
     if (!r.ok) throw new Error('odczyt');
     let st = copyState(accTarget()); gen = ACC.gen;
-    if (!owner && r.data) ACC.share = !!r.data.publiczna;
+    if (!owner && r.data && flagsQuiet(fg) && srvFlags(r.data)) renderSquad();
     if (r.data && r.data.updated_at !== ACC.seenAt && (!owner || isSiteRow(r.data))) {
       const merged = merge3(ACC.base, st, rowState(r.data));
       if (canon(merged) !== canon(st)) { applyAccState(merged); st = merged; }
       if (!owner) { const nm = mergeName(me.name, r.data.nazwa); if (nm !== me.name) { me.name = nm; renderWho(); renderSquad(); } }
     }
     /* Widoczności zwykły zapis nie zmienia (robi to tylko przełącznik); kolekcja strony jest zawsze publiczna. */
-    const row = {nazwa:owner ? OWNER_NAME : cut32(me.name || ACC.name), dane:Object.assign({levels:st.levels, gold:st.gold, prog:st.prog, stats:st.stats}, owner ? {strona:true} : {})};
-    if (owner) row.publiczna = true;
+    const row = {nazwa:owner ? OWNER_NAME : rowName(), dane:Object.assign({levels:st.levels, gold:st.gold, prog:st.prog, stats:st.stats}, owner ? {strona:true} : {})};
+    if (owner) row.publiczna = true; else row.nick = nickKey(row.nazwa);
+    fg = ACC.flagGen;
     const w = await writeRow(uid, row, !!r.data);
     if (!same()) throw gone;
+    if (w) nickCap(w);
+    if (!owner && w) { const was = [ACC.find, ACC.nickOk].join(); ACC.nickOk = 'szukaj' in w; if (ACC.nickOk && flagsQuiet(fg)) ACC.find = !!w.szukaj; if (was !== [ACC.find, ACC.nickOk].join()) renderSquad(); }
     ACC.seenAt = w && w.updated || ''; ACC.base = copyState(st); ACC.baseName = row.nazwa;
     if (owner) { Object.assign(FILE, copyState(st), {at:pbTime(ACC.seenAt) || Date.now(), ok:true, src:'konto'}); if (canon(ownerState) === canon(st)) { localAt = 0; localBase = null; try { localStorage.removeItem(LS_DATA); } catch (e) {} } }
     else writeAccCopy();
@@ -2353,12 +2384,12 @@ const acctFlush = async () => {
 /* Po powrocie do karty: pobierz zmiany z innych urządzeń i połącz je z lokalnymi. */
 const acctPull = async () => {
   if (!ACC.user || !ACC.ready || ACC.busy || ACC.saving) return;
-  const owner = isOwnerAcc(), uid = ACC.user.id, seen = ACC.seenAt, r = await readRow(uid);
+  const owner = isOwnerAcc(), uid = ACC.user.id, seen = ACC.seenAt, fg = ACC.flagGen, r = await readRow(uid);
   if (!ACC.user || ACC.user.id !== uid || !ACC.ready || ACC.seenAt !== seen || ACC.busy || ACC.saving) return;
   if (!r.ok || !r.data || r.data.updated_at === ACC.seenAt || (owner && !isSiteRow(r.data))) return;
   const srv = rowState(r.data), merged = merge3(ACC.base, copyState(accTarget()), srv), nm = owner ? '' : mergeName(me.name, r.data.nazwa);
   ACC.seenAt = r.data.updated_at; ACC.base = copyState(srv);
-  if (!owner) ACC.share = !!r.data.publiczna;
+  if (!owner && flagsQuiet(fg)) srvFlags(r.data);
   if (owner) Object.assign(FILE, copyState(srv), {at:pbTime(r.data.updated_at) || Date.now(), ok:true, src:'konto'});
   applyAccState(merged);
   if (!owner) { const renamed = nm !== r.data.nazwa; me.name = nm; ACC.baseName = typeof r.data.nazwa === 'string' ? r.data.nazwa : ACC.baseName; writeAccCopy(); renderWho(); renderSquad(); if (renamed && canon(merged) === canon(srv)) { acctQueue(0); return; } }
@@ -2401,9 +2432,11 @@ const acctLoad = async () => {
       else { st = srv || cleanState({}); name = (data && data.nazwa) || ACC.name; }
     }
     me = Object.assign(copyState(st), {name:cut32(String(name || '').trim()) || ACC.name, at:Date.now(), uid:u.id});
-    ACC.seenAt = srvAt; ACC.base = srv ? copyState(srv) : cleanState({}); ACC.baseName = data && typeof data.nazwa === 'string' ? data.nazwa : null; ACC.share = !!(data && data.publiczna);
+    ACC.seenAt = srvAt; ACC.base = srv ? copyState(srv) : cleanState({}); ACC.baseName = data && typeof data.nazwa === 'string' ? data.nazwa : null; srvFlags(data || FLAGS_NEW);
     ACC.ready = true; writeAccCopy();
-    if (srv ? canon(me) !== canon(srv) || (data && me.name !== data.nazwa) : !isEmpty(me)) acctQueue(0);
+    /* Zapis także wtedy, gdy nick na koncie nie zgadza się z nazwą (np. zmienioną w starszej wersji strony). */
+    const nickStale = !!(data && data.nickOk && data.nick !== nickKey(rowName()));
+    if (srv ? canon(me) !== canon(srv) || (data && me.name !== data.nazwa) || nickStale : !isEmpty(me)) acctQueue(0);
   }
   if (ACC.queued) { ACC.queued = false; acctQueue(0); }
   if (ACC.fresh && VIEW.who !== 'friend') VIEW = {who:owner ? 'owner' : 'me'};
@@ -2422,7 +2455,7 @@ const onSession = async session => {
       if (a && !dirty) { try { localStorage.removeItem(LS_ME_ACC); } catch (e) {} }
     }
     clearTimeout(ACC.timer); clearTimeout(ACC.loadTimer); ACC.loadSeq++;
-    Object.assign(ACC, {user:null, state:'off', saving:false, queued:false, again:false, ready:false, fails:0, base:null, baseName:null, seenAt:'', share:false, shareBusy:false});
+    Object.assign(ACC, {user:null, state:'off', saving:false, queued:false, again:false, ready:false, fails:0, base:null, baseName:null, seenAt:'', share:false, shareBusy:false, find:false, findBusy:false, nickOk:false});
     if (me && me.uid) { me = loadMeLS(LS_ME); if (VIEW.who === 'me' && !me) VIEW = homeView(); applyView(); }
     else if (was) { renderWho(); renderSquad(); renderSync(); }
     renderAcct();
@@ -2460,20 +2493,36 @@ const acctLogout = async () => {
 /* Przełącznik „Pokazuj moją kolekcję osobom z linkiem”: zmienia tylko widoczność wiersza na koncie. Gdy wiersza jeszcze nie ma, zakłada go z obecną kolekcją. */
 const setShare = async v => {
   if (!ACC.user || !ACC.ready || !ACC.pb || isOwnerAcc() || ACC.shareBusy || !me || me.uid !== ACC.user.id) return;
-  const uid = ACC.user.id, col = ACC.pb.collection('kolekcje');
-  ACC.shareBusy = true; renderSquad();
-  let ok = false;
+  const uid = ACC.user.id, col = ACC.pb.collection('kolekcje'), opt = {fields:'id,szukaj'};
+  ACC.shareBusy = true; ACC.flagGen++; renderSquad();
+  let r = null;
   try {
-    try { await col.update(uid, {publiczna:v}, {fields:'id'}); ok = true; }
+    try { r = await col.update(uid, {publiczna:v}, opt); }
     catch (e) {
       if (!(e && e.status === 404)) throw e;
-      await col.create({id:uid, user:uid, nazwa:cut32(me.name || ACC.name), dane:{levels:me.levels, gold:me.gold, prog:me.prog, stats:me.stats}, publiczna:v}, {fields:'id'}); ok = true;
+      const nazwa = rowName();
+      try { r = await col.create({id:uid, user:uid, nazwa, nick:nickKey(nazwa), dane:{levels:me.levels, gold:me.gold, prog:me.prog, stats:me.stats}, publiczna:v, szukaj:!!ACC.find}, opt); }
+      /* Wiersz powstał w międzyczasie (zapis kolekcji), więc wystarczy zmienić widoczność. */
+      catch (e2) { if (!(e2 && e2.status === 400)) throw e2; r = await col.update(uid, {publiczna:v}, opt); }
     }
   } catch (e) {}
-  ACC.shareBusy = false;
-  if (ok && ACC.user && ACC.user.id === uid) ACC.share = v;
+  ACC.shareBusy = false; ACC.flagGen++;
+  if (r && ACC.user && ACC.user.id === uid) { ACC.share = v; ACC.nickOk = nickCap(r); if (ACC.nickOk) ACC.find = !!r.szukaj; }
   renderSquad();
-  if (!ok) flash($('#share-link'), 'Nie udało się zmienić widoczności. Spróbuj jeszcze raz.');
+  if (!r) flash($('#share-link'), 'Nie udało się zmienić widoczności. Spróbuj jeszcze raz.');
+};
+/* Przełącznik „Pozwól dodać mnie do drużyny po nicku”: zapisuje zgodę razem z aktualnym nickiem. Działa tylko przy udostępnionej kolekcji. */
+const setFind = async v => {
+  if (!ACC.user || !ACC.ready || !ACC.pb || isOwnerAcc() || ACC.findBusy || !me || me.uid !== ACC.user.id) return;
+  const uid = ACC.user.id;
+  ACC.findBusy = true; ACC.flagGen++; renderSquad();
+  let r = null;
+  try { r = await ACC.pb.collection('kolekcje').update(uid, {szukaj:v, nick:nickKey(rowName())}, {fields:'id,szukaj'}); } catch (e) {}
+  ACC.findBusy = false; ACC.flagGen++;
+  const old = !!r && !nickCap(r);
+  if (r && ACC.user && ACC.user.id === uid) { ACC.nickOk = !old; if (!old) ACC.find = !!r.szukaj; }
+  renderSquad();
+  if (!r || old) flash($('#share-link'), old ? 'Serwer kont nie ma jeszcze dodawania po nicku.' : 'Nie udało się zmienić ustawienia. Spróbuj jeszcze raz.');
 };
 const acctDown = msg => {
   ACC.state = 'off'; ACC.down = true; ACC.msg = msg; renderAcct();
@@ -2638,6 +2687,8 @@ document.querySelectorAll('#st-in [data-stat]').forEach(i => {
   i.addEventListener('input', () => setStat(i.dataset.stat, i.value));
   i.addEventListener('change', () => { i.value = statsOf(curState())[i.dataset.stat] || ''; });
 });
+/* Nick, po którym znajomi dodadzą tę kolekcję: nazwa w drużynie (bez niej nazwa z Discorda). */
+const renderFindLabel = () => { if (me && ACC.user) $('#find-t').textContent = 'Pozwól dodać mnie do drużyny po nicku „' + (rowName().trim() || ACC.name) + '”'; };
 const renderSquad = () => {
   const h = $('#sq-me-h'), p = $('#sq-me-p');
   $('#me-name-l').hidden = VIEW.who !== 'me';
@@ -2650,9 +2701,13 @@ const renderSquad = () => {
   $('#share-l').hidden = !mine || !ACC.ready;
   if (!ACC.shareBusy) $('#share-on').checked = !!ACC.share;
   $('#share-on').disabled = !!ACC.shareBusy;
+  $('#find-l').hidden = !mine || !ACC.ready || !ACC.share || !ACC.nickOk;
+  if (!ACC.findBusy) $('#find-on').checked = !!ACC.find;
+  $('#find-on').disabled = !!ACC.findBusy;
+  renderFindLabel();
   if (VIEW.who === 'me') {
     h.textContent = 'Twoja kolekcja';
-    p.textContent = mine ? 'Zapisuje się na Twoim koncie Discord, więc widzisz ją na każdym urządzeniu. ' + (ACC.share ? 'Osoby z linkiem widzą jej aktualny stan.' : 'Widzisz ją tylko Ty. Link z przycisku to migawka obecnego stanu; jeśli chcesz, żeby znajomi widzieli zmiany na żywo, zaznacz pokazywanie poniżej.')
+    p.textContent = mine ? 'Zapisuje się na Twoim koncie Discord, więc widzisz ją na każdym urządzeniu. ' + (ACC.share ? (ACC.find && ACC.nickOk ? 'Osoby z linkiem widzą jej aktualny stan, a znajomi mogą dodać Cię do drużyny, wpisując Twój nick.' : 'Osoby z linkiem widzą jej aktualny stan.') : 'Widzisz ją tylko Ty. Link z przycisku to migawka obecnego stanu; jeśli chcesz, żeby znajomi widzieli zmiany na żywo, zaznacz pokazywanie poniżej.')
       : 'Zapisuje się w tej przeglądarce. Link zawiera cały jej stan, więc po zmianach wyślij nowy.' + (KONF ? ' Zaloguj się przez Discord, żeby mieć ją na każdym urządzeniu.' : '');
     if (document.activeElement !== $('#me-name')) $('#me-name').value = me.name || '';
     $('#share-link').textContent = 'Kopiuj link do mojej kolekcji';
@@ -2701,7 +2756,8 @@ const addFriend = lk => {
 };
 $('#who-sel').addEventListener('change', e => switchTo(e.target.value));
 $('#share-on').addEventListener('change', e => setShare(e.target.checked));
-$('#me-name').addEventListener('input', e => { if (VIEW.who !== 'me') return; me.name = cut32(e.target.value); saveMe(); renderWho(); renderSquadTable(); renderSummary(); });
+$('#find-on').addEventListener('change', e => setFind(e.target.checked));
+$('#me-name').addEventListener('input', e => { if (VIEW.who !== 'me') return; me.name = cut32(e.target.value); saveMe(); renderWho(); renderSquadTable(); renderSummary(); renderFindLabel(); });
 $('#start-me').addEventListener('click', () => { switchTo('me'); $('#me-name').focus(); });
 $('#share-link').addEventListener('click', async e => {
   const btn = e.currentTarget, out = $('#share-out');
@@ -2710,22 +2766,95 @@ $('#share-link').addEventListener('click', async e => {
   const url = VIEW.who === 'me' && ACC.user && me && me.uid === ACC.user.id && ACC.share ? location.origin + location.pathname + '#u=' + ACC.user.id + (nm ? '&n=' + encodeURIComponent(cut32(nm)) : '')
     : VIEW.who === 'friend' && VIEW.uid ? location.origin + location.pathname + '#u=' + VIEW.uid + (nm ? '&n=' + encodeURIComponent(cut32(nm)) : '')
     : linkFor(curState(), nm);
+  /* Link na żywo do kolekcji, której jeszcze nie ma na koncie (nic nie zaznaczono): zapis zakłada ją od razu, żeby link działał. */
+  if (url.includes('#u=') && VIEW.who === 'me' && ACC.ready && !ACC.seenAt && !ACC.saving && !ACC.busy) acctQueue(0);
   out.hidden = false; out.value = url;
   const ok = await copyText(url);
   if (!ok) { out.focus(); out.select(); }
   flash(btn, ok ? 'Skopiowano link' : 'Skopiuj link z pola niżej');
 });
-$('#sq-add').addEventListener('click', () => {
-  const msg = $('#sq-msg'), val = $('#sq-link').value.trim();
-  let lk = null; try { lk = parseLink(val); } catch (e) {}
-  if (!lk) { msg.textContent = 'To nie wygląda na link do kolekcji. Powinien zawierać #k= albo #u=.'; return; }
-  if (lk.uid && !KONF) { msg.textContent = 'To link do kolekcji na koncie, a konta na tej stronie nie są włączone.'; return; }
-  const q = addFriend(lk);
-  if (!q) { msg.textContent = 'Drużyna jest pełna (12 osób). Usuń kogoś, żeby dodać nową osobę.'; return; }
+/* Dodawanie do drużyny: link (#k= albo #u=) albo nick. Po nicku dodaje się kolekcje, których właściciele je udostępniają i nie wyłączyli dodawania po nicku. */
+const SQ_LINKISH = /^https?:\/\/|[#&?][ku]=|^[ku]=/i;
+let sqBusy = false, sqFound = [];
+const sqNickOn = () => !!(KONF && !ACC.nickOff);
+const renderSqLabel = () => {
+  const on = sqNickOn();
+  $('#sq-link-t').textContent = on ? 'Nick albo link od znajomego' : 'Link od znajomego';
+  $('#sq-link').placeholder = on ? 'np. Kuba albo wklejony link' : 'https://fortnite.pierdolnik.xyz/#k=…';
+};
+renderSqLabel();
+const sqPickClear = () => { sqFound = []; $('#sq-pick').hidden = true; $('#sq-pick').innerHTML = ''; };
+const sqFull = () => { $('#sq-msg').textContent = 'Drużyna jest pełna (12 osób). Usuń kogoś, żeby dodać nową osobę.'; };
+const sqDone = (q, had) => {
   if (LINKVIEW && !LINKVIEW.id && ((q.code && q.code === LINKVIEW.code) || (q.uid && q.uid === LINKVIEW.uid))) LINKVIEW.id = q.id;
-  $('#sq-link').value = ''; msg.textContent = 'W drużynie: ' + q.name + '.';
-  if (q.uid && ACC.pb) refreshLive(q.uid);
+  const c = q.uid && ACC.live[q.uid], nm = (c && c.name) || q.name;
+  $('#sq-link').value = ''; sqPickClear();
+  $('#sq-msg').textContent = had ? nm + ' już jest w drużynie.' : 'W drużynie: ' + nm + '.';
   renderWho(); renderSquad();
+};
+/* Kolekcja znaleziona po nicku: jej stan jest już w odpowiedzi, więc tabela pokazuje ją od razu. */
+const sqAddRow = rec => {
+  const name = cut32(String(rec.nazwa || '').trim()) || 'Znajomy';
+  ACC.live[rec.id] = {state:rowState(rec), name, at:pbTime(rec.updated)}; delete ACC.dead[rec.id];
+  const had = squad.find(q => q.uid === rec.id), q = had || addFriend({uid:rec.id, name});
+  if (!q) { sqFull(); return; }
+  sqDone(q, !!had);
+};
+const varCount = st => { let n = 0; MSF.forEach(f => f.vars.forEach(v => { if ((st.levels[v.key] || 0) >= 1) n++; })); return n; };
+const VAR_ALL = MSF.reduce((a, f) => a + f.vars.length, 0);
+const dayStr = t => { const d = new Date(t); return d.toLocaleDateString('pl-PL', d.getFullYear() === new Date().getFullYear() ? {day:'numeric', month:'long'} : {day:'numeric', month:'long', year:'numeric'}); };
+const sqAdd = async () => {
+  if (sqBusy) return;
+  const msg = $('#sq-msg'), inp = $('#sq-link'), val = inp.value.trim();
+  sqPickClear();
+  if (!val) { msg.textContent = sqNickOn() ? 'Wpisz nick albo wklej link do kolekcji.' : 'Wklej link do kolekcji.'; inp.focus(); return; }
+  let lk = null; try { lk = parseLink(val); } catch (e) {}
+  if (lk) {
+    if (lk.uid && !KONF) { msg.textContent = 'To link do kolekcji na koncie, a konta na tej stronie nie są włączone.'; return; }
+    const had = squad.find(q => (lk.uid && q.uid === lk.uid) || (lk.code && q.code === lk.code)), q = had || addFriend(lk);
+    if (!q) { sqFull(); return; }
+    sqDone(q, !!had);
+    if (q.uid && ACC.pb) refreshLive(q.uid);
+    return;
+  }
+  if (!sqNickOn() || SQ_LINKISH.test(val)) { msg.textContent = 'To nie wygląda na link do kolekcji. Powinien zawierać #k= albo #u=.'; return; }
+  const key = nickKey(val);
+  if (!ACC.pb) { msg.textContent = ACC.down ? 'Konta są teraz niedostępne, więc nie da się szukać po nicku. Poproś o link do kolekcji.' : 'Łączę się z kontami. Spróbuj za chwilę.'; return; }
+  const btn = $('#sq-add');
+  sqBusy = true; btn.disabled = true; msg.textContent = 'Szukam nicku „' + val + '”…';
+  let res = null, err = null;
+  try { res = await ACC.pb.collection('kolekcje').getList(1, 9, {query:{nick:key}, fields:'id,nazwa,dane,updated', sort:'-updated', skipTotal:true}); } catch (e) { err = e; }
+  sqBusy = false; btn.disabled = false;
+  if (err) {
+    if (err.isAbort) { msg.textContent = ''; return; }
+    if (err.status === 403) { ACC.nickOff = true; renderSqLabel(); msg.textContent = 'Serwer kont nie ma jeszcze dodawania po nicku. Poproś o link do kolekcji.'; return; }
+    msg.textContent = err.status === 429 ? 'Za dużo wyszukiwań naraz. Spróbuj za chwilę.' : 'Nie udało się wyszukać nicku. Spróbuj jeszcze raz.';
+    return;
+  }
+  const all = (res && res.items) || [], own = ACC.user ? ACC.user.id : '', site = KONF.owner || '';
+  const items = all.filter(r => r && r.id && r.id !== own && r.id !== site);
+  if (!items.length) {
+    msg.textContent = all.some(r => r && r.id === own) ? 'To Twój nick. Wpisz nick innej osoby.'
+      : 'Nie ma kolekcji z nickiem „' + val + '”. Po nicku da się dodać osobę zalogowaną przez Discord, która udostępnia kolekcję i nie wyłączyła dodawania po nicku. Nick to jej nazwa w drużynie. Możesz też poprosić o link.';
+    return;
+  }
+  if (items.length === 1) { sqAddRow(items[0]); return; }
+  sqFound = items.slice(0, 8);
+  msg.textContent = 'Ten nick pasuje do ' + (items.length > 8 ? 'wielu' : 'kilku') + ' kolekcji. Wybierz właściwą' + (items.length > 8 ? ' (to 8 ostatnio zmienianych; jeśli nie ma tu tej osoby, poproś o link).' : '.');
+  const pick = $('#sq-pick');
+  pick.innerHTML = sqFound.map(r => {
+    const name = cut32(String(r.nazwa || '').trim()) || 'Znajomy', at = pbTime(r.updated), inSq = squad.some(q => q.uid === r.id);
+    const info = [varCount(rowState(r)) + ' z ' + VAR_ALL + ' wariantów'].concat(at ? ['zmiana ' + dayStr(at)] : [], inSq ? ['już w drużynie'] : []);
+    return '<button type="button" class="sq-pk" data-sqpick="' + esc(r.id) + '" aria-label="' + esc(name + ': ' + info.join(', ')) + '"><b>' + esc(name) + '</b><small>' + esc(info.join(' · ')) + '</small></button>';
+  }).join('');
+  pick.hidden = false;
+  const first = pick.querySelector('button'); if (first) first.focus();
+};
+$('#sq-add').addEventListener('click', sqAdd);
+$('#sq-link').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); sqAdd(); } });
+$('#sq-pick').addEventListener('click', e => {
+  const b = e.target.closest('[data-sqpick]'), rec = b && sqFound.find(r => r.id === b.dataset.sqpick);
+  if (rec) { sqAddRow(rec); $('#sq-link').focus(); }
 });
 
 document.addEventListener('click', e => {
