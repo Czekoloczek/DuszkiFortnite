@@ -158,6 +158,10 @@ input::placeholder{color:var(--overlay)}
   background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 8%,var(--mantle)),var(--mantle) 60%)}
 .set[data-r="epic"]{--rc:var(--epic)} .set[data-r="legendary"]{--rc:var(--legendary)} .set[data-r="mythic"]{--rc:var(--mythic)}
 .set-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+/* numer duszka z indeksu w grze */
+.no{display:inline-block;margin-right:.45em;padding:2px 6px;border-radius:7px;background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--subtext);font:700 12.5px/1.2 var(--body);letter-spacing:0;text-transform:none;vertical-align:.15em;font-variant-numeric:tabular-nums}
+.set-h .no{font-size:15px;vertical-align:.2em}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .set-h h3{font:400 24px/1 var(--display);text-transform:uppercase;margin:0;padding-top:.14em;letter-spacing:.01em}
 .rar{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;color:var(--rc);background:color-mix(in srgb,var(--rc) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rc) 34%,transparent)}
 .set-p{margin-left:auto;font-size:13px;font-weight:600;color:var(--subtext)}
@@ -865,7 +869,7 @@ main section[id]{scroll-margin-top:64px}
       <button type="button" data-v="missing">Brakujące</button>
       <button type="button" data-v="mastered">Opanowane</button>
     </div>
-    <input type="search" id="f-q" placeholder="Szukaj duszka" aria-label="Szukaj duszka">
+    <input type="search" id="f-q" placeholder="Szukaj duszka albo numeru" aria-label="Szukaj duszka po nazwie albo numerze">
     <select id="f-variant" aria-label="Wariant">
       <option value="all">Każdy wariant</option>
       <option value="base">Bazowy</option>
@@ -1324,6 +1328,8 @@ let openKey = null, lastFocus = null, order = [];
 const lv = k => levels[k] || 0;
 const STATE = {0:'Brak', 1:'Mam', 5:'Opanowany'};
 const full = (f, v) => v.code === 'b' ? f.n : v.label + ' ' + f.n;
+/* Numer duszka mini-sezonu w indeksie duszków w grze: lista MS jest w kolejności z gry. Duszki z archiwum numeru nie mają. */
+const noTag = f => f.p === 'm' ? '<span class="no"><span aria-hidden="true">#' + (f.i + 1) + '</span><span class="vh">numer ' + (f.i + 1) + ', </span></span>' : '';
 const finOf = (f, v) => v.sem === 'base' ? f.r : v.sem;
 const mono = n => n.replace(/[^A-Za-z0-9 ]/g, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 const tile = (f, v, cls) => {
@@ -1380,7 +1386,7 @@ const card = (f, v) => {
 const haveOf = f => f.vars.filter(v => lv(v.key) >= 1).length;
 const setHtml = (f, vs) => {
   const solo = f.p === 'm' && f.vars.length === 1;
-  return '<section class="set" data-r="' + f.r + '" data-f="' + f.p + '_' + f.key + '"><div class="set-h"><h3>' + esc(f.n) + '</h3><span class="rar">' + RAR[f.r] + '</span><span class="set-p">' + haveOf(f) + ' z ' + f.vars.length + '</span></div>' +
+  return '<section class="set" data-r="' + f.r + '" data-f="' + f.p + '_' + f.key + '"><div class="set-h"><h3>' + noTag(f) + esc(f.n) + '</h3><span class="rar">' + RAR[f.r] + '</span><span class="set-p">' + haveOf(f) + ' z ' + f.vars.length + '</span></div>' +
     (f.ab ? '<p class="set-ab">' + esc(f.ab) + '</p>' : '') +
     '<div class="cards">' + vs.map(v => card(f, v)).join('') + (solo ? '<p class="solo">Istnieje tylko wersja bazowa. ' + esc(f.solo) + '</p>' : '') + '</div></section>';
 };
@@ -1401,7 +1407,7 @@ const oddsCells = (f, c) => {
 const tableHtml = items => {
   const rows = items.map(([f, vs]) => vs.map(v => {
     const c = f.p === 'm' ? costOf(f, v) : 0;
-    return '<tr data-r="' + f.r + '" data-l="' + lv(v.key) + '"><th scope="row"><span class="who">' + stBtn(f, v) + tile(f, v) + '<button type="button" class="tname" data-open="' + v.key + '">' + esc(full(f, v)) + '</button></span></th><td class="rc">' + RAR[f.r] + '</td>' +
+    return '<tr data-r="' + f.r + '" data-l="' + lv(v.key) + '"><th scope="row"><span class="who">' + stBtn(f, v) + tile(f, v) + '<button type="button" class="tname" data-open="' + v.key + '">' + noTag(f) + esc(full(f, v)) + '</button></span></th><td class="rc">' + RAR[f.r] + '</td>' +
       (f.p === 'm' ? oddsCells(f, v.code) + '<td class="num">✦ ' + num(c) + (f.starter && v.code === 'b' ? ' albo 100' : '') + '<small>opanowany ' + num(c / 2) + '</small></td>'
                    : '<td class="nodata" colspan="4">wycofany z gry</td>') + '</tr>';
   }).join('')).join('');
@@ -1502,11 +1508,13 @@ const renderCount = () => {
   $('#count').textContent = (cur ? cur.short : 'Wszystkie sezony') + ': zebrane ' + owned + ' z ' + total;
 };
 const render = () => {
-  const q = slug(ui.q);
+  /* Szukanie po nazwie albo po numerze z indeksu w grze („5” albo „#5”). */
+  const q = slug(ui.q), qn = /^#?\s*(\d{1,3})$/.exec(String(ui.q || '').trim()), qNo = qn ? Number(qn[1]) : 0;
+  const hit = f => f.key.includes(q) || (qNo > 0 && f.p === 'm' && f.i + 1 === qNo);
   let html = '';
   order = [];
   SEASONS.filter(s => ui.season === 'all' || s.id === ui.season).forEach(s => {
-    const items = sorted(s.fams).map(f => [f, q && !f.key.includes(q) ? [] : f.vars.filter(passes)]).filter(x => x[1].length);
+    const items = sorted(s.fams).map(f => [f, q && !hit(f) ? [] : f.vars.filter(passes)]).filter(x => x[1].length);
     items.forEach(([f, vs]) => vs.forEach(v => order.push(v.key)));
     if (ui.season === 'all' || s.vault) html += '<h3 class="season-h">' + esc(s.name) + '</h3>';
     if (s.vault) html += '<p class="vault">' + esc(s.vault) + '</p>';
@@ -1557,7 +1565,7 @@ const modalHtml = (f, v) => {
     '<div class="seg" role="group" aria-label="Status">' + [0, 1, 5].map(x => '<button type="button" data-set="' + x + '" aria-pressed="' + (l === x) + '"' + (editable() ? '' : ' disabled') + '>' + STATE[x] + '</button>').join('') + '</div>' +
     (isM && l === 1 ? '<label class="lvl">Poziom <select data-prog="' + v.key + '"' + (editable() ? '' : ' disabled') + '>' + [1, 2, 3, 4].map(n => '<option value="' + n + '"' + ((prog[v.key] || 1) === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select> z 5</label>' : '') +
     (f.vars.length > 1 ? '<div class="m-vars">' + f.vars.map(o => '<button type="button" class="mv" data-open="' + o.key + '" data-l="' + lv(o.key) + '" aria-current="' + (o.key === v.key) + '" title="' + esc(full(f, o) + ': ' + STATE[lv(o.key)].toLowerCase()) + '">' + tile(f, o) + '<span>' + o.label + '</span></button>').join('') + '</div>' : '') +
-    '</div><div class="m-info"><p class="m-k" data-r="' + f.r + '">' + RAR[f.r] + (isM ? ', numer ' + (f.i + 1) + ' w indeksie duszków' : ', ' + esc(f.s.name)) + '</p><h2 id="m-title">' + esc(full(f, v)) + '</h2>';
+    '</div><div class="m-info"><p class="m-k" data-r="' + f.r + '">' + RAR[f.r] + (isM ? ', numer ' + (f.i + 1) + ' w indeksie duszków' : ', ' + esc(f.s.name)) + '</p><h2 id="m-title">' + noTag(f) + esc(full(f, v)) + '</h2>';
   if (!isM) return h + '<p class="m-ab">Ten duszek jest wycofany z gry i nie da się go już zdobyć w meczach.</p>' + (editable() ? '<p class="m-fx">Status możesz mimo to oznaczyć, jeśli masz go w kolekcji z tamtego sezonu.</p>' : '') + '</div></div>';
   const c = costOf(f, v), st = f.starter && v.code === 'b', mv = f.r === 'mythic' && v.code !== 'b';
   h += '<p class="m-ab">' + esc(f.ab) + '</p>' + (FX[v.code] ? '<p class="m-fx">' + FX[v.code] + '</p>' : '') +
@@ -2177,7 +2185,7 @@ const renderMast = () => {
   MSF.forEach(f => f.vars.forEach(v => { if (lv(v.key) === 1) { const l = prog[v.key] || 1, left = xpLeft(l), pm = perMatch(v.code === 'g'); rows.push({f, v, l, left, m:pm > 0 ? Math.ceil(left / pm) : Infinity}); } }));
   rows.sort((a, b) => a.m - b.m || a.left - b.left || a.f.i - b.f.i);
   const sel = r => '<select data-prog="' + r.v.key + '"' + (editable() ? '' : ' disabled') + ' aria-label="' + esc('Poziom: ' + full(r.f, r.v)) + '">' + [1, 2, 3, 4].map(n => '<option value="' + n + '"' + (n === r.l ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>';
-  $('#mast-list').innerHTML = rows.length ? rows.map(r => '<div class="mrow">' + tile(r.f, r.v) + '<div><b>' + esc(full(r.f, r.v)) + '</b><small><label>Poziom ' + sel(r) + '</label><span>brakuje ' + num(r.left) + ' PD</span></small><div class="track"><i style="width:' + ((4250 - r.left) / 4250 * 100).toFixed(1) + '%"></i></div></div><b class="mm">' + (isFinite(r.m) ? r.m : '—') + '<small>' + (isFinite(r.m) ? plural(r.m, 'mecz', 'mecze', 'meczów') : 'ustaw grę') + '</small></b></div>').join('')
+  $('#mast-list').innerHTML = rows.length ? rows.map(r => '<div class="mrow">' + tile(r.f, r.v) + '<div><b>' + noTag(r.f) + esc(full(r.f, r.v)) + '</b><small><label>Poziom ' + sel(r) + '</label><span>brakuje ' + num(r.left) + ' PD</span></small><div class="track"><i style="width:' + ((4250 - r.left) / 4250 * 100).toFixed(1) + '%"></i></div></div><b class="mm">' + (isFinite(r.m) ? r.m : '—') + '<small>' + (isFinite(r.m) ? plural(r.m, 'mecz', 'mecze', 'meczów') : 'ustaw grę') + '</small></b></div>').join('')
     : '<p class="empty">W tej kolekcji nie ma posiadanych, a jeszcze nieopanowanych duszków z mini-sezonu.</p>';
   const total = rows.reduce((s, r) => s + r.m, 0);
   $('#mast-total').textContent = !rows.length ? '' : isFinite(total) ? 'Razem około ' + total + ' ' + plural(total, 'meczu', 'meczów', 'meczów') + ' dla ' + rows.length + ' ' + plural(rows.length, 'duszka', 'duszków', 'duszków') + '.' : 'Ustaw, ile zwykle robisz w meczu.';
@@ -2684,7 +2692,7 @@ const renderSquadTable = () => {
     const g = GOLD_ITEMS.filter(x => gl(m.st, x.k)).length;
     return '<th scope="col" data-cur="' + (m.id === cur) + '"' + (m.id === cur ? ' tabindex="-1"' : '') + '><b title="' + esc(m.name) + '">' + esc(m.name) + '</b><small>' + m.tag + ', ' + own + ' z 59</small><small>złote ' + g + ' z ' + GOLD_ITEMS.length + '</small>' + (chestsOf(statsOf(m.st)) ? '<small>skrzynie ' + num(chestsOf(statsOf(m.st))) + '</small>' : '') + '<span class="who-acts">' + (m.id === cur ? '' : '<button type="button" data-who="' + esc(m.id) + '" aria-label="' + esc('Pokaż kolekcję: ' + m.name) + '">pokaż</button>') + (m.sq ? '<button type="button" data-sqdel="' + esc(m.sq) + '" aria-label="' + esc('Usuń z drużyny: ' + m.name) + '">usuń</button>' : '') + '</span></th>';
   }).join('') + '</tr></thead>';
-  const body = '<tbody>' + MSF.map(f => '<tr><th scope="row">' + tile(f, f.vars[0]) + esc(f.n) + '</th>' + list.map(m => '<td><span class="mg">' + f.vars.map(v => { const l = dl(m.st, v.key); const t = esc(m.name + ': ' + full(f, v) + ', ' + STATE[l].toLowerCase()); return '<i class="pip" role="img" data-fin="' + finOf(f, v) + '" data-l="' + l + '" title="' + t + '" aria-label="' + t + '"></i>'; }).join('') + '</span></td>').join('') + '</tr>').join('') + '</tbody>';
+  const body = '<tbody>' + MSF.map(f => '<tr><th scope="row">' + tile(f, f.vars[0]) + noTag(f) + esc(f.n) + '</th>' + list.map(m => '<td><span class="mg">' + f.vars.map(v => { const l = dl(m.st, v.key); const t = esc(m.name + ': ' + full(f, v) + ', ' + STATE[l].toLowerCase()); return '<i class="pip" role="img" data-fin="' + finOf(f, v) + '" data-l="' + l + '" title="' + t + '" aria-label="' + t + '"></i>'; }).join('') + '</span></td>').join('') + '</tr>').join('') + '</tbody>';
   /* Złote nagrody Treasure Hunt: tydzień w wierszu (strój, dodatek, ekran wczytywania, auto, utwór) i osobno Pirate Shop Access. */
   const gpip = (m, k, label) => { const l = gl(m.st, k), t = esc(m.name + ': ' + label + ', ' + (l ? 'mam' : 'brak')); return '<i class="pip" role="img" data-fin="gold" data-l="' + l + '" title="' + t + '" aria-label="' + t + '"></i>'; };
   const gname = (w, c) => c === 'outfit' ? w.outfit + ' (złoty strój)' : c === 'extra' ? w.extra[0] + ' (' + w.extra[1] + ')' : c === 'ls' ? w.ls + ' (ekran wczytywania)' : c === 'jam' ? w.jam[0] + ' (utwór)' : w.car + ' z naklejką ' + (w.decal || 'Golden Llama Crew');
