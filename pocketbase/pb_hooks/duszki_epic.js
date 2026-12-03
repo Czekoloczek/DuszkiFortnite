@@ -1,0 +1,262 @@
+/* Synchronizacja kolekcji duszków z kontem Epic (Fortnite): kod wspólny dla duszki_epic.pb.js.
+ *
+ * Epic nie ma publicznego API do duszków. Ten plik robi to samo co otwarte trackery duszków
+ * (np. github.com/RTantrumR/FortniteSpriteTracker): korzysta z wewnętrznych usług gry, więc Epic może to w każdej chwili zmienić.
+ *
+ * Przebieg:
+ *  1. start: serwer prosi Epic o logowanie urządzenia (klient Fortnite na Switcha, jedyny, który to umie) i dostaje adres
+ *     strony potwierdzenia oraz kod urządzenia. Kod urządzenia zostaje na serwerze, przeglądarka dostaje tylko losowe id.
+ *  2. Osoba loguje się na stronie Epic i potwierdza.
+ *  3. poll: serwer odbiera token, wymienia go na token klienta PC (tylko ten przyjmuje usługa z duszkami), bierze token EOS
+ *     i czyta inwentarz duszków („relics” w usłudze magpie). Z profilu gry (athena) bierze misje ze skrzyniami, bo z nich gra liczy
+ *     skrzynie w zakładce Treasure Hunt, a ze statystyk liczbę meczów od początku mini-sezonu. Potem od razu zamyka obie sesje Epic.
+ *
+ * Tokeny Epic nigdy nie wychodzą z serwera i nie są nigdzie zapisywane. Przeglądarka dostaje tylko nazwę konta, listę duszków,
+ * liczniki misji ze skrzyniami i liczbę meczów.
+ */
+
+const ACCOUNT = $os.getenv("DUSZKI_EPIC_ACCOUNT") || "https://account-public-service-prod.ol.epicgames.com";
+const EOS = $os.getenv("DUSZKI_EPIC_EOS") || "https://api.epicgames.dev";
+const MAGPIE = $os.getenv("DUSZKI_EPIC_MAGPIE") || "https://fngw-svc-gc-livefn.ol.epicgames.com";
+const MCP = $os.getenv("DUSZKI_EPIC_MCP") || "https://fngw-mcp-gc-livefn.ol.epicgames.com";
+const STATS = $os.getenv("DUSZKI_EPIC_STATS") || "https://statsproxy-public-service-live.ol.epicgames.com";
+const SEASON_START = Date.UTC(2026, 10, 1) / 1000; // mini-sezon Treasure Hunters od 1 listopada 2026
+const DEPLOYMENT = "62a9473a2dca46b29ccf17577fcf42d7"; // Fortnite na żywo
+
+/* Publiczne identyfikatory klientów gry („id:sekret” w base64). Są w plikach gry i w każdym takim trackerze, to nie są sekrety tej strony.
+ * fortniteNewSwitchGameClient umie logowanie urządzenia, fortnitePCGameClient jest jedynym, który przyjmuje usługa z duszkami. */
+const SWITCH = "OThmN2U0MmMyZTNhNGY4NmE3NGViNDNmYmI0MWVkMzk6MGEyNDQ5YTItMDAxYS00NTFlLWFmZWMtM2U4MTI5MDFjNGQ3";
+const PC = "ZWM2ODRiOGM2ODdmNDc5ZmFkZWEzY2IyYWQ4M2Y1YzY6ZTFmMzFjMjExZjI4NDEzMTg2MjYyZDM3YTEzZmM4NGQ=";
+
+/* Moduły duszków w magpie: mini-sezon Treasure Hunters, sezon 4 (Override) i moduł „Sprite Garden” (prawdopodobnie sezon 3). */
+const MODULES = ["05b7e211-c684-4622-a9e2-10e6ede94d60", "828c9446-3eb8-497e-a282-d95b92243c14", "70329e8f-f377-4a73-90cf-76b7ace87a07"];
+
+const FORM = "application/x-www-form-urlencoded";
+const KEY = "duszki-epic:";      // + id: logowanie w toku (JSON)
+const INDEX = "duszki-epic-ids"; // JSON {id: koniec}: do sprzątania wygasłych
+const LIMIT = "duszki-epic-rl:"; // + IP: czasy ostatnich startów (JSON)
+const MAX_ACTIVE = 40;
+
+const form = o => Object.keys(o).map(k => encodeURIComponent(k) + "=" + encodeURIComponent(o[k])).join("&");
+const readJSON = (s, dflt) => { try { const v = JSON.parse(s); return v == null ? dflt : v; } catch (err) { return dflt; } };
+
+class Fail {
+  constructor(status, error, message, detail) { this.status = status; this.error = error; this.message = message; this.detail = detail || ""; }
+}
+
+/* Jedno zapytanie do Epic. Zwraca {status, data}; data to sparsowany JSON albo null. */
+function call(method, url, headers, body) {
+  let res;
+  try {
+    res = $http.send({method: method, url: url, headers: Object.assign({"User-Agent": "Duszkownik/1.0"}, headers || {}), body: body || "", timeout: 25});
+  } catch (err) {
+    throw new Fail(502, "unreachable", "Nie udało się połączyć z Epic. Spróbuj za chwilę.", String(err).slice(0, 160));
+  }
+  let data = null;
+  try { data = res.json; } catch (err) { data = null; }
+  return {status: res.statusCode, data: data};
+}
+
+const codeOf = r => String((r && r.data && r.data.errorCode) || "");
+
+/* Błąd Epic na danym kroku: przyjazny komunikat dla strony i krótki opis (krok, kod HTTP, kod błędu) do logów. Bez tokenów. */
+function epicFail(step, r) {
+  const code = codeOf(r), detail = step + ": HTTP " + r.status + (code ? " " + code : "");
+  try { $app.logger().warn("Duszkownik: synchronizacja z Epic", "detail", detail); } catch (err) {}
+  if (/throttled|rate_limit/.test(code) || r.status === 429) return new Fail(429, "throttled", "Epic ogranicza teraz liczbę prób. Spróbuj za minutę.", detail);
+  if (/client_disabled|client_not_found|invalid_client/.test(code)) return new Fail(503, "blocked", "Epic zablokował ten sposób logowania. Synchronizacja chwilowo nie działa.", detail);
+  if (r.status >= 500 || !r.status) return new Fail(502, "epic_down", "Epic nie odpowiada. Spróbuj za chwilę.", detail);
+  return new Fail(502, "epic", "Epic odrzucił zapytanie (" + step + "). Spróbuj jeszcze raz za chwilę.", detail);
+}
+
+/* Tokeny użytkownika w formacie eg1 (tak jak w grze); token samego klienta (client_credentials) bez tego pola. */
+function token(basic, fields) {
+  const f = fields.grant_type === "client_credentials" ? fields : Object.assign({}, fields, {token_type: "eg1"});
+  return call("POST", ACCOUNT + "/account/api/oauth/token", {"Authorization": "basic " + basic, "Content-Type": FORM}, form(f));
+}
+
+/* Ten sam użytkownik w innym kliencie gry, przez jednorazowy kod wymiany. */
+function exchangeTo(tok, basic) {
+  const ex = call("GET", ACCOUNT + "/account/api/oauth/exchange", {"Authorization": "bearer " + tok.access_token});
+  if (ex.status !== 200 || !ex.data || !ex.data.code) throw epicFail("kod wymiany", ex);
+  const t = token(basic, {grant_type: "exchange_code", exchange_code: ex.data.code});
+  if (t.status !== 200 || !t.data || !t.data.access_token) throw epicFail("logowanie klienta PC", t);
+  return t.data;
+}
+
+function eosToken(pc) {
+  const r = call("POST", EOS + "/auth/v1/oauth/token", {"Authorization": "basic " + PC, "Content-Type": FORM}, form({
+    grant_type: "external_auth", external_auth_type: "epicgames_access_token", external_auth_token: pc.access_token,
+    deployment_id: DEPLOYMENT, nonce: $security.randomStringWithAlphabet(16, "0123456789abcdef")
+  }));
+  if (r.status !== 200 || !r.data || !r.data.access_token) throw epicFail("token EOS", r);
+  return r.data;
+}
+
+function inventory(eos, accountId) {
+  const flt = MODULES.map(m => m + ":*").join(",");
+  const url = MAGPIE + "/api/magpie/v2/deployment/" + DEPLOYMENT + "/domain/FN1/account/" + encodeURIComponent(accountId) +
+    "/workspace/default/linkMode/live/inventory?moduleFilters=" + encodeURIComponent(flt) + "&includeMetadata=true";
+  const r = call("GET", url, {"Authorization": "Bearer " + eos.access_token}); // magpie chce „Bearer” wielką literą
+  if (r.status !== 200 || !r.data) throw epicFail("lista duszków", r);
+  return r.data.inventory || [];
+}
+
+/* Misje z profilu gry (athena), w których jest mowa o skrzyniach. Z takich misji gra liczy skrzynie w zakładce Treasure Hunt
+ * (zwykłe do 1000, rzadkie i skrzynie duszków do 100). Epic nie podaje ich nazw w czytelnej formie, więc wracają wszystkie pasujące
+ * z licznikami celów, a którą jest która, rozpoznaje strona. Błąd tu nie przerywa pobierania duszków: wtedy wraca null. */
+function chestQuests(tok, accountId) {
+  let r;
+  try {
+    r = call("POST", MCP + "/fortnite/api/game/v2/profile/" + encodeURIComponent(accountId) + "/client/QueryProfile?profileId=athena&rvn=-1",
+      {"Authorization": "bearer " + tok.access_token, "Content-Type": "application/json"}, "{}");
+  } catch (err) { return null; }
+  const ch = r.data && r.data.profileChanges, prof = ch && ch[0] && ch[0].profile;
+  if (r.status !== 200 || !prof) { epicFail("misje", r); return null; }
+  const items = prof.items || {}, out = [];
+  Object.keys(items).forEach(id => {
+    const it = items[id] || {}, t = String(it.templateId || "");
+    if (!/^quest:/i.test(t) || out.length >= 80) return;
+    const a = it.attributes || {}, c = {};
+    Object.keys(a).forEach(k => {
+      const n = Math.floor(Number(a[k]));
+      if (/^completion_/i.test(k) && isFinite(n) && n >= 0 && Object.keys(c).length < 8) c[k.slice(11, 91)] = Math.min(n, 999999);
+    });
+    if (Object.keys(c).length && /chest|treasure|relic|booty|pirate|container/i.test(t + " " + Object.keys(c).join(" ")))
+      out.push({t: t.slice(6, 106), s: String(a.quest_state || "").slice(0, 16), c: c});
+  });
+  return out;
+}
+
+/* Mecze Battle Royale od początku mini-sezonu ze statystyk gry: suma wszystkich trybów i sterowań. Gdy Epic ich nie poda
+ * (np. statystyki ukryte w ustawieniach konta), wraca null. */
+function matches(tok, accountId) {
+  let r;
+  try {
+    r = call("GET", STATS + "/statsproxy/api/statsv2/account/" + encodeURIComponent(accountId) + "?startTime=" + SEASON_START + "&endTime=" + Math.floor(Date.now() / 1000),
+      {"Authorization": "bearer " + tok.access_token});
+  } catch (err) { return null; }
+  if (r.status !== 200 || !r.data || !r.data.stats) { epicFail("statystyki", r); return null; }
+  let n = 0, seen = false;
+  Object.keys(r.data.stats).forEach(k => {
+    const v = Math.floor(Number(r.data.stats[k]));
+    if (/^br_matchesplayed_/i.test(k) && isFinite(v) && v > 0) { n += v; seen = true; }
+  });
+  return seen ? Math.min(n, 999999) : null;
+}
+
+/* Zamknięcie sesji Epic; błąd tu niczego nie psuje, token i tak wygasa sam. */
+function kill(tok) {
+  if (!tok || !tok.access_token) return;
+  try { call("DELETE", ACCOUNT + "/account/api/oauth/sessions/kill/" + encodeURIComponent(tok.access_token), {"Authorization": "bearer " + tok.access_token}); } catch (err) {}
+}
+
+/* Z odpowiedzi magpie tylko to, czego potrzebuje strona: {moduł: {n: {duszek: liczba}, m: {duszek: [opanowany 0/1, PD]}}}. */
+function pack(inv) {
+  const out = {};
+  for (let i = 0; i < inv.length; i++) {
+    const m = inv[i] || {}, mod = String(m.moduleId || "").split(":")[0];
+    if (MODULES.indexOf(mod) < 0) continue;
+    const o = out[mod] || (out[mod] = {n: {}, m: {}});
+    const counts = m.counts || {}, meta = m.entitlementMetadata || {};
+    Object.keys(counts).forEach(r => {
+      const c = Math.floor(Number(counts[r]));
+      if (isFinite(c) && c > 0 && Object.keys(o.n).length < 400) o.n[String(r).slice(0, 80)] = Math.min(c, 999999);
+    });
+    Object.keys(meta).forEach(r => {
+      let x = meta[r];
+      if (typeof x === "string") x = readJSON(x, null);
+      if (!x || typeof x !== "object" || Object.keys(o.m).length >= 400) return;
+      const xp = Math.floor(Number(x.xp));
+      o.m[String(r).slice(0, 80)] = [x.ml ? 1 : 0, isFinite(xp) && xp > 0 ? Math.min(xp, 9999999) : 0];
+    });
+  }
+  return out;
+}
+
+/* Najwyżej max startów na IP w oknie czasu. Za reverse proxy bez ustawionego „trusted proxy” wszyscy mają jedno IP, dlatego limit jest szczodry. */
+function allow(ip, max, windowMs) {
+  const store = $app.store(), key = LIMIT + ip, now = Date.now();
+  const list = readJSON(store.get(key), []).filter(t => now - t < windowMs);
+  if (list.length >= max) { store.set(key, JSON.stringify(list)); return false; }
+  list.push(now);
+  store.set(key, JSON.stringify(list));
+  return true;
+}
+
+/* Sprząta wygasłe logowania i zwraca, ile jest w toku. */
+function sweep(addId, exp) {
+  const store = $app.store(), now = Date.now(), idx = readJSON(store.get(INDEX), {}), out = {};
+  Object.keys(idx).forEach(id => { if (idx[id] > now && store.has(KEY + id)) out[id] = idx[id]; else store.remove(KEY + id); });
+  if (addId) out[addId] = exp;
+  store.set(INDEX, JSON.stringify(out));
+  return Object.keys(out).length;
+}
+
+const send = (e, f) => e.json(f.status, {error: f.error, message: f.message, detail: f.detail});
+
+function info() {
+  return {ok: true, v: 1, modules: MODULES, chests: true};
+}
+
+function start(e) {
+  try {
+    if (!allow(e.realIP(), 20, 10 * 60 * 1000)) throw new Fail(429, "limit", "Za dużo prób synchronizacji. Spróbuj za kilka minut.");
+    if (sweep() >= MAX_ACTIVE) throw new Fail(429, "busy", "Za dużo osób synchronizuje teraz kolekcję. Spróbuj za kilka minut.");
+    const cc = token(SWITCH, {grant_type: "client_credentials"});
+    if (cc.status !== 200 || !cc.data || !cc.data.access_token) throw epicFail("start logowania", cc);
+    const da = call("POST", ACCOUNT + "/account/api/oauth/deviceAuthorization", {"Authorization": "bearer " + cc.data.access_token, "Content-Type": FORM}, form({prompt: "login"}));
+    if (da.status !== 200 || !da.data || !da.data.device_code) throw epicFail("start logowania", da);
+    const now = Date.now(), ttl = Math.max(60, Math.min(Number(da.data.expires_in) || 600, 1800));
+    const every = Math.max(3, Math.min(Number(da.data.interval) || 10, 30)) * 1000;
+    const id = $security.randomString(32), exp = now + ttl * 1000;
+    $app.store().set(KEY + id, JSON.stringify({dc: da.data.device_code, exp: exp, every: every, next: now + every, busy: 0}));
+    sweep(id, exp);
+    return e.json(200, {id: id, url: da.data.verification_uri_complete || da.data.verification_uri || "", code: da.data.user_code || "", interval: every / 1000, expires: ttl});
+  } catch (f) {
+    if (f instanceof Fail) return send(e, f);
+    throw f;
+  }
+}
+
+function poll(e) {
+  let body = {};
+  try { body = e.requestInfo().body || {}; } catch (err) { body = {}; }
+  const id = String(body.id || "");
+  if (!/^[A-Za-z0-9]{32}$/.test(id)) return send(e, new Fail(400, "bad_request", "Nieprawidłowe zapytanie."));
+  const store = $app.store(), key = KEY + id, s = readJSON(store.get(key), null), now = Date.now();
+  if (!s || now > s.exp) { store.remove(key); return send(e, new Fail(410, "expired", "Logowanie w Epic wygasło. Zacznij jeszcze raz.")); }
+  /* Epic pozwala pytać nie częściej niż co kilka sekund; częstsze zapytania strony dostają od razu „czekam”. */
+  if (now < s.next || (s.busy && now - s.busy < 60000)) return e.json(200, {state: "pending"});
+  store.set(key, JSON.stringify(Object.assign({}, s, {next: now + s.every, busy: now})));
+
+  let sw = null, pc = null;
+  try {
+    const t = token(SWITCH, {grant_type: "device_code", device_code: s.dc});
+    if (t.status !== 200 || !t.data || !t.data.access_token) {
+      const code = codeOf(t);
+      if (/authorization_pending|slow_down/.test(code)) {
+        store.set(key, JSON.stringify(Object.assign({}, s, {next: Date.now() + s.every * (/slow_down/.test(code) ? 2 : 1), busy: 0})));
+        return e.json(200, {state: "pending"});
+      }
+      store.remove(key);
+      if (/expired|not_found|invalid_grant/.test(code)) throw new Fail(410, "expired", "Logowanie w Epic wygasło albo zostało anulowane. Zacznij jeszcze raz.");
+      if (/denied|cancel|declin/.test(code)) throw new Fail(403, "denied", "Logowanie w Epic zostało odrzucone.");
+      throw epicFail("logowanie", t);
+    }
+    store.remove(key); // kod urządzenia jest już zużyty
+    sw = t.data;
+    pc = exchangeTo(sw, PC);
+    const eos = eosToken(pc);
+    const acc = sw.account_id || pc.account_id, mods = pack(inventory(eos, acc));
+    return e.json(200, {state: "done", name: String(sw.displayName || pc.displayName || "").slice(0, 64), mods: mods, quests: chestQuests(pc, acc), matches: matches(pc, acc)});
+  } catch (f) {
+    if (f instanceof Fail) return send(e, f);
+    throw f;
+  } finally {
+    kill(pc);
+    kill(sw);
+  }
+}
+
+module.exports = {info: info, start: start, poll: poll, pack: pack, chestQuests: chestQuests, matches: matches};

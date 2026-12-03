@@ -1,6 +1,7 @@
 # Uruchomienie: w tym katalogu `docker compose up -d --build`.
 # PocketBase słucha tylko na 127.0.0.1:8090; na świat wystawia go reverse proxy z HTTPS (np. Caddy albo nginx), patrz KONTA.md.
 # Dane (baza, ustawienia, kopie zapasowe) są w ./pb_data. Tabele zakłada plik z ./pb_migrations przy pierwszym starcie.
+# ./pb_hooks: opcjonalne pobieranie kolekcji z konta Epic (KONTA.md, krok 8). Pusty katalog = wyłączone.
 services:
   pocketbase:
     build: .
@@ -19,3 +20,4 @@ services:
     volumes:
       - ./pb_data:/pb/pb_data
       - ./pb_migrations:/pb/pb_migrations:ro
+      - ./pb_hooks:/pb/pb_hooks:ro

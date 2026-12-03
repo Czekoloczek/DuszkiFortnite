@@ -1,4 +1,4 @@
-# PocketBase dla kont strony Duszki Czekoloczka. Wersja jest przypięta: przed podbiciem PB_VERSION przeczytaj listę zmian
+# PocketBase dla kont strony Duszkownik. Wersja jest przypięta: przed podbiciem PB_VERSION przeczytaj listę zmian
 # (https://github.com/pocketbase/pocketbase/releases), bo przed wersją 1.0 aktualizacje potrafią coś zmienić.
 FROM alpine:3.22
 ARG PB_VERSION=0.40.6

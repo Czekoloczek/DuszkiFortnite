@@ -16,7 +16,7 @@ Potrzebujesz serwera z Dockerem, subdomeny wskazującej na ten serwer (w przykł
 1. Na serwerze utwórz katalog i pobierz do niego trzy pliki ze strony:
 
    ```
-   mkdir -p ~/duszki-pocketbase/pb_migrations && cd ~/duszki-pocketbase
+   mkdir -p ~/duszki-pocketbase/pb_migrations ~/duszki-pocketbase/pb_hooks && cd ~/duszki-pocketbase
    curl -fsSLO https://fortnite.pierdolnik.xyz/pocketbase/Dockerfile
    curl -fsSLO https://fortnite.pierdolnik.xyz/pocketbase/docker-compose.yml
    curl -fsSL -o pb_migrations/1764720000_duszki.js https://fortnite.pierdolnik.xyz/pocketbase/pb_migrations/1764720000_duszki.js
@@ -78,6 +78,43 @@ Zatwierdź zmianę. Po minucie lub dwóch, gdy GitHub opublikuje zmianę, na str
 - W panelu w **Settings → Backups** włącz automatyczne kopie zapasowe, np. codziennie, z kilkoma ostatnimi. Wszystkie dane leżą też w katalogu `pb_data`, więc jego kopia to pełna kopia bazy.
 - W **Settings → Rate limits** włącz ograniczenie liczby zapytań.
 
+### 8. Pobieranie z Fortnite (opcjonalne)
+
+Przycisk **Pobierz z Fortnite** odczytuje z konta Epic trzy rzeczy: duszki z albumu, liczniki skrzyń z misji Treasure Hunt i liczbę meczów w mini-sezonie. Przed zmianą pokazuje, co się zmieni, a kolekcję zmienia dopiero po kliknięciu **Zastosuj**. Logowanie przez Discord nie jest potrzebne, ale serwer z PocketBase z tej instrukcji już tak.
+
+Przebieg:
+
+1. Serwer prosi Epic o logowanie urządzenia, a strona pokazuje link do strony Epic.
+2. Osoba loguje się tam i potwierdza.
+3. Serwer odczytuje dane i przekazuje stronie tylko nazwę konta, duszki i liczniki.
+4. Serwer od razu zamyka sesję Epic. Tokenów ani haseł nigdzie nie zapisuje.
+
+**To nieoficjalne.** Epic nie ma publicznego API do duszków. Serwer korzysta z tych samych wewnętrznych usług gry co inne trackery duszków i skrzyń. Regulamin Epic tego nie przewiduje, a Epic może to w każdej chwili zmienić albo zablokować. Wtedy przycisk pokaże błąd, a reszta strony działa dalej.
+
+1. W katalogu z `docker-compose.yml` na serwerze pobierz dwa pliki:
+
+   ```
+   mkdir -p pb_hooks
+   curl -fsSL -o pb_hooks/duszki_epic.pb.js https://fortnite.pierdolnik.xyz/pocketbase/pb_hooks/duszki_epic.pb.js
+   curl -fsSL -o pb_hooks/duszki_epic.js https://fortnite.pierdolnik.xyz/pocketbase/pb_hooks/duszki_epic.js
+   ```
+
+2. W `docker-compose.yml` w sekcji `volumes` dopisz pod linią z `pb_migrations`:
+
+   ```
+         - ./pb_hooks:/pb/pb_hooks:ro
+   ```
+
+   Resztę pliku, np. zmieniony port, zostaw bez zmian. PocketBase sam szuka tych plików w `/pb/pb_hooks`, obok `/pb/pb_data`.
+3. Uruchom `docker compose up -d`.
+4. Sprawdź działanie poleceniem `curl https://pb.pierdolnik.xyz/api/duszki/epic`. Powinno zwrócić `{"ok":true,…}`. Po odświeżeniu strony przycisk jest obok wyboru kolekcji i w sekcji „Statystyki”.
+5. Zalecane: ustaw prawdziwy adres IP odwiedzających. Bez tego serwer widzi wszystkich pod adresem reverse proxy, a limit 20 prób na 10 minut obejmuje wszystkich razem.
+   1. W panelu otwórz **Settings → Application → IP proxy headers**.
+   2. W polu **Trusted IP proxy headers** wpisz `X-Forwarded-For` i zapisz. Caddy wysyła ten nagłówek sam, a nginx po dodaniu `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`.
+   3. Sprawdź, czy panel w tym miejscu pokazuje Twój adres IP.
+
+Wyłączenie: usuń oba pliki z `pb_hooks`. PocketBase sam się przeładuje, a przycisk zniknie ze strony.
+
 ## Dobrze wiedzieć
 
 - **Co jest w bazie:** przy koncie nazwa z Discorda, adres awatara i ID konta Discord, bez adresu e-mail i hasła. W tabeli `kolekcje` nazwa kolekcji, jej stan, czas ostatniej zmiany i to, czy jest udostępniona. Listy wszystkich kolekcji nie da się pobrać. Wszystko widzisz tylko Ty w panelu.
@@ -88,6 +125,15 @@ Zatwierdź zmianę. Po minucie lub dwóch, gdy GitHub opublikuje zmianę, na str
 - **Wylogowanie** działa tylko na tym urządzeniu, telefon i inne przeglądarki zostają zalogowane. Usuwa z przeglądarki kopię kolekcji konta (zostaje na koncie) i przywraca kolekcję zaznaczoną bez logowania, jeśli była. Jeśli jakaś zmiana nie zdążyła się zapisać, kopia zostaje i połączy się z kontem przy następnym logowaniu. Sesja trwa 30 dni i odnawia się przy każdej wizycie.
 - **Gdy serwer nie działa,** logowanie i linki `#u=` nie działają. Zmiany zalogowanych czekają w przeglądarce.
 - **Aktualizacja z wcześniejszej wersji:** jeśli PocketBase stał już przed dodaniem pliku `1764740000_prywatne.js`, pobierz go do `pb_migrations` (polecenie z kroku 1) i uruchom `docker compose restart`. Plik raz ustawia wszystkie istniejące kolekcje jako prywatne.
+- **Co zmienia „Pobierz z Fortnite”:**
+  - Duszki z mini-sezonu Treasure Hunters: dodaje i zmienia poziomy. Duszki, których nie ma na koncie Epic, usuwa tylko po zaznaczeniu tego w podglądzie.
+  - Duszki z archiwum sezonów 3 i 4: tylko dodaje i podnosi poziomy.
+  - Liczniki skrzyń: bierze je z misji Treasure Hunt. Gra liczy je tylko do ostatniego etapu: zwykłe do 1000, rzadkie i skrzynie duszków do 100. Strona nigdy nie zmniejsza liczników, więc wpisane ręcznie większe liczby zostają.
+  - Mecze: Epic czasem nie podaje ich liczby, np. przy ukrytych statystykach konta.
+  - Złotych nagród Epic nie podaje, więc dalej zaznacza się je ręcznie.
+- **Sprawdź liczniki po pierwszym pobraniu:** Epic nie podaje czytelnych nazw misji, a strona rozpoznaje je po nazwach wewnętrznych. Porównaj liczby z zakładką Treasure Hunt w grze. W podglądzie rozwiń „Misje ze skrzyniami z konta”, a zobaczysz, z czego je wzięła.
+- **Błędy Epic** są w logach PocketBase (`docker compose logs pocketbase`): krok i kod błędu, bez tokenów.
+- **Aktualizacja pobierania z Fortnite:** gdy w repozytorium zmienią się pliki w `pocketbase/pb_hooks`, pobierz oba pliki jeszcze raz poleceniami z kroku 8. PocketBase sam się przeładuje.
 - **Aktualizacje PocketBase:** wersja jest przypięta w `pocketbase/Dockerfile` (`PB_VERSION`). PocketBase jest jeszcze przed wersją 1.0, więc przed podbiciem przeczytaj [listę zmian](https://github.com/pocketbase/pocketbase/releases), zrób kopię `pb_data`, a potem uruchom `docker compose up -d --build`.
 - **Usunięcie konta:** w panelu usuń konto z kolekcji `users`. Jego kolekcja zniknie razem z nim.
 - **Wyłączenie kont:** wyczyść `pocketbaseUrl` w `konfiguracja.js`.

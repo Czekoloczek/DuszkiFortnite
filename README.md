@@ -8,11 +8,15 @@ Jest statyczna i działa z GitHub Pages bez budowania. Adres ustawia plik `CNAME
 
 ## Twoja kolekcja
 
-Strona nie pokazuje niczyjej kolekcji. Każdy odwiedzający zaznacza swoje duszki, złote nagrody i poziomy: kliknięcie kółka w rogu karty zmienia status duszka (brak, mam, opanowany). Kolekcja zapisuje się w przeglądarce, a po zalogowaniu przez Discord na koncie.
+Strona nie pokazuje niczyjej kolekcji. Każdy odwiedzający zaznacza swoje duszki, złote nagrody i poziomy: kliknięcie kółka w rogu karty zmienia status duszka (brak, mam, opanowany). Kolekcja zapisuje się w przeglądarce, a po zalogowaniu przez Discord na koncie. Duszki można też pobrać z konta Fortnite (niżej).
 
 ## Statystyki skrzyń
 
-Liczby z zakładki Treasure Hunt w zadaniach (zwykłe skrzynie, rzadkie i skrzynie duszków, do tego opcjonalnie liczba meczów) wpisuje się ręcznie w sekcji „Statystyki”. Strona liczy z nich sumę, udział każdego rodzaju, średnią na mecz i to, ile złotych nagród statystycznie powinno wypaść. Liczby zapisują się razem z kolekcją (w przeglądarce albo na koncie) i są w linku do niej, więc drużyna widzi ranking skrzyń.
+Liczby z zakładki Treasure Hunt w zadaniach (zwykłe skrzynie, rzadkie i skrzynie duszków, do tego opcjonalnie liczba meczów) wpisuje się ręcznie w sekcji „Statystyki” albo pobiera z konta Fortnite. Gra liczy je tylko do ostatniego etapu misji: zwykłe skrzynie do 1000, rzadkie i skrzynie duszków do 100. Dalsze trzeba dopisywać ręcznie. Strona liczy z nich sumę, udział każdego rodzaju, średnią na mecz i to, ile złotych nagród statystycznie powinno wypaść. Liczby zapisują się razem z kolekcją (w przeglądarce albo na koncie) i są w linku do niej, więc drużyna widzi ranking skrzyń.
+
+## Pobierz z Fortnite
+
+Przycisk „Pobierz z Fortnite” odczytuje z konta Epic duszki, liczniki skrzyń z misji Treasure Hunt i liczbę meczów w mini-sezonie. Najpierw pokazuje, co się zmieni. Logowanie odbywa się na stronie Epic, a serwer kont nie zapisuje ani tokenów, ani haseł. To nieoficjalne: Epic nie ma publicznego API do duszków, więc serwer korzysta z wewnętrznych usług gry, tak jak inne trackery. Epic może to w każdej chwili zmienić albo zablokować. Przycisk jest widoczny tylko wtedy, gdy serwer kont ma to włączone ([KONTA.md](KONTA.md), krok 8).
 
 ## Kolekcje znajomych
 
@@ -27,7 +31,7 @@ Opcjonalne logowanie przez Discord: kolekcja na każdym urządzeniu. Jest prywat
 - `index.html`: cała strona (wygląd, dane o duszkach, logika).
 - `kolekcja.js`: kolekcja strony; jest pusta, więc strona pokazuje tylko kolekcje odwiedzających.
 - `konfiguracja.js`: ustawienia kont (puste = konta wyłączone).
-- `pocketbase/`: serwer kont na VPS (PocketBase w Dockerze) i plik zakładający tabelę z regułami dostępu.
+- `pocketbase/`: serwer kont na VPS (PocketBase w Dockerze), pliki zakładające tabelę z regułami dostępu i opcjonalne pobieranie z konta Epic (`pb_hooks/`).
 - `img/`: grafiki duszków (nazwa pliku to klucz z `levels`), `img/zloto/`: złote nagrody, `img/mapa.webp`: mapa wyspy.
 - `CNAME`: domena strony dla GitHub Pages.
 
@@ -38,7 +42,8 @@ Opcjonalne logowanie przez Discord: kolekcja na każdym urządzeniu. Jest prywat
 - Złote dropy: [Treasure Hunt](https://fortnite.weirdgloop.org/w/Treasure_Hunt) (szanse według Epic Games), [Power Hours](https://fortnite.weirdgloop.org/w/Power_Hours), [Treasure Hunters Weeks](https://fortnite.weirdgloop.org/w/Treasure_Hunters_Weeks).
 - Mapa: obraz wyspy i współrzędne lokacji z [fortnite-api.com](https://fortnite-api.com/), bossowie, skarbce, punkty ekstrakcji, postacie i wszystkie warstwy z kropkami z [mapy fortnite.gg](https://fortnite.gg/map) (wersja 43.11), punkty orientacyjne z [interaktywnej mapy Fortnite Wiki](https://fortnite.weirdgloop.org/w/Crossbones_Isle/Maps).
 - Skarbce: mapy i opisy z poradników [iGeeksBlog](https://www.igeeksblog.com/fortnite-treasure-hunters-vault-locations/) i [DigitalTQ](https://www.digitaltq.com/fortnite-treasure-hunters-vault-locations) (5 listopada), zdjęcia skarbców w [Fortnite Wiki](https://fortnite.weirdgloop.org/w/Vault_Key/Treasure_Hunters).
-- Licznik skrzyń: [Destructoid](https://www.destructoid.com/how-to-check-how-many-chests-youve-opened-in-fortnite-treasure-hunters/).
+- Licznik skrzyń: [Destructoid](https://www.destructoid.com/how-to-check-how-many-chests-youve-opened-in-fortnite-treasure-hunters/), progi misji z [fnchesttracker.com](https://fnchesttracker.com/help).
+- Pobieranie z Fortnite: odczyt duszków z konta Epic jak w [FortniteSpriteTracker](https://github.com/RTantrumR/FortniteSpriteTracker), liczniki skrzyń z misji Treasure Hunt jak w [fnchesttracker.com](https://fnchesttracker.com/).
 - Kolory: paleta [Evergarden](https://github.com/everviolet/nvim), wariant Winter.
 
 ## Licencja

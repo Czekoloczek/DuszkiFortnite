@@ -1,0 +1,12 @@
+/// <reference path="../pb_data/types.d.ts" />
+/* Synchronizacja kolekcji duszków z kontem Epic dla strony Duszkownik. Opis działania jest w duszki_epic.js.
+ * PocketBase uruchamia każdy handler osobno i handler nie widzi zmiennych z tego pliku, dlatego cały kod jest w module wczytywanym przez require. */
+
+// Strona sprawdza tym adresem, czy synchronizacja jest włączona na serwerze.
+routerAdd("GET", "/api/duszki/epic", (e) => e.json(200, require(`${__hooks}/duszki_epic.js`).info()));
+
+// Początek logowania: adres strony potwierdzenia w Epic i id do odpytywania.
+routerAdd("POST", "/api/duszki/epic/start", (e) => require(`${__hooks}/duszki_epic.js`).start(e));
+
+// Czy osoba już potwierdziła w Epic; jeśli tak, odczyt duszków i zamknięcie sesji Epic.
+routerAdd("POST", "/api/duszki/epic/poll", (e) => require(`${__hooks}/duszki_epic.js`).poll(e));
