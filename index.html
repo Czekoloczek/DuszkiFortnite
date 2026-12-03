@@ -1131,7 +1131,8 @@ const CH = 'Skrzynie i rzadkie skrzynie', SC = 'Skrzynie duszków';
 const NOPOOL = 'Royal Arena nie ma go w żadnej odczytanej puli, dlatego brak wag. Gdy już wypadnie, wygląd losuje się tak: bazowy 93,814%, Fortune 3,093%, Cursed 3,093%, Gold 0%. Skąd bierze się wersja Gold, dane nie mówią.';
 
 /* no: numer w kolekcji Łowców skarbów w grze, pierwszego wariantu rodziny (Fortnite Wiki, lista duszków). Kolejne warianty mają
-   kolejne numery, jak w grze: bazowy, Fortune, Cursed, Gold. Lista idzie w tej samej kolejności, co numery. */
+   kolejne numery, jak w grze: bazowy, Fortune, Cursed, Gold. Kolejności tej listy nie wolno zmieniać: od niej zależą linki #k=
+   (ORDER). Do wyświetlania duszki układają się po numerach (SEASONS[0].fams niżej). Nowe duszki dopisuje się na końcu. */
 const MS = [
   {n:"Halfpeel'd", no:1, r:'rare', gg:280, w:"Halfpeel%27d", v:'bfcg', pool:'std', starter:1,
    ab:'Oznacza na mapie miejsca eliminacji. Zasięg rośnie z każdym poziomem.',
@@ -1160,6 +1161,10 @@ const MS = [
   {n:"Squiplash", no:33, r:'epic', gg:321, w:"Squiplash", v:'bfcg', pool:'none',
    ab:'Przy niskim zdrowiu rzuca leczącą bombę dymną. Z poziomem krótsze odnowienie, dłuższe działanie i mocniejsze leczenie.',
    src:[CH,SC], notes:['Włączony 15 listopada o 15:00 czasu polskiego (v43.10).', NOPOOL]},
+  {n:"Transponder Snail", no:57, r:'legendary', gg:314, w:"Transponder_Snail", v:'b', pool:'snail',
+   ab:'Daje dodatkowe surowce przy podnoszeniu. Członkowie drużyny z tym samym duszkiem też dostają dodatek. Ilość rośnie z poziomem.',
+   solo:'Poza skrzyniami może go upuścić boss Buggy.',
+   src:[CH,SC,'Boss Buggy'], notes:['Istnieje tylko wersja bazowa.', "Boss Buggy w Buggy's Beachhead (od 12 listopada) ma szansę go upuścić. Jeśli nie, wypada losowy duszek.", 'Nie ma go w puli „pity” ani w skrzyniach wariantów.']},
   {n:"Lil' Flacko", no:37, r:'legendary', gg:305, w:"Lil%27_Flacko", v:'bfcg', pool:'std',
    ab:'Przy lądowaniu wywołuje małą falę uderzeniową, która odrzuca wrogów. Siła odrzutu rośnie z poziomem.',
    src:[CH,SC,'Boss A$AP Rocky'], notes:['Boss A$AP Rocky w lokacji The $.$. Rocky (od 1 listopada) ma szansę upuścić wersję bazową, Fortune albo Cursed.', 'Opis w plikach 43.11 dodaje, że duszek znosi też obrażenia od upadku. Wiki i fortnite.gg tego nie podają.']},
@@ -1175,10 +1180,6 @@ const MS = [
   {n:"Mini Miku", no:53, r:'mythic', gg:332, w:"Mini_Miku", v:'bfcg', pool:'none',
    ab:'Emotka wykonana z innymi graczami tworzy Bańkę Przyjaźni, która blokuje pociski i obrażenia. Czas odnowienia maleje z poziomem.',
    src:[CH,SC,"NPC Cap'n Hatsune Miku"], notes:['W grze od 15 listopada, wariant Gold od 22 listopada.', "Cap'n Hatsune Miku we Friendship Villa ma na wiki darmową usługę „Buy Mini Miku”, z szansą na wariant. Nie udało się potwierdzić, że działa nadal.", NOPOOL]},
-  {n:"Transponder Snail", no:57, r:'legendary', gg:314, w:"Transponder_Snail", v:'b', pool:'snail',
-   ab:'Daje dodatkowe surowce przy podnoszeniu. Członkowie drużyny z tym samym duszkiem też dostają dodatek. Ilość rośnie z poziomem.',
-   solo:'Poza skrzyniami może go upuścić boss Buggy.',
-   src:[CH,SC,'Boss Buggy'], notes:['Istnieje tylko wersja bazowa.', "Boss Buggy w Buggy's Beachhead (od 12 listopada) ma szansę go upuścić. Jeśli nie, wypada losowy duszek.", 'Nie ma go w puli „pity” ani w skrzyniach wariantów.']},
   {n:"Sweet Dreams", no:58, r:'mythic', gg:301, w:"Sweet_Dreams_(Item)", v:'b', pool:'sweet',
    ab:'Przy każdym awansie wyrzuca losowy przedmiot. Na 5. poziomie wybucha mitycznym łupem, sam się ekstrahuje i zostaje opanowany.',
    solo:'Realna droga to Lucky Locator, gdy odkryjesz już pozostałe duszki.',
@@ -1217,7 +1218,7 @@ const SEASONS = [
   {id:'s4', short:'Sezon 4', name:'Sezon 4: Override', vault:'Duszków z sezonu 4 nie da się już zdobyć w meczach. Wiki oznacza je jako wycofane od wersji 43.00.'},
   {id:'s3', short:'Sezon 3', name:'Sezon 3: Runners', vault:'Duszków z sezonu 3 nie da się już zdobyć w meczach. Wiki oznacza je jako wycofane od wersji 42.00.'}
 ];
-SEASONS[0].fams = MS.map((f, i) => prep(f, 'm', i, SEASONS[0]));
+SEASONS[0].fams = MS.map((f, i) => prep(f, 'm', i, SEASONS[0])).sort((a, b) => a.no - b.no);
 SEASONS[1].fams = S4.map((a, i) => prep({n:a[0], r:a[1], v:a[2]}, '4', i, SEASONS[1]));
 SEASONS[2].fams = S3.map((a, i) => prep({n:a[0], r:a[1], v:a[2]}, '3', i, SEASONS[2]));
 const MSF = SEASONS[0].fams;
