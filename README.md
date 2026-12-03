@@ -43,7 +43,7 @@ Opcjonalne logowanie przez Discord: kolekcja na każdym urządzeniu. Jest prywat
 - Mapa: obraz wyspy i współrzędne lokacji z [fortnite-api.com](https://fortnite-api.com/), bossowie, skarbce, punkty ekstrakcji, postacie i wszystkie warstwy z kropkami z [mapy fortnite.gg](https://fortnite.gg/map) (wersja 43.11), punkty orientacyjne z [interaktywnej mapy Fortnite Wiki](https://fortnite.weirdgloop.org/w/Crossbones_Isle/Maps).
 - Skarbce: mapy i opisy z poradników [iGeeksBlog](https://www.igeeksblog.com/fortnite-treasure-hunters-vault-locations/) i [DigitalTQ](https://www.digitaltq.com/fortnite-treasure-hunters-vault-locations) (5 listopada), zdjęcia skarbców w [Fortnite Wiki](https://fortnite.weirdgloop.org/w/Vault_Key/Treasure_Hunters).
 - Licznik skrzyń: [Destructoid](https://www.destructoid.com/how-to-check-how-many-chests-youve-opened-in-fortnite-treasure-hunters/), progi misji z [fnchesttracker.com](https://fnchesttracker.com/help).
-- Pobieranie z Fortnite: odczyt duszków z konta Epic jak w [FortniteSpriteTracker](https://github.com/RTantrumR/FortniteSpriteTracker), liczniki skrzyń z misji Treasure Hunt jak w [fnchesttracker.com](https://fnchesttracker.com/).
+- Pobieranie z Fortnite: odczyt duszków z konta Epic jak w [FortniteSpriteTracker](https://github.com/RTantrumR/FortniteSpriteTracker), nazwy kodowe części duszków z sezonu 3 za [sprite-ledger](https://github.com/awislocki/sprite-ledger), liczniki skrzyń z misji Treasure Hunt jak w [fnchesttracker.com](https://fnchesttracker.com/).
 - Kolory: paleta [Evergarden](https://github.com/everviolet/nvim), wariant Winter.
 
 ## Licencja

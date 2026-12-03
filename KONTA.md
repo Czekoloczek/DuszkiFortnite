@@ -127,8 +127,8 @@ Wyłączenie: usuń oba pliki z `pb_hooks`. PocketBase sam się przeładuje, a p
 - **Aktualizacja z wcześniejszej wersji:** jeśli PocketBase stał już przed dodaniem pliku `1764740000_prywatne.js`, pobierz go do `pb_migrations` (polecenie z kroku 1) i uruchom `docker compose restart`. Plik raz ustawia wszystkie istniejące kolekcje jako prywatne.
 - **Co zmienia „Pobierz z Fortnite”:**
   - Duszki z mini-sezonu Treasure Hunters: dodaje i zmienia poziomy. Duszki, których nie ma na koncie Epic, usuwa tylko po zaznaczeniu tego w podglądzie.
-  - Duszki z archiwum sezonów 3 i 4: tylko dodaje i podnosi poziomy.
-  - Liczniki skrzyń: bierze je z misji Treasure Hunt. Gra liczy je tylko do ostatniego etapu: zwykłe do 1000, rzadkie i skrzynie duszków do 100. Strona nigdy nie zmniejsza liczników, więc wpisane ręcznie większe liczby zostają.
+  - Duszki z archiwum sezonów 3 i 4: tylko dodaje i podnosi poziomy. Epic zapisuje je pod nazwami kodowymi, a strona nie zna wszystkich. Tych, których nie zna, nie zmienia i pokazuje jako „Nierozpoznane”.
+  - Liczniki skrzyń: bierze je z misji Treasure Hunt (w Epic `treasurehunt_count`, `_rarity` i `_sprites`). Gra liczy je tylko do ostatniego etapu: zwykłe do 1000, rzadkie i skrzynie duszków do 100. Strona nigdy nie zmniejsza liczników, więc wpisane ręcznie większe liczby zostają.
   - Mecze: Epic czasem nie podaje ich liczby, np. przy ukrytych statystykach konta.
   - Złotych nagród Epic nie podaje, więc dalej zaznacza się je ręcznie.
 - **Sprawdź liczniki po pierwszym pobraniu:** Epic nie podaje czytelnych nazw misji, a strona rozpoznaje je po nazwach wewnętrznych. Porównaj liczby z zakładką Treasure Hunt w grze. W podglądzie rozwiń „Misje ze skrzyniami z konta”, a zobaczysz, z czego je wzięła. Jeśli się nie zgadzają, kliknij „Kopiuj dane misji”: tekst zawiera wszystkie misje z licznikami (bez nazwy konta) i pozwala poprawić rozpoznawanie.

@@ -2973,13 +2973,17 @@ $('#card-dl').addEventListener('click', e => { if (!cardBlob) e.preventDefault()
    (pocketbase/pb_hooks/duszki_epic.js): prosi Epic o logowanie urządzenia, po potwierdzeniu na stronie Epic czyta duszki z wewnętrznej
    usługi gry i od razu zamyka sesję. Strona dostaje nazwę konta i listę duszków, pokazuje różnice i zmienia kolekcję dopiero po „Zastosuj”. */
 const EPIC_DUST = 'Currency_ExtractionPoints';
-/* Moduły duszków w usłudze gry: mini-sezon, sezon 4 (Override) i „Sprite Garden”, prawdopodobnie sezon 3. */
+/* Moduły duszków w usłudze gry: mini-sezon, sezon 4 (Override) i „Sprite Garden”, czyli sezon 3 (potwierdza to prawdziwe konto). */
 const EPIC_MODS = {'05b7e211-c684-4622-a9e2-10e6ede94d60':SEASONS[0], '828c9446-3eb8-497e-a282-d95b92243c14':SEASONS[1], '70329e8f-f377-4a73-90cf-76b7ace87a07':SEASONS[2]};
-/* Nazwy kodowe rodzin mini-sezonu w Epic, za github.com/RTantrumR/FortniteSpriteTracker (data/sprites.json).
-   Duszki z sezonów 3 i 4 pasują tylko wtedy, gdy nazwa kodowa to nazwa duszka; resztę okno pokazuje jako nierozpoznane. */
+/* Nazwy kodowe rodzin mini-sezonu w Epic, za github.com/RTantrumR/FortniteSpriteTracker (data/sprites.json). */
 const EPIC_FAM = {peelybones:'halfpeeld', parrot:'repete', barreloffish:'barryofish', compass:'wayfinder', treasurechest:'chester', unbotheredfish:'kelper',
   treasuremap:'exmarks', squibbly:'lilsquibbly', piratecalamari:'squiplash', playmakerbrewery:'lilflacko', rookgecko:'liluzivertjr', whitetiger:'siroscarthesecond',
   coinpile:'plundarrgh', daffodilchurn:'minimiku', feedjet:'transpondersnail', starlight:'sweetdreams', yortmelee:'zee'};
+/* Duszki z sezonów 3 i 4 mają w Epic zwykle nazwę duszka z końcówką „Sprite” (SevenSprite to Seven). Wyjątki: pięć pierwszych
+   sprawdził github.com/awislocki/sprite-ledger na prawdziwym koncie, 8BitBlaster to 8-Bit, a Spitfire to najpewniej Fire.
+   Reszta to inne zapisy nazw z tamtego katalogu. Czego tu nie ma, okno pokazuje jako nierozpoznane. */
+const EPIC_ALIAS = {sleepy:'dream', drifter:'aura', soccer:'striker', reddemon:'demon', crispynut:'burntpeanut', '8bitblaster':'8bit', spitfire:'fire',
+  theburntpeanut:'burntpeanut', grimreaper:'grim', lootinllama:'llama'};
 /* Końcówki wariantów w identyfikatorach Epic: b to bazowy, reszta to nazwa wariantu ze strony bez spacji. */
 const EPIC_VAR = {a:'b', base:'b', normal:'b', jeweled:'fortune', fortune:'fortune', cursed:'cursed', liquidgold:'gold', gold:'gold', candy:'gummy', gummy:'gummy',
   galaxy:'galaxy', galactic:'galaxy', gem:'gem', holofoil:'holofoil', cube:'cube', quack:'quack', cheatmaster:'cheatmaster', loothacker:'loothacker',
@@ -2990,7 +2994,8 @@ const EPIC_ORD = new Map([...INDEX.keys()].map((k, i) => [k, i]));
 const XP_AT = XP_STEPS.slice(0, 3).map((s, i) => XP_STEPS.slice(0, i + 1).reduce((a, b) => a + b, 0));
 const epicKey = (s, rid) => {
   const m = /^(.*?)(?:_Variat(?:ion|ed)?_|_Variant_)(.*)$/i.exec(rid), code = slug(m ? m[1] : rid), want = EPIC_VAR[m ? slug(m[2]) : 'a'];
-  const fk = (s === SEASONS[0] && EPIC_FAM[code]) || code, f = want && s.fams.find(x => x.key === fk);
+  const bare = code.replace(/(.)sprite$/, '$1'), fk = s === SEASONS[0] ? EPIC_FAM[code] || code : EPIC_ALIAS[bare] || bare;
+  const f = want && s.fams.find(x => x.key === fk);
   const v = f && f.vars.find(x => want === 'b' ? x.code === 'b' : slug(x.label) === want);
   return v ? v.key : '';
 };
@@ -3029,26 +3034,31 @@ const epicPlan = (mods, quests, matches) => {
   if (matches > (cur.m || 0)) sts.push({k:'m', from:cur.m || 0, to:Math.min(STAT_MAX, Math.floor(matches))});
   return {add, mast, lvl, rem, unk, dust, sts, ch, matches, ms:seen.has(SEASONS[0]), any:seen.size > 0, msUnk:unk.some(u => u.startsWith(SEASONS[0].short + ':'))};
 };
-/* Liczniki z misji Treasure Hunt: gra liczy w nich skrzynie zwykłe (do 1000), rzadkie i skrzynie duszków (do 100). Epic nie podaje
-   czytelnych nazw misji, więc rodzaj wynika ze słów w identyfikatorze, a z kilku etapów jednej misji liczy się największy licznik. */
+/* Liczniki z misji Treasure Hunt (w plikach gry „Delilah”). quest_s43_treasurehunt_count_NN liczy skrzynie (etapy do 1000),
+   _rarity_NN rzadkie skrzynie, a _sprites_NN skrzynie duszków (obie do 100). _map_NN to kawałki mapy, bez licznika.
+   Licznik rośnie przez kolejne etapy, więc liczy się największy. Gdy takiej misji brak, rodzaj wynika ze słów w nazwach
+   pozostałych misji ze skrzyniami, bez dziennych, tygodniowych i misji opanowania duszków. */
 const EPIC_CAP = {c:1000, r:100, s:100}, EPIC_STN = {c:'Skrzynie', r:'Rzadkie skrzynie', s:'Skrzynie duszków', m:'Mecze w sezonie'};
-/* Liczniki z misji: Treasure Hunt ma w plikach gry nazwę „Delilah”. Dla każdego rodzaju strona bierze największy licznik z misji
- * Treasure Hunt (po nazwie misji albo jej paczki), a gdy takiej nie ma, z pozostałych misji ze skrzyniami poza dziennymi i tygodniowymi. */
-const EPIC_TH = /treasure_?hunt|delilah/i;
-const epicKind = s => { s = String(s || '').toLowerCase().replace(/treasure_?hunt|delilah/g, ' ');
+const EPIC_TH = /treasure_?hunt|delilah/i, EPIC_THQ = /(?:treasure_?hunt|delilah)_([a-z]+)(?:_\d+)?$/i;
+const EPIC_THK = new Map([['count', 'c'], ['rarity', 'r'], ['rare', 'r'], ['sprite', 's'], ['sprites', 's'], ['map', '']]);
+const epicWord = s => { s = String(s || '').toLowerCase().replace(/treasure_?hunt|delilah/g, ' ');
   return /fragment|map_?piece/.test(s) ? 'x' : /relic|sprite|booty/.test(s) ? 's' : /rare|legendary/.test(s) ? 'r' : /chest|treasure|container|loot/.test(s) ? 'c' : ''; };
+/* Rodzaj licznika z misji i pewność: 2 dla nazwy jak wyżej, 1 dla innej misji Treasure Hunt (po nazwie albo paczce), 0 dla reszty. */
+const epicKind = q => {
+  const m = EPIC_THQ.exec(q.t), e = m ? EPIC_THK.get(m[1].toLowerCase()) : undefined, tb = q.t + ' ' + (q.b || ''), th = EPIC_TH.test(tb);
+  if (e !== undefined) return {k:e, p:2};
+  if (!th && /daily|weekly|_w\d{1,2}_|sprite_?(?:backbling|mastery)/i.test(tb)) return {k:'', p:0};
+  const k = epicWord(q.t + ' ' + Object.keys(q.c || {}).join(' ')) || epicWord(q.b);
+  return {k:k === 'x' ? '' : k, p:th ? 1 : 0};
+};
 const epicMax = q => Math.max(0, ...Object.values(q.c || {}).map(Number).filter(x => isFinite(x)));
 const epicQLine = q => q.t + (q.b ? ' [' + q.b + ']' : '') + (q.s ? ' ' + q.s : '') + ': ' + Object.keys(q.c || {}).map(k => k + '=' + q.c[k]).join(', ');
 const epicChests = qs => {
   if (!Array.isArray(qs)) return null;
   const all = qs.filter(q => q && typeof q.t === 'string'), n = {}, src = {}, best = {};
   all.forEach(q => {
-    const k = epicKind(q.t + ' ' + Object.keys(q.c || {}).join(' ')) || epicKind(q.b);
-    if (!k || k === 'x') return;
-    const th = EPIC_TH.test(q.t + ' ' + (q.b || '')) ? 1 : 0, v = epicMax(q);
-    if (!th && /daily|weekly|_w\d{1,2}_/i.test(q.t + ' ' + (q.b || ''))) return;
-    const cur = best[k];
-    if (!cur || th > cur.th || (th === cur.th && v > cur.v)) best[k] = {th, v, t:q.t};
+    const {k, p} = epicKind(q), v = epicMax(q), cur = best[k];
+    if (k && (!cur || p > cur.p || (p === cur.p && v > cur.v))) best[k] = {p, v, t:q.t};
   });
   Object.keys(best).forEach(k => { if (best[k].v > 0) { n[k] = Math.min(best[k].v, STAT_MAX); src[k] = best[k].t; } });
   return {n, src, list:all};
