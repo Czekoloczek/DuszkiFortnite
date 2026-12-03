@@ -22,6 +22,7 @@ Potrzebujesz serwera z Dockerem, subdomeny wskazującej na ten serwer (w przykł
    curl -fsSL -o pb_migrations/1764720000_duszki.js https://fortnite.pierdolnik.xyz/pocketbase/pb_migrations/1764720000_duszki.js
    curl -fsSL -o pb_migrations/1764740000_prywatne.js https://fortnite.pierdolnik.xyz/pocketbase/pb_migrations/1764740000_prywatne.js
    curl -fsSL -o pb_migrations/1764760000_nick.js https://fortnite.pierdolnik.xyz/pocketbase/pb_migrations/1764760000_nick.js
+   curl -fsSL -o pb_migrations/1764780000_zaproszenia.js https://fortnite.pierdolnik.xyz/pocketbase/pb_migrations/1764780000_zaproszenia.js
    ```
 
    Zamiast tego możesz sklonować repozytorium i wejść do jego katalogu `pocketbase/`.
@@ -118,8 +119,9 @@ Wyłączenie: usuń oba pliki z `pb_hooks`. PocketBase sam się przeładuje, a p
 
 ## Dobrze wiedzieć
 
-- **Co jest w bazie:** przy koncie nazwa z Discorda, adres awatara i ID konta Discord, bez adresu e-mail i hasła. W tabeli `kolekcje` nazwa kolekcji, jej nick (ta sama nazwa małymi literami), stan, czas ostatniej zmiany, to, czy jest udostępniona, i to, czy można ją dodać po nicku. Listy wszystkich kolekcji nie da się pobrać: po nicku serwer zwraca tylko kolekcje o dokładnie takim nicku. Wszystko widzisz tylko Ty w panelu.
+- **Co jest w bazie:** przy koncie nazwa z Discorda, adres awatara i ID konta Discord, bez adresu e-mail i hasła. W tabeli `kolekcje` nazwa kolekcji, jej nick (ta sama nazwa małymi literami), stan, czas ostatniej zmiany, to, czy jest udostępniona, i to, czy można ją dodać po nicku. Listy wszystkich kolekcji nie da się pobrać: po nicku serwer zwraca tylko kolekcje o dokładnie takim nicku. W tabeli `zaproszenia` są pary kont: kto komu udostępnia swoją kolekcję i dodaje tę osobę do drużyny. Każde zaproszenie widzą tylko te dwie osoby. Wszystko widzisz tylko Ty w panelu.
 - **Widoczność:** nowa kolekcja jest udostępniona. Widzą ją osoby, które dostaną link `#u=…`, a znajomi mogą ją dodać do drużyny, wpisując w sekcji **Drużyna** nick, czyli nazwę w drużynie jej właściciela. Wielkość liter i spacje na początku i końcu nie mają znaczenia, reszta musi się zgadzać. Dwa przełączniki w sekcji **Drużyna** to zmieniają: „Pokazuj moją kolekcję osobom z linkiem” ukrywa całą kolekcję, a „Pozwól dodać mnie do drużyny po nicku” wyłącza samo dodawanie po nicku. Prywatnej kolekcji nikt nie znajdzie po nicku. Przy prywatnej kolekcji przycisk udostępniania daje migawkę (`#k=…`), która się nie aktualizuje.
+- **Wzajemne dodawanie:** kto otworzy cudzy link do kolekcji albo doda kogoś do drużyny, dostaje pytanie, czy udostępnić tej osobie swoją kolekcję. Gdy obie osoby mają konto, strona zapisuje zaproszenie, a przy następnym wejściu drugiej osoby sama dodaje do jej drużyny osobę, która ją zaprosiła, i o tym mówi. Wybór „Dodajmy się wzajemnie” udostępnia kolekcję, jeśli była prywatna (pytanie to zaznacza). Bez konta, przy linku `#k=…` albo na serwerze bez pliku `1764780000_zaproszenia.js` strona daje link do wysłania. Usunięcie osoby z drużyny usuwa zaproszenia między tymi dwiema osobami.
 - **Kilka urządzeń:** przy zapisie i po powrocie do karty strona łączy zmiany. Co zmieniono na tym urządzeniu, wygrywa tutaj, a resztę bierze z konta. Nazwa kolekcji łączy się tak samo.
 - **Nieudany zapis:** zmiany czekają w przeglądarce, a strona sama ponawia zapis przez około dwie minuty. Potem prosi, żeby coś zmienić albo odświeżyć stronę. Zapisane w przeglądarce zmiany trafią na konto przy następnym udanym zapisie.
 - **Pierwsze logowanie:** jeśli konto nie ma jeszcze kolekcji, a w przeglądarce jest zaznaczona „Moja kolekcja”, strona zapyta, czy ją przenieść. Bez zgody nic nie przenosi.
@@ -128,6 +130,7 @@ Wyłączenie: usuń oba pliki z `pb_hooks`. PocketBase sam się przeładuje, a p
 - **Aktualizacja z wcześniejszej wersji:** pobierz do `pb_migrations` pliki z kroku 1, których tam brakuje, i uruchom `docker compose restart`. PocketBase przy starcie wykona każdy nowy plik raz.
   - `1764740000_prywatne.js` ustawia wszystkie kolekcje, które już były, jako prywatne.
   - `1764760000_nick.js` dodaje dodawanie do drużyny po nicku i włącza je w kolekcjach, które już były (poza kolekcją strony). Prywatnych nie udostępnia. Dopóki go nie ma, strona przyjmuje w drużynie tylko linki, a nowe kolekcje są udostępnione tylko przez link.
+  - `1764780000_zaproszenia.js` dodaje tabelę `zaproszenia` do wzajemnego dodawania do drużyny. Niczego w kolekcjach nie zmienia. Dopóki go nie ma, pytanie o wzajemne dodanie daje link do wysłania.
 - **Co zmienia „Pobierz z Fortnite”:**
   - Duszki z mini-sezonu Treasure Hunters: dodaje i zmienia poziomy. Duszki, których nie ma na koncie Epic, usuwa tylko po zaznaczeniu tego w podglądzie.
   - Duszki z archiwum sezonów 3 i 4: tylko dodaje i podnosi poziomy. Epic zapisuje je pod nazwami kodowymi, a strona nie zna wszystkich. Tych, których nie zna, nie zmienia i pokazuje jako „Nierozpoznane”.

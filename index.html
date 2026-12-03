@@ -392,9 +392,18 @@ table{border-collapse:collapse;width:100%}
 /* plan wymian w drużynie */
 .tr{margin-top:14px}
 .tr-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
-.tr-who{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0;border:0;min-width:0}
-.tr-who legend{float:left;width:100%;padding:0;margin:0 0 6px;font-size:13px;color:var(--subtext)}
+.tr-pick{margin:0;padding:0;border:0;min-width:0}
+.tr-pick[hidden]{display:none}
+.tr-pick legend{float:left;width:100%;padding:0;margin:0 0 10px;font-size:15px;font-weight:700;color:var(--text)}
+.tr-pick legend small{display:block;margin-top:2px;font-size:13px;font-weight:500;color:var(--subtext)}
+.tr-who{clear:both;display:flex;flex-wrap:wrap;gap:8px}
+/* Każda osoba to pole wyboru w kształcie przycisku: zaznaczone ma złotą obwódkę. */
+.tr-who .chk{padding:7px 13px 7px 10px;border-radius:99px;background:var(--base);box-shadow:inset 0 0 0 1px var(--surface1)}
+.tr-who .chk:has(input:checked){background:color-mix(in srgb,var(--mythic) 12%,var(--base));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--mythic) 70%,var(--surface1))}
+.tr-who .chk:has(input:disabled){cursor:not-allowed;opacity:.7}
 .tr-who .chk small{color:var(--overlay);font-size:12.5px}
+.tr-who-n{margin:8px 0 0;font-size:13px;color:var(--subtext)}
+.tr-who-n:empty{display:none}
 .tr-sum{margin:0;font-size:14.5px;color:var(--text)}
 .tr-ppl{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0;padding:0;list-style:none;font-size:13.5px;color:var(--subtext)}
 .tr-ppl b{color:var(--text)}
@@ -414,6 +423,23 @@ table{border-collapse:collapse;width:100%}
 
 /* karta do udostępnienia */
 .card-sheet{width:min(100%,1000px)}
+/* Pytanie o wzajemne dodanie do drużyny i powiadomienie, że ktoś Cię dodał. */
+.card-sheet.mut-sheet{width:min(100%,560px)}
+.mut-sheet h2{margin-right:52px}
+.mut-sheet p{margin:0 0 12px;color:var(--subtext);font-size:15px;line-height:1.5}
+.mut-sheet p b{color:var(--text)}
+.mut-sheet p.fine{margin:14px 0 0;font-size:13px;color:var(--overlay)}
+.mut-sheet .pending-a{margin-top:16px}
+.mut-sheet .share-out{margin-top:2px}
+.mut-sheet .linkbtn{margin-left:0}
+.mut-sheet p.mut-err{color:var(--warn)}
+.toast{position:fixed;left:12px;right:12px;bottom:14px;z-index:18;display:flex;justify-content:center;pointer-events:none}
+.toast-b{pointer-events:auto;position:relative;width:100%;max-width:560px;padding:14px 48px 14px 16px;border-radius:18px;background:var(--mantle);box-shadow:0 18px 50px -12px #000,inset 0 0 0 1px color-mix(in srgb,var(--mythic) 45%,var(--surface1));font-size:14.5px;line-height:1.45;color:var(--subtext);animation:pop .18s ease-out}
+.toast-b p{margin:0}
+.toast-b b{color:var(--text)}
+.toast-b .pending-a{margin-top:10px}
+.toast-x{position:absolute;top:8px;right:8px;width:32px;height:32px;border:0;border-radius:50%;background:none;color:var(--subtext);font-size:20px;line-height:1;cursor:pointer}
+.toast-x:hover{background:var(--base);color:var(--text)}
 .card-sheet h2{font:400 clamp(26px,3.4vw,34px)/1.05 var(--display);text-transform:uppercase;margin:0 110px 8px 0;padding-top:.1em}
 .card-sheet .card-note{margin:0 0 14px;color:var(--subtext);max-width:70ch}
 .card-frame{position:relative;aspect-ratio:1200/630;border-radius:16px;overflow:hidden;background:var(--crust);box-shadow:0 0 0 1px var(--surface0)}
@@ -1020,8 +1046,8 @@ main section[id]{scroll-margin-top:64px}
   <p class="fine" id="sq-sum"></p>
   <div class="panel tr" id="tr">
     <div class="tr-h"><h3>Wymiany w drużynie</h3><button type="button" class="btn ghost" id="tr-copy">Kopiuj plan</button></div>
-    <p>Plan na kolejne mecze: kto komu oddaje którego duszka, żeby każdy dostał jak najwięcej brakujących w jak najmniejszej liczbie meczów. Najpierw najrzadsze. Gdy kilka osób ma tego samego duszka, oddaje ten, kto go opanował, bo odzyska go za pół ceny.</p>
-    <fieldset class="tr-who" id="tr-whof"><legend>Kto gra razem w meczu (najwyżej 4 osoby)</legend><div class="tr-who" id="tr-who"></div></fieldset>
+    <p>Plan na kolejne mecze: kto komu oddaje którego duszka, żeby każdy dostał jak najwięcej brakujących w jak najmniejszej liczbie meczów. Najpierw najrzadsze. Gdy kilka osób ma tego samego duszka, oddaje osoba, która ma go opanowanego, bo odzyska go za pół ceny.</p>
+    <fieldset class="tr-pick" id="tr-whof"><legend>Kogo wliczyć do planu<small>Zaznacz osoby, które grają razem w meczu: najwyżej 4, tyle mieści drużyna w Fortnite.</small></legend><div class="tr-who" id="tr-who"></div><p class="tr-who-n" id="tr-who-n"></p></fieldset>
     <p class="tr-sum" id="tr-sum" role="status"></p>
     <ul class="tr-ppl" id="tr-ppl"></ul>
     <ol class="tr-plan" id="tr-plan"></ol>
@@ -1037,7 +1063,7 @@ main section[id]{scroll-margin-top:64px}
     <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-map"/></svg><div><h3>List gończy, mapa, zakopana skrzynia</h3><p>Zerwany list gończy daje Mapę Skarbu Duszka. Skrzynię wykopujesz kilofem przy czerwonym krzyżu. Bywa w wersji Fortune, Cursed albo Gold i wtedy gwarantuje ten wariant. Jak często trafia się który typ, nie wiadomo.</p></div></div>
     <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-box"/></svg><div><h3>Zwykła i rzadka skrzynia</h3><p>Duszek wypada czasem, obok zwykłego łupu. Szansy na jedną skrzynię nikt nie opublikował. Znany jest tylko udział każdego duszka wśród tych, które wypadły.</p></div></div>
     <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-crown"/></svg><div><h3>Boss kapitan</h3><p>A$AP Rocky, Lil Uzi Vert, Buggy i Privateer Oscar mogą upuścić swojego duszka. Szansy nie opublikowano, wiki opisuje to jako szansę, bez gwarancji.</p></div></div>
-    <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-pin"/></svg><div><h3>Lucky Locator</h3><p>Gizmo, które tworzy i oznacza zakopaną skrzynię z duszkiem, którego jeszcze nie odkryłeś, zaczynając od najniższej rzadkości. Działa tylko w bezpiecznej strefie i przed 6. fazą burzy, skrzynia pojawia się 80–300 m od Ciebie.</p></div></div>
+    <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-pin"/></svg><div><h3>Lucky Locator</h3><p>Gizmo, które tworzy i oznacza zakopaną skrzynię z duszkiem, którego brakuje Ci w kolekcji, zaczynając od najniższej rzadkości. Działa tylko w bezpiecznej strefie i przed 6. fazą burzy, skrzynia pojawia się 80–300 m od Ciebie.</p></div></div>
     <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-swords"/></svg><div><h3>Wyeliminowany gracz</h3><p>Upuszcza duszki, których nie zdążył wyekstrahować. Taki duszek liczy się do kolekcji, ale bez odznaki 1st Edition.</p></div></div>
   </div>
   <div class="triple">
@@ -1123,6 +1149,15 @@ main section[id]{scroll-margin-top:64px}
     <p class="fine">To nieoficjalne: Epic nie udostępnia duszków publicznie, więc serwer kont tej strony korzysta z wewnętrznych usług gry, tak jak inne trackery duszków. Epic może to w każdej chwili zmienić albo zablokować. Serwer kont pobiera z Epic duszki, misje z profilu gry i liczbę meczów, a stronie przekazuje tylko nazwę konta, duszki i liczniki. Niczego z tego nie zapisuje (danych logowania też nie) i od razu zamyka sesję Epic.</p>
   </div>
 </div>
+<div class="modal" id="mut-modal" hidden>
+  <div class="modal-bg" data-mclose="1"></div>
+  <div class="sheet card-sheet mut-sheet" id="mut-sheet" role="dialog" aria-modal="true" aria-labelledby="mut-title" tabindex="-1">
+    <div class="tools"><button type="button" data-mclose="1" aria-label="Zamknij">×</button></div>
+    <h2 id="mut-title"></h2>
+    <div id="mut-body"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:20px">Ta strona potrzebuje JavaScriptu, żeby pokazać kolekcję.</p></noscript>
 
 <script>document.write('<script src="konfiguracja.js?v=' + Math.floor(Date.now() / 60000) + '"><\/script>');</script>
@@ -1535,10 +1570,10 @@ const renderPlan = () => {
   if (fresh.length) {
     const r = ['rare', 'epic', 'legendary', 'mythic'].find(x => fresh.some(f => f.r === x));
     const next = fresh.filter(f => f.r === r);
-    rows.push({icon:'i-pin', h:'Lucky Locator', p:'Daje duszka, którego jeszcze nie odkryłeś, od najniższej rzadkości. Teraz wskaże' + (next.length > 1 ? ' jednego z nich:' : ':'), t:next.map(f => ({f, v:f.vars[0]}))});
+    rows.push({icon:'i-pin', h:'Lucky Locator', p:'Daje duszka, którego brakuje Ci w kolekcji, od najniższej rzadkości. Teraz wskaże' + (next.length > 1 ? ' jednego z nich:' : ':'), t:next.map(f => ({f, v:f.vars[0]}))});
   } else {
     const un = MSF.filter(f => f.vars.some(v => lv(v.key) < 5));
-    rows.push({icon:'i-pin', h:'Lucky Locator', p:un.length ? 'Odkryłeś już wszystkie duszki, więc gizmo da teraz takiego, którego jeszcze nie opanowałeś.' : 'Wszystko opanowane, więc gizmo da losowego duszka z wariantem.', t:[]});
+    rows.push({icon:'i-pin', h:'Lucky Locator', p:un.length ? 'Masz już wszystkie duszki, więc gizmo da teraz takiego, którego nie masz jeszcze opanowanego.' : 'Wszystko opanowane, więc gizmo da losowego duszka z wariantem.', t:[]});
   }
   GIVERS.forEach(g => {
     const f = MSF.find(x => x.key === g.fam);
@@ -1626,7 +1661,7 @@ const modalHtml = (f, v) => {
   return h;
 };
 const renderModal = () => { const e = INDEX.get(openKey); if (e) $('#m-body').innerHTML = modalHtml(e.f, e.v); };
-const setInert = on => document.querySelectorAll('body > header, body > nav, body > main, body > footer').forEach(el => { el.inert = on; });
+const setInert = on => document.querySelectorAll('body > .topbar, body > header, body > nav, body > main, body > footer, body > .toast').forEach(el => { el.inert = on; });
 const openModal = (key, from) => {
   if (!INDEX.has(key)) return;
   if (!openKey) lastFocus = from || document.activeElement;
@@ -2283,11 +2318,13 @@ const parseLink = str => {
   let name = '';
   try { name = nm ? decodeURIComponent(nm[1].replace(/\+/g, ' ')) : ''; } catch (e) {}
   name = cut32(name.trim());
+  /* w=1: nadawca ma już odbiorcę w swojej drużynie (link wysłany z pytania o wzajemne dodanie). */
+  const w = /[#&?]w=1(?![0-9])/.test(s);
   const u = /[#&?]u=([a-z0-9]{15})(?![A-Za-z0-9])/.exec(s);
-  if (u) return {uid:u[1], name};
+  if (u) return {uid:u[1], name, w};
   const m = /[#&?]k=([A-Za-z0-9_-]+)/.exec(s);
   if (!m) return null;
-  return {code:m[1], name, state:decodeState(m[1])};
+  return {code:m[1], name, w, state:decodeState(m[1])};
 };
 const readHash = () => {
   if (!/(^#|&)(k|u)=/.test(location.hash)) return false;
@@ -2296,13 +2333,13 @@ const readHash = () => {
   if (lk.uid) {
     if (!KONF) return false;
     const sq = squad.find(q => q.uid === lk.uid), c = ACC.live[lk.uid];
-    LINKVIEW = {who:'friend', name:(c && c.name) || (sq && sq.name) || lk.name || 'Znajomy', state:c ? c.state : cleanState({}), uid:lk.uid, id:sq ? sq.id : null, at:c ? c.at : 0, link:true, live:true, loading:!c && !ACC.down && !ACC.dead[lk.uid], missing:!c && (ACC.down || !!ACC.dead[lk.uid])};
+    LINKVIEW = {who:'friend', name:(c && c.name) || (sq && sq.name) || lk.name || 'Znajomy', state:c ? c.state : cleanState({}), uid:lk.uid, id:sq ? sq.id : null, at:c ? c.at : 0, link:true, w:lk.w, live:true, loading:!c && !ACC.down && !ACC.dead[lk.uid], missing:!c && (ACC.down || !!ACC.dead[lk.uid])};
     VIEW = LINKVIEW;
     if (!c && ACC.pb) refreshLive(lk.uid);
     return true;
   }
   const sq = squad.find(q => q.code === lk.code);
-  LINKVIEW = {who:'friend', name:sq ? sq.name : lk.name || 'Znajomy', state:lk.state, code:lk.code, id:sq ? sq.id : null, at:0, link:true};
+  LINKVIEW = {who:'friend', name:sq ? sq.name : lk.name || 'Znajomy', state:lk.state, code:lk.code, id:sq ? sq.id : null, at:0, link:true, w:lk.w};
   VIEW = LINKVIEW;
   return true;
 };
@@ -2563,6 +2600,8 @@ const acctLoad = async () => {
   else if (owner && VIEW.who === 'me') VIEW = {who:'owner'};
   ACC.fresh = false;
   saveUi(); applyView();
+  /* Zaproszenia od osób, które dodały Cię do drużyny, i dokończenie wzajemnego dodania zaczętego przed zalogowaniem. */
+  if (!owner) { invCheck(true); mutResume(); }
 };
 const onSession = async session => {
   const u = session && session.user;
@@ -2691,7 +2730,7 @@ const acctInit = async () => {
   squad.filter(x => x.uid).forEach(x => fetchLive(x.uid).then(() => { renderWho(); renderSquadTable(); }));
 };
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') acctPull();
+  if (document.visibilityState === 'visible') { acctPull(); invCheck(false); }
   else if (ACC.saving && ACC.ready && !ACC.busy) { clearTimeout(ACC.timer); acctFlush(); }
 });
 window.addEventListener('pagehide', () => { if (ACC.saving && ACC.ready && !ACC.busy) { clearTimeout(ACC.timer); acctFlush(); } });
@@ -2805,10 +2844,32 @@ const tradePlanMemo = ps => {
   if (sig !== trMemo.sig) trMemo = {sig, plan:tradePlan(ps)};
   return trMemo.plan;
 };
-let trOn = null, trSeen = new Set(), trText = '';
+/* Kogo wliczyć do planu: wybór zostaje w przeglądarce. Nowa osoba w drużynie wlicza się sama, jeśli jest miejsce (najwyżej 4). */
+const LS_TR = 'duszki-wymiany';
+let trOn = new Set(), trSeen = new Set(), trText = '';
+try { const o = JSON.parse(localStorage.getItem(LS_TR) || 'null'); if (o && Array.isArray(o.on) && Array.isArray(o.seen)) { trOn = new Set(o.on.filter(x => typeof x === 'string').slice(0, 4)); trSeen = new Set(o.seen.filter(x => typeof x === 'string').slice(-100)); } } catch (e) {}
+const trSave = () => { try { localStorage.setItem(LS_TR, JSON.stringify({on:[...trOn], seen:[...trSeen].slice(-100)})); } catch (e) {} };
+const trPick = list => {
+  const was = [...trOn].join() + '|' + [...trSeen].join();
+  list.forEach(m => { if (!trSeen.has(m.id)) { trSeen.add(m.id); if (trOn.size < 4) trOn.add(m.id); } });
+  for (const id of [...trOn]) if (!list.some(m => m.id === id)) trOn.delete(id);
+  for (const id of [...trSeen]) if (!list.some(m => m.id === id) && !id.startsWith('f:')) trSeen.delete(id);
+  if (was !== [...trOn].join() + '|' + [...trSeen].join()) trSave();
+  const full4 = trOn.size >= 4;
+  const who = list.map(m => '<label class="chk"><input type="checkbox" data-trid="' + esc(m.id) + '"' + (trOn.has(m.id) ? ' checked' : full4 ? ' disabled' : '') + '><span>' + esc(m.name) + ' <small>' + esc(m.tag) + '</small></span></label>').join('');
+  const el = $('#tr-who');
+  if (el.dataset.h !== who) {
+    /* Przebudowa listy nie może zgubić fokusu z pola, które właśnie zmieniono klawiaturą. */
+    const fid = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.trid : null;
+    el.dataset.h = who; el.innerHTML = who;
+    if (fid) { const f = [...el.querySelectorAll('input[data-trid]')].find(x => x.dataset.trid === fid); if (f) f.focus(); }
+  }
+  $('#tr-whof').hidden = !list.length;
+  $('#tr-who-n').textContent = full4 && list.length > 4 ? 'Wliczasz 4 osoby, tyle gra razem w jednym meczu. Żeby wliczyć kogoś innego, najpierw odznacz jedną z nich.' : '';
+};
 const renderTrades = list => {
+  trPick(list);
   /* Bez co najmniej dwóch kolekcji panel zostaje i mówi, co zrobić, żeby plan się pojawił. */
-  $('#tr-whof').hidden = list.length < 2;
   if (list.length < 2) {
     trText = ''; $('#tr-copy').hidden = true; $('#tr-ppl').innerHTML = ''; $('#tr-plan').innerHTML = ''; $('#tr-plan2').innerHTML = ''; $('#tr-more').hidden = true;
     const add = sqNickOn() ? 'wpisz wyżej nick znajomego albo wklej link do jego kolekcji' : 'wklej wyżej link do kolekcji znajomego';
@@ -2817,24 +2878,12 @@ const renderTrades = list => {
       ' <button type="button" class="linkbtn" data-sqfocus="1">Dodaj znajomego</button>';
     return;
   }
-  if (!trOn) trOn = new Set();
-  list.forEach(m => { if (!trSeen.has(m.id)) { trSeen.add(m.id); if (trOn.size < 4) trOn.add(m.id); } });
-  for (const id of [...trOn]) if (!list.some(m => m.id === id)) trOn.delete(id);
-  const full4 = trOn.size >= 4;
-  const who = list.map((m, i) => '<label class="chk"><input type="checkbox" data-trid="' + esc(m.id) + '"' + (trOn.has(m.id) ? ' checked' : full4 ? ' disabled' : '') + '><span>' + esc(m.name) + ' <small>' + esc(m.tag) + '</small></span></label>').join('');
-  const el = $('#tr-who');
-  if (el.dataset.h !== who) {
-    /* Przebudowa listy nie może zgubić fokusu z pola, które właśnie zmieniono klawiaturą. */
-    const fid = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.trid : null;
-    el.dataset.h = who; el.innerHTML = who;
-    if (fid) { const f = [...el.querySelectorAll('input[data-trid]')].find(x => x.dataset.trid === fid); if (f) f.focus(); }
-  }
   const ps = list.filter(m => trOn.has(m.id));
   const plan = ps.length >= 2 ? tradePlanMemo(ps) : [];
   const tot = plan.reduce((a, m) => a + m.length, 0);
   trText = '';
   $('#tr-copy').hidden = !tot; $('#tr-ppl').innerHTML = ''; $('#tr-plan').innerHTML = ''; $('#tr-plan2').innerHTML = ''; $('#tr-more').hidden = true;
-  if (ps.length < 2) { $('#tr-sum').textContent = 'Zaznacz co najmniej dwie osoby, które grają razem.'; return; }
+  if (ps.length < 2) { $('#tr-sum').textContent = 'Zaznacz wyżej co najmniej dwie osoby, które grają razem.'; return; }
   if (!tot) { $('#tr-sum').textContent = 'Nikt z zaznaczonych nie ma duszka, którego brakowałoby komuś innemu, więc wymiany nic tu nie dadzą.'; return; }
   const gets = ps.map(() => 0), gives = ps.map(() => 0), dust = ps.map(() => 0);
   const cost = c => { const k = costOf(c.x.f, c.x.v); return c.lvl === 5 ? k / 2 : k; };
@@ -3045,6 +3094,7 @@ const sqAddRow = rec => {
   const had = squad.find(q => q.uid === rec.id), q = had || addFriend({uid:rec.id, name});
   if (!q) { sqFull(); return; }
   sqDone(q, !!had);
+  if (!had) mutAfterAdd(q, false, $('#sq-link'));
 };
 const varCount = st => { let n = 0; MSF.forEach(f => f.vars.forEach(v => { if ((st.levels[v.key] || 0) >= 1) n++; })); return n; };
 const VAR_ALL = MSF.reduce((a, f) => a + f.vars.length, 0);
@@ -3061,6 +3111,7 @@ const sqAdd = async () => {
     if (!q) { sqFull(); return; }
     sqDone(q, !!had);
     if (q.uid && ACC.pb) refreshLive(q.uid);
+    if (!had) mutAfterAdd(q, lk.w, $('#sq-link'));
     return;
   }
   if (!sqNickOn() || SQ_LINKISH.test(val)) { msg.textContent = 'To nie wygląda na link do kolekcji. Powinien zawierać #k= albo #u=.'; return; }
@@ -3097,6 +3148,259 @@ const sqAdd = async () => {
   const first = pick.querySelector('button'); if (first) first.focus();
 };
 $('#sq-add').addEventListener('click', sqAdd);
+/* Wzajemne dodawanie do drużyny. Kto otworzy cudzy link albo doda kogoś do drużyny, dostaje pytanie, czy udostępnić tej osobie swoją kolekcję.
+   Z kontem Discord po obu stronach strona zapisuje zaproszenie (tabela zaproszenia na serwerze kont), a przeglądarka drugiej osoby przy następnym
+   wejściu sama dodaje do jej drużyny osobę zapraszającą i mówi o tym. Bez konta albo gdy serwer nie zna zaproszeń zostaje link do wysłania;
+   &w=1 w takim linku mówi odbiorcy, że nadawca ma go już w drużynie, więc nie trzeba odsyłać kolejnego.
+   W przeglądarce zostaje tylko: na które linki już odpowiedziano, które zaproszenia już obsłużono i komu wysłano zaproszenie. */
+const LS_MUT = 'duszki-wzajemnie';
+const MUT = (() => {
+  let o = null; try { o = JSON.parse(localStorage.getItem(LS_MUT) || 'null'); } catch (e) {}
+  o = o && typeof o === 'object' ? o : {};
+  const arr = a => Array.isArray(a) ? a.filter(x => typeof x === 'string').slice(-200) : [];
+  const p = o.pend && typeof o.pend === 'object' && /^[a-z0-9]{15}$/.test(String(o.pend.uid)) ? {uid:o.pend.uid, name:cut32(String(o.pend.name || '')), at:Number(o.pend.at) || 0} : null;
+  return {asked:arr(o.asked), seen:arr(o.seen), sent:arr(o.sent), pend:p};
+})();
+const mutSave = () => { try { localStorage.setItem(LS_MUT, JSON.stringify({asked:MUT.asked.slice(-200), seen:MUT.seen.slice(-200), sent:MUT.sent.slice(-200), pend:MUT.pend})); } catch (e) {} };
+const mutPush = (list, v) => { if (!MUT[list].includes(v)) { MUT[list].push(v); mutSave(); } };
+const hashKey = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 33) + s.charCodeAt(i)) >>> 0; return h.toString(36) + '.' + s.length.toString(36); };
+const mutKey = lk => lk.uid ? 'u:' + lk.uid : 'k:' + hashKey(String(lk.code || ''));
+/* ID własnego konta znane od razu z zapamiętanej sesji, zanim konto się wczyta. */
+const ownUid = () => { if (ACC.user) return ACC.user.id; try { const ses = JSON.parse(localStorage.getItem(LS_PB) || 'null'); return (ses && ses.token && ses.record && ses.record.id) || ''; } catch (e) { return ''; } };
+/* Zaproszenie da się zapisać z kontem (także gdy jeszcze się wczytuje); bez konta zostaje link albo logowanie. */
+const mutAuto = lk => !!(KONF && lk.uid && ownUid() && !isOwnerAcc() && !ACC.down);
+const mutCanLogin = lk => !!(KONF && lk.uid && !ownUid() && !ACC.down);
+const accWait = async (ms = 15000) => { const t0 = Date.now(); while (!(ACC.user && ACC.ready) && !ACC.down && ownUid() && Date.now() - t0 < ms) await new Promise(r => setTimeout(r, 150)); return !!(ACC.user && ACC.ready); };
+/* Link do własnej kolekcji: na żywo (#u=), gdy jest konto i udostępnianie, inaczej stan z tej chwili (#k=). */
+const myLink = () => {
+  const nm = (me && me.name) || (ACC.user ? ACC.name : ''), tail = (nm ? '&n=' + encodeURIComponent(cut32(nm)) : '') + '&w=1';
+  if (ACC.user && ACC.ready && me && me.uid === ACC.user.id && ACC.share) return location.origin + location.pathname + '#u=' + ACC.user.id + tail;
+  return location.origin + location.pathname + '#k=' + encodeState(me || cleanState({})) + tail;
+};
+/* Zaproszenie dla drugiej osoby: 'ok' (także gdy już było), 'nosrv' (serwer nie ma tabeli zaproszeń), 'err'. */
+const invSend = async uid => {
+  if (!ACC.pb || !ACC.user) return 'err';
+  try { await ACC.pb.collection('zaproszenia').create({od:ACC.user.id, dla:uid}, {fields:'id'}); return 'ok'; }
+  catch (e) {
+    if (e && e.status === 404) return 'nosrv';
+    if (e && e.status === 400 && /validation_not_unique/.test(JSON.stringify((e && (e.response || e.data)) || {}))) return 'ok';
+    return 'err';
+  }
+};
+/* Udostępnia własną kolekcję (zakłada wiersz, gdy go nie ma) i zapisuje zaproszenie. */
+const mutShare = async uid => {
+  if (!await accWait()) return 'err';
+  if (isOwnerAcc() || !ACC.user || uid === ACC.user.id) return 'err';
+  if (!ACC.share || !ACC.seenAt) { await setShare(true); if (!ACC.share) return 'share'; }
+  const r = await invSend(uid);
+  if (r === 'ok') mutPush('sent', uid);
+  return r;
+};
+let mutCtx = null;
+const mutOpen = ctx => {
+  if (!$('#mut-modal').hidden || openKey || !$('#card-modal').hidden || !$('#epic-modal').hidden) return false;
+  mutCtx = Object.assign({from:document.activeElement, busy:false}, ctx);
+  $('#mut-modal').hidden = false; document.body.style.overflow = 'hidden'; setInert(true);
+  mutAsk();
+  $('#mut-sheet').focus();
+  return true;
+};
+const mutClose = answered => {
+  if ($('#mut-modal').hidden) return;
+  const c = mutCtx;
+  if (answered && c) mutPush('asked', mutKey(c.lk));
+  $('#mut-modal').hidden = true; $('#mut-body').innerHTML = ''; mutCtx = null;
+  if (!openKey && $('#card-modal').hidden && $('#epic-modal').hidden) { document.body.style.overflow = ''; setInert(false); }
+  const f = c && c.back && document.contains(c.back) && !c.back.closest('[hidden]') ? c.back : c && c.from && c.from !== document.body && document.contains(c.from) && !c.from.closest('[hidden]') ? c.from : null;
+  if (f && f.focus) f.focus({preventScroll:true});
+};
+const mutAsk = () => {
+  const c = mutCtx, nm = '<b>' + esc(c.name) + '</b>';
+  const addOnly = c.mode === 'open' && (c.lk.w || isOwnerAcc());
+  let h, t, btns;
+  if (addOnly) {
+    h = 'Dodać do drużyny?';
+    t = nm + (c.lk.w ? ' ma Cię już w swojej drużynie i udostępnia Ci swoją kolekcję.' : ' udostępnia Ci swoją kolekcję duszków.') + ' Dodaj ją do swojej drużyny, a plan wymian pokaże, co możecie sobie oddać.';
+    btns = '<button type="button" class="btn" data-mut="add">Dodaj do mojej drużyny</button><button type="button" class="btn ghost" data-mut="no">Nie teraz</button>';
+  } else if (c.mode === 'open') {
+    h = 'Dodać się wzajemnie?';
+    t = nm + ' udostępnia Ci swoją kolekcję duszków. Dodaj ją do swojej drużyny i udostępnij tej osobie swoją: obie osoby będą miały się nawzajem w drużynie, a plan wymian pokaże, co możecie sobie oddać.';
+    btns = '<button type="button" class="btn" data-mut="both">Dodajmy się wzajemnie</button><button type="button" class="btn ghost" data-mut="add">Tylko dodaj do mojej drużyny</button><button type="button" class="btn ghost" data-mut="no">Nie teraz</button>';
+  } else {
+    h = 'Udostępnić swoją kolekcję?';
+    t = nm + ' jest już w Twojej drużynie. Udostępnij tej osobie swoją kolekcję, żeby też miała Cię w drużynie.';
+    btns = '<button type="button" class="btn" data-mut="both">Udostępnij moją kolekcję</button><button type="button" class="btn ghost" data-mut="no">Nie teraz</button>';
+  }
+  const note = addOnly ? '' : mutAuto(c.lk) ? (ACC.ready && !ACC.share ? 'Twoja kolekcja zostanie udostępniona: zobaczy ją każdy, kto ma do niej link. ' : '') + 'Ta osoba zobaczy Cię w swojej drużynie przy następnym wejściu na stronę.'
+    : mutCanLogin(c.lk) ? 'Dostaniesz link do swojej kolekcji do wysłania tej osobie. Po zalogowaniu przez Discord strona doda Cię do jej drużyny sama.'
+    : 'Dostaniesz link do swojej kolekcji do wysłania tej osobie.';
+  $('#mut-title').textContent = h;
+  $('#mut-body').innerHTML = '<p>' + t + '</p><div class="pending-a">' + btns + '</div>' + (note ? '<p class="fine">' + esc(note) + '</p>' : '');
+};
+const mutMsg = (title, html, btns) => {
+  $('#mut-title').textContent = title;
+  $('#mut-body').innerHTML = html + '<div class="pending-a">' + btns + '</div>';
+  const f = $('#mut-body .pending-a .btn'); if (f) f.focus();
+};
+const mutAdd = async both => {
+  const c = mutCtx; if (!c || c.busy) return;
+  mutPush('asked', mutKey(c.lk));
+  if (c.mode === 'open') {
+    const had = squad.find(q => (c.lk.uid && q.uid === c.lk.uid) || (c.lk.code && q.code === c.lk.code));
+    const q = had || addFriend(c.lk.uid ? {uid:c.lk.uid, name:c.name} : {code:c.lk.code, name:c.name});
+    if (!q) { mutMsg('Drużyna jest pełna', '<p>W drużynie jest już 12 osób. Usuń kogoś w sekcji Drużyna, żeby dodać tę kolekcję.</p>', '<button type="button" class="btn" data-mut="team">Pokaż drużynę</button><button type="button" class="btn ghost" data-mut="ok">Zamknij</button>'); return; }
+    c.q = q;
+    const same = o => o && ((c.lk.uid && o.uid === c.lk.uid) || (c.lk.code && o.code === c.lk.code));
+    if (same(LINKVIEW)) LINKVIEW.id = q.id;
+    if (VIEW.who === 'friend' && same(VIEW)) VIEW.id = q.id;
+    renderWho(); renderSquad();
+    if (q.uid && ACC.pb && !ACC.live[q.uid]) refreshLive(q.uid);
+  }
+  if (!both) {
+    mutClose(false);
+    toast('<b>' + esc(c.name) + '</b> jest w Twojej drużynie.', [['team', 'Pokaż drużynę']]);
+    return;
+  }
+  if (mutAuto(c.lk)) {
+    c.busy = true;
+    mutMsg('Udostępniam…', '<p>Udostępniam Twoją kolekcję tej osobie (<b>' + esc(c.name) + '</b>).</p>', '');
+    const r = await mutShare(c.lk.uid);
+    c.busy = false;
+    if (mutCtx !== c) return;
+    if (r === 'ok') {
+      mutMsg('Gotowe', '<p>' + (c.mode === 'open' ? '<b>' + esc(c.name) + '</b> jest w Twojej drużynie, a Ty w drużynie tej osoby: zobaczy Cię tam' : 'Ta osoba (<b>' + esc(c.name) + '</b>) zobaczy Cię w swojej drużynie') + ' przy następnym wejściu na stronę.</p>',
+        '<button type="button" class="btn" data-mut="team">Pokaż drużynę</button><button type="button" class="btn ghost" data-mut="ok">Zamknij</button>');
+      return;
+    }
+    mutLinkScreen(r === 'nosrv' ? 'Serwer kont nie umie jeszcze dodawać wzajemnie, więc wyślij tej osobie link.' : r === 'share' ? 'Nie udało się udostępnić kolekcji na koncie, więc wyślij tej osobie link.' : 'Nie udało się dodać Cię do drużyny tej osoby, więc wyślij jej link.');
+    return;
+  }
+  mutLinkScreen('');
+};
+const mutLinkScreen = why => {
+  const c = mutCtx, url = myLink(), live = url.includes('#u='), empty = !me || albumEmpty(me);
+  mutMsg('Wyślij swój link', (why ? '<p class="mut-err">' + esc(why) + '</p>' : '') +
+    '<p>Wyślij ten link tej osobie (<b>' + esc(c.name) + '</b>), np. na Discordzie. Po otwarciu doda Cię do swojej drużyny jednym kliknięciem.</p>' +
+    '<input type="text" class="share-out" id="mut-url" readonly aria-label="Link do Twojej kolekcji" value="' + esc(url) + '">',
+    '<button type="button" class="btn" data-mut="copy">Kopiuj link</button>' + (navigator.share ? '<button type="button" class="btn ghost" data-mut="share">Wyślij…</button>' : '') + '<button type="button" class="btn ghost" data-mut="ok">Zamknij</button>');
+  $('#mut-body').insertAdjacentHTML('beforeend', '<p class="fine">' + (live ? 'Link pokazuje zawsze aktualny stan Twojej kolekcji.' : empty ? 'Twoja kolekcja jest jeszcze pusta. Zaznacz swoje duszki w albumie i wtedy wyślij link: pokazuje stan z chwili kopiowania.' : 'Link pokazuje stan Twojej kolekcji z tej chwili, więc po zmianach trzeba wysłać nowy.') + '</p>' +
+    (mutCanLogin(c.lk) ? '<p class="fine">Albo zaloguj się przez Discord: wtedy strona doda Cię do drużyny tej osoby sama, bez wysyłania linku. <button type="button" class="linkbtn" data-mut="login">Zaloguj przez Discord</button></p>' : ''));
+};
+$('#mut-modal').addEventListener('click', async e => {
+  const b = e.target.closest('[data-mut], [data-mclose]');
+  if (!b || !mutCtx) return;
+  if (b.dataset.mclose) { if (!mutCtx.busy) mutClose(true); return; }
+  const a = b.dataset.mut, c = mutCtx;
+  if (a === 'no') mutClose(true);
+  else if (a === 'add') mutAdd(false);
+  else if (a === 'both') mutAdd(true);
+  else if (a === 'ok') mutClose(false);
+  else if (a === 'team') { mutClose(false); $('#druzyna').scrollIntoView(); }
+  else if (a === 'copy') { const inp = $('#mut-url'), ok = await copyText(inp.value); if (!ok) inp.select(); flash(b, ok ? 'Skopiowano' : 'Zaznaczony, skopiuj ręcznie'); }
+  else if (a === 'share') { try { await navigator.share({title:'Moja kolekcja duszków', url:$('#mut-url').value}); } catch (err) {} }
+  else if (a === 'login') { MUT.pend = {uid:c.lk.uid, name:c.name, at:Date.now()}; mutSave(); acctLogin(); }
+});
+/* Pytanie po otwarciu cudzego linku, raz na link i nie przy własnej kolekcji. Gdy tej osoby nie ma w drużynie: dodać się wzajemnie?
+   Gdy już jest (np. dodana, zanim strona umiała dodawać wzajemnie): udostępnić jej swoją? */
+const mutOnLink = () => {
+  const L = LINKVIEW; if (!L) return;
+  const lk = L.uid ? {uid:L.uid, w:!!L.w} : {code:L.code, w:!!L.w}, inSq = !!L.id;
+  if (MUT.asked.includes(mutKey(lk)) || (inSq && (L.w || isOwnerAcc()))) return;
+  if (L.uid && (L.uid === ownUid() || (KONF && L.uid === KONF.owner) || MUT.sent.includes(L.uid))) return;
+  let tries = 0;
+  const go = () => {
+    if (LINKVIEW !== L || VIEW !== L || (!inSq && L.id)) return;
+    if (L.loading && tries++ < 60) { setTimeout(go, 150); return; }
+    if (L.missing || (ACC.user && L.uid === ACC.user.id)) return;
+    const q = inSq && squad.find(x => x.id === L.id);
+    if (q) mutOpen({mode:'added', lk, name:sqName(q), q});
+    else if (!inSq) mutOpen({mode:'open', lk, name:L.name});
+  };
+  setTimeout(go, 700);
+};
+/* Pytanie po dodaniu kogoś do drużyny (link, nick, podgląd): czy udostępnić tej osobie swoją kolekcję. */
+const mutAfterAdd = (q, w, back) => {
+  if (!q || w || isOwnerAcc()) return;
+  const lk = q.uid ? {uid:q.uid} : {code:q.code};
+  if (MUT.asked.includes(mutKey(lk)) || (q.uid && (MUT.sent.includes(q.uid) || q.uid === ownUid()))) return;
+  mutOpen({mode:'added', lk, name:sqName(q), q, back});
+};
+/* Dokończenie po zalogowaniu: wybrane przed logowaniem „Dodajmy się wzajemnie”. */
+let mutResuming = false;
+const mutResume = async () => {
+  const p = MUT.pend; if (!p || !ACC.user || !ACC.ready || mutResuming) return;
+  MUT.pend = null; mutSave();
+  if (Date.now() - p.at > 3600e3 || p.uid === ACC.user.id || isOwnerAcc()) return;
+  mutResuming = true;
+  if (!squad.some(q => q.uid === p.uid) && addFriend({uid:p.uid, name:p.name || 'Znajomy'})) { renderWho(); renderSquad(); fetchLive(p.uid).then(() => { renderWho(); renderSquadTable(); }); }
+  const r = await mutShare(p.uid);
+  mutResuming = false;
+  const nm = '<b>' + esc(p.name || 'Znajomy') + '</b>';
+  if (r === 'ok') toast('Gotowe: ' + nm + ' zobaczy Cię w swojej drużynie przy następnym wejściu na stronę.', [['team', 'Pokaż drużynę']]);
+  else toast('Nie udało się dodać Cię do drużyny tej osoby (' + nm + '). Wyślij jej link do swojej kolekcji z sekcji Drużyna.', [['team', 'Pokaż drużynę']]);
+};
+/* Zaproszenia dla mnie: osoba zapraszająca trafia do mojej drużyny (raz na zaproszenie w tej przeglądarce). */
+let invAt = 0, invBusy = false;
+const invCheck = async force => {
+  if (!ACC.pb || !ACC.user || !ACC.ready || isOwnerAcc() || invBusy) return;
+  if (!force && Date.now() - invAt < 60000) return;
+  invBusy = true; invAt = Date.now();
+  const uid = ACC.user.id, added = [], full = [];
+  let list = null;
+  try { list = await ACC.pb.collection('zaproszenia').getFullList({filter:ACC.pb.filter('dla = {:u}', {u:uid}), sort:'created', fields:'id,od'}); } catch (e) {}
+  if (list && ACC.user && ACC.user.id === uid) {
+    for (const z of list) {
+      if (!z || !z.id || MUT.seen.includes(z.id)) continue;
+      if (z.od === uid || (KONF.owner && z.od === KONF.owner) || squad.some(q => q.uid === z.od)) { mutPush('seen', z.id); mutPush('asked', 'u:' + z.od); continue; }
+      const v = ACC.live[z.od] || await fetchLive(z.od);
+      if (!v || !ACC.user || ACC.user.id !== uid) continue;
+      const q = addFriend({uid:z.od, name:v.name || 'Znajomy'});
+      mutPush('seen', z.id); mutPush('asked', 'u:' + z.od);
+      if (q) added.push(q); else full.push(v.name || 'Znajomy');
+    }
+  }
+  invBusy = false;
+  if (!added.length && !full.length) return;
+  renderWho(); renderSquad(); renderSquadTable();
+  const names = a => a.map(n => '<b>' + esc(n) + '</b>').join(', ');
+  if (added.length === 1 && !full.length) toast('<b>' + esc(sqName(added[0])) + '</b> dodaje Cię do swojej drużyny i udostępnia Ci swoją kolekcję, więc jest teraz także w Twojej.', [['show:' + added[0].id, 'Pokaż kolekcję'], ['del:' + added[0].id, 'Usuń z drużyny']]);
+  else toast((added.length ? 'Do Twojej drużyny dołączają: ' + names(added.map(sqName)) + '. Te osoby dodały Cię do swoich drużyn i udostępniają Ci swoje kolekcje.' : '') +
+    (full.length ? (added.length ? ' ' : '') + names(full) + (full.length > 1 ? ' dodają' : ' dodaje') + ' Cię do drużyny, ale Twoja jest pełna (12 osób). Usuń kogoś i dodaj tę osobę po nicku albo z linku.' : ''), added.length ? [['team', 'Pokaż drużynę']] : []);
+};
+/* Usunięcie z drużyny kończy też wzajemność: zaproszenia między tymi dwiema osobami znikają z serwera. */
+const invDrop = async uid => {
+  MUT.sent = MUT.sent.filter(x => x !== uid); MUT.asked = MUT.asked.filter(x => x !== 'u:' + uid); mutSave();
+  if (!ACC.pb || !ACC.user || !ACC.ready) return;
+  const a = ACC.user.id;
+  try {
+    const list = await ACC.pb.collection('zaproszenia').getFullList({filter:ACC.pb.filter('(od = {:a} && dla = {:b}) || (od = {:b} && dla = {:a})', {a, b:uid}), fields:'id'});
+    for (const z of list) { try { await ACC.pb.collection('zaproszenia').delete(z.id); } catch (e) {} }
+  } catch (e) {}
+};
+const sqRemove = id => {
+  const q = squad.find(x => x.id === id);
+  squad = squad.filter(x => x.id !== id); saveSquad();
+  if (LINKVIEW && LINKVIEW.id === id) LINKVIEW.id = null;
+  if (q && q.uid) invDrop(q.uid);
+  if (VIEW.who === 'friend' && VIEW.id === id) switchTo('owner'); else { renderWho(); renderSquadTable(); }
+};
+/* Powiadomienie na dole ekranu. Znika samo po pół minucie, chyba że jest pod kursorem albo ma fokus. */
+let toastT = 0;
+const toastAuto = () => { const el = $('#toast'); if (el.matches(':hover') || el.contains(document.activeElement)) { toastT = setTimeout(toastAuto, 5000); return; } el.innerHTML = ''; };
+const toast = (html, acts) => {
+  $('#toast').innerHTML = '<div class="toast-b"><p>' + html + '</p>' + (acts && acts.length ? '<div class="pending-a">' + acts.map((a, i) => '<button type="button" class="btn' + (i ? ' ghost' : '') + '" data-toast="' + esc(a[0]) + '">' + esc(a[1]) + '</button>').join('') + '</div>' : '') +
+    '<button type="button" class="toast-x" data-toast="x" aria-label="Zamknij powiadomienie">×</button></div>';
+  clearTimeout(toastT); toastT = setTimeout(toastAuto, 30000);
+};
+$('#toast').addEventListener('click', e => {
+  const b = e.target.closest('[data-toast]'); if (!b) return;
+  const a = b.dataset.toast;
+  $('#toast').innerHTML = ''; clearTimeout(toastT);
+  if (a === 'team') $('#druzyna').scrollIntoView();
+  else if (a.startsWith('show:')) { switchTo('f:' + a.slice(5)); const s = $('#top-who').hidden ? $('#who-sel') : $('#who-top'); s.focus({preventScroll:true}); }
+  else if (a.startsWith('del:')) sqRemove(a.slice(4));
+});
+
 $('#sq-link').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); sqAdd(); } });
 $('#sq-pick').addEventListener('click', e => {
   const b = e.target.closest('[data-sqpick]'), rec = b && sqFound.find(r => r.id === b.dataset.sqpick);
@@ -3133,8 +3437,8 @@ document.addEventListener('click', e => {
   const wb = t.closest('[data-who]');
   if (wb) { const inTable = !!wb.closest('#sq-table'); switchTo(wb.dataset.who); const f = inTable ? document.querySelector('#sq-table th[data-cur="true"]') : $('#who-sel'); if (f) f.focus(); return; }
   const sd = t.closest('[data-sqdel]');
-  if (sd) { const id = sd.dataset.sqdel; squad = squad.filter(q => q.id !== id); saveSquad(); if (LINKVIEW && LINKVIEW.id === id) LINKVIEW.id = null; if (VIEW.who === 'friend' && VIEW.id === id) switchTo('owner'); else { renderWho(); renderSquadTable(); } $('#sq-link').focus(); return; }
-  if (t.closest('[data-addview]') && VIEW.who === 'friend') { const q = addFriend(VIEW.uid ? {uid:VIEW.uid, name:VIEW.name} : {code:VIEW.code, name:VIEW.name}); if (!q) { $('#who-note').textContent = 'Drużyna jest pełna (12 osób). Usuń kogoś w sekcji Drużyna, żeby dodać tę kolekcję.'; $('#who-sel').focus(); return; } VIEW.id = q.id; if (LINKVIEW) LINKVIEW.id = q.id; renderWho(); renderSquad(); $('#who-sel').focus(); return; }
+  if (sd) { sqRemove(sd.dataset.sqdel); $('#sq-link').focus(); return; }
+  if (t.closest('[data-addview]') && VIEW.who === 'friend') { const q = addFriend(VIEW.uid ? {uid:VIEW.uid, name:VIEW.name} : {code:VIEW.code, name:VIEW.name}); if (!q) { $('#who-note').textContent = 'Drużyna jest pełna (12 osób). Usuń kogoś w sekcji Drużyna, żeby dodać tę kolekcję.'; $('#who-sel').focus(); return; } VIEW.id = q.id; if (LINKVIEW) LINKVIEW.id = q.id; renderWho(); renderSquad(); $('#who-sel').focus(); mutAfterAdd(q, VIEW.w, $('#who-sel')); return; }
   if (t.closest('[data-login]')) { acctLogin(); return; }
   if (t.closest('[data-logout]')) { acctLogout(); return; }
   const pin = t.closest('[data-pin]');
@@ -3184,8 +3488,9 @@ window.addEventListener('storage', e => {
   if (LINKVIEW && LINKVIEW.id && !squad.some(q => q.id === LINKVIEW.id)) LINKVIEW.id = null;
   applyView();
 });
-window.addEventListener('hashchange', () => { if (readHash()) applyView(); });
+window.addEventListener('hashchange', () => { if (readHash()) { applyView(); mutOnLink(); } });
 document.addEventListener('keydown', e => {
+  if (!$('#mut-modal').hidden) { if (e.key === 'Escape') mutClose(true); return; }
   if (!$('#epic-modal').hidden) { if (e.key === 'Escape') epicClose(); return; }
   if (!$('#card-modal').hidden) { if (e.key === 'Escape') closeCard(); return; }
   if (!openKey) return;
@@ -3215,9 +3520,8 @@ $('#copy').addEventListener('click', async e => {
 });
 $('#tr-who').addEventListener('change', e => {
   const i = e.target.closest('input[data-trid]'); if (!i) return;
-  if (!trOn) trOn = new Set();
-  if (i.checked && trOn.size < 4) trOn.add(i.dataset.trid); else trOn.delete(i.dataset.trid);
-  renderSquadTable();
+  if (i.checked && trOn.size < 4) trOn.add(i.dataset.trid); else { trOn.delete(i.dataset.trid); i.checked = false; }
+  trSave(); renderSquadTable();
 });
 $('#tr-copy').addEventListener('click', async e => { flash(e.currentTarget, trText && await copyText(trText) ? 'Skopiowano' : 'Nie udało się skopiować'); });
 $('#p-copy').addEventListener('click', async e => {
@@ -3669,8 +3973,10 @@ let rz = 0;
 window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawHero, 120); });
 
 /* Na starcie: bez kolekcji strony każdy widzi swoją (pustą, jeśli zaczyna); z kolekcją strony ostatnio oglądaną. */
-if (!readHash()) { if (!hasSite()) VIEW = homeView(); else if (ui.who === 'me' && me) VIEW = {who:'me'}; }
+const fromLink = readHash();
+if (!fromLink) { if (!hasSite()) VIEW = homeView(); else if (ui.who === 'me' && me) VIEW = {who:'me'}; }
 applyView(); tick(); setInterval(tick, 30000);
+if (fromLink) mutOnLink();
 acctInit();
 epicCheck();
 drawHero(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawHero);
