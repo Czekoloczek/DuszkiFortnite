@@ -158,6 +158,11 @@ input::placeholder{color:var(--overlay)}
   background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 8%,var(--mantle)),var(--mantle) 60%)}
 .set[data-r="epic"]{--rc:var(--epic)} .set[data-r="legendary"]{--rc:var(--legendary)} .set[data-r="mythic"]{--rc:var(--mythic)}
 .set-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+/* numer duszka w kolekcji, jak w grze */
+.no{display:inline-block;margin-right:.45em;padding:2px 6px;border-radius:7px;background:color-mix(in srgb,var(--text) 10%,transparent);color:var(--subtext);font:700 12.5px/1.2 var(--body);letter-spacing:0;text-transform:none;vertical-align:.15em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.set-h .no{font-size:15px;vertical-align:.2em}
+.card .no{position:absolute;top:8px;left:8px;z-index:3;margin:0;padding:3px 7px;background:color-mix(in srgb,var(--crust) 80%,transparent);color:var(--text);box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 14%,transparent);pointer-events:none}
+.vh{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .set-h h3{font:400 24px/1 var(--display);text-transform:uppercase;margin:0;padding-top:.14em;letter-spacing:.01em}
 .rar{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;color:var(--rc);background:color-mix(in srgb,var(--rc) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rc) 34%,transparent)}
 .set-p{margin-left:auto;font-size:13px;font-weight:600;color:var(--subtext)}
@@ -282,6 +287,7 @@ table{border-collapse:collapse;width:100%}
 .m-k{margin:0 124px 2px 0;font-size:14px;font-weight:700;color:var(--rc,var(--rare))}
 .m-k[data-r="epic"]{--rc:var(--epic)} .m-k[data-r="legendary"]{--rc:var(--legendary)} .m-k[data-r="mythic"]{--rc:var(--mythic)}
 .m-info h2{font-size:clamp(28px,4vw,40px);margin:0 0 10px;padding-top:.1em}
+.m-info h2 .no{font-size:17px;vertical-align:.3em}
 .m-ab{margin:0 0 6px;font-size:16px;max-width:56ch}
 .m-fx{margin:0;color:var(--subtext);max-width:56ch}
 .m-info h3{font:700 15px/1.3 var(--body);margin:22px 0 8px}
@@ -865,7 +871,7 @@ main section[id]{scroll-margin-top:64px}
       <button type="button" data-v="missing">Brakujące</button>
       <button type="button" data-v="mastered">Opanowane</button>
     </div>
-    <input type="search" id="f-q" placeholder="Szukaj duszka" aria-label="Szukaj duszka">
+    <input type="search" id="f-q" placeholder="Szukaj duszka albo numeru" aria-label="Szukaj duszka po nazwie albo numerze">
     <select id="f-variant" aria-label="Wariant">
       <option value="all">Każdy wariant</option>
       <option value="base">Bazowy</option>
@@ -875,7 +881,7 @@ main section[id]{scroll-margin-top:64px}
       <option value="other">Inne (archiwalne)</option>
     </select>
     <select id="f-sort" aria-label="Sortowanie">
-      <option value="dex">Kolejność z gry</option>
+      <option value="dex">Numer, jak w grze</option>
       <option value="rare">Najrzadsze najpierw</option>
       <option value="missing">Najwięcej brakujących</option>
       <option value="name">Nazwa A–Z</option>
@@ -1025,7 +1031,7 @@ main section[id]{scroll-margin-top:64px}
       <h3>Skąd są dane</h3>
       <ul>
         <li><a href="https://royal-arena.net/sprites">Royal Arena</a>: wagi pul z plików gry 43.11 z poprawką Epica, aktualizacja 28 listopada. Wygląd Fortune nazywa się tam Jeweled, Gold to LiquidGold. Epic sam szans nie publikuje.</li>
-        <li><a href="https://fortnite.weirdgloop.org/w/Sprites">Fortnite Wiki, Sprites</a> i strony poszczególnych duszków: grafiki, koszty przywołania, źródła, daty, PD i poziomy. Grafiki duszków należą do Epic Games.</li>
+        <li><a href="https://fortnite.weirdgloop.org/w/Sprites">Fortnite Wiki, Sprites</a> i strony poszczególnych duszków: grafiki, numery z kolekcji w grze, koszty przywołania, źródła, daty, PD i poziomy. Grafiki duszków należą do Epic Games.</li>
         <li><a href="https://fortnite.weirdgloop.org/w/Treasure_Hunters_Weeks">Fortnite Wiki, Treasure Hunters Weeks</a>: bossowie, Złoty Tydzień, godziny finału (wiki podaje samo wydarzenie na 19:20–20:00, serwisy powołujące się na Epica na 20:00 z przedpokazem od 19:20). <a href="https://fortnite.weirdgloop.org/w/Lucky_Locator">Lucky Locator</a>: zasady gizma.</li>
         <li><a href="https://gamerant.com/fortnite-things-to-do-before-treasure-hunters-mini-season-ends-and-chapter-8-starts/">Game Rant</a>: zniknięcie duszków 5 grudnia. <a href="https://gamerant.com/fortnite-treasure-hunters-all-bot-lobby-sprites/">Game Rant o lobby z botami</a>: wypadają tam tylko bazowe duszki rzadkie i epickie.</li>
         <li><a href="https://spritewiki.com/sprites/halfpeeld/">SpriteWiki</a>: czerwony klejnot na zakopanej skrzyni to Fortune, grafitowy to Cursed.</li>
@@ -1124,58 +1130,60 @@ const FX = {f:'Wariant Fortune dodatkowo pokazuje pobliskie skrzynie.', c:'Waria
 const CH = 'Skrzynie i rzadkie skrzynie', SC = 'Skrzynie duszków';
 const NOPOOL = 'Royal Arena nie ma go w żadnej odczytanej puli, dlatego brak wag. Gdy już wypadnie, wygląd losuje się tak: bazowy 93,814%, Fortune 3,093%, Cursed 3,093%, Gold 0%. Skąd bierze się wersja Gold, dane nie mówią.';
 
+/* no: numer w kolekcji Łowców skarbów w grze, pierwszego wariantu rodziny (Fortnite Wiki, lista duszków). Kolejne warianty mają
+   kolejne numery, jak w grze: bazowy, Fortune, Cursed, Gold. Lista idzie w tej samej kolejności, co numery. */
 const MS = [
-  {n:"Halfpeel'd", r:'rare', gg:280, w:"Halfpeel%27d", v:'bfcg', pool:'std', starter:1,
+  {n:"Halfpeel'd", no:1, r:'rare', gg:280, w:"Halfpeel%27d", v:'bfcg', pool:'std', starter:1,
    ab:'Oznacza na mapie miejsca eliminacji. Zasięg rośnie z każdym poziomem.',
    src:[CH,SC], notes:['W grze od 1 listopada (v43.00).']},
-  {n:"Re-Pete", r:'rare', gg:283, w:"Re-Pete", v:'bfcg', pool:'std', starter:1,
+  {n:"Re-Pete", no:5, r:'rare', gg:283, w:"Re-Pete", v:'bfcg', pool:'std', starter:1,
    ab:'Przyspiesza przeładowanie i daje szansę na zwrot amunicji. Oba efekty rosną z poziomem.',
    src:[CH,SC], notes:['W grze od 1 listopada (v43.00).']},
-  {n:"Barry O'Fish", r:'rare', gg:286, w:"Barry_O%27Fish", v:'bfcg', pool:'std', starter:1,
+  {n:"Barry O'Fish", no:9, r:'rare', gg:286, w:"Barry_O%27Fish", v:'bfcg', pool:'std', starter:1,
    ab:'Zmniejsza zużycie kondycji podczas sprintu taktycznego w wodzie. Na maksymalnym poziomie daje efekt Slap.',
    src:[CH,SC], notes:['W grze od 1 listopada (v43.00).']},
-  {n:"Wayfinder", r:'rare', gg:295, w:"Wayfinder", v:'bfcg', pool:'std',
+  {n:"Wayfinder", no:13, r:'rare', gg:295, w:"Wayfinder", v:'bfcg', pool:'std',
    ab:'Pokazuje pobliskie duszki i daje więcej przedmiotów z zakopanych skrzyń. Zasięg wykrywania rośnie z poziomem.',
    src:[CH,SC], notes:['W grze od 1 listopada (v43.00).']},
-  {n:"Chester", r:'epic', gg:289, w:"Chester", v:'bfcg', pool:'std',
+  {n:"Chester", no:17, r:'epic', gg:289, w:"Chester", v:'bfcg', pool:'std',
    ab:'Daje szansę na dodatkowy łup ze skrzyń skarbów i znosi obrażenia od upadku. Szansa rośnie z poziomem.',
    src:[CH,SC], notes:['W grze od 1 listopada (v43.00).']},
-  {n:"Kelper", r:'epic', gg:298, w:"Kelper", v:'bfcg', pool:'std',
+  {n:"Kelper", no:21, r:'epic', gg:298, w:"Kelper", v:'bfcg', pool:'std',
    ab:'Stopniowo przywraca zdrowie w wodzie. Leczenie rośnie z poziomem.',
    src:[CH,SC], notes:['W grze od 1 listopada (v43.00).']},
-  {n:"Exmarks", r:'epic', gg:292, w:"Exmarks", v:'bfcg', pool:'std',
+  {n:"Exmarks", no:25, r:'epic', gg:292, w:"Exmarks", v:'bfcg', pool:'std',
    ab:'Pokazuje mapy skarbów i listy gończe. Na maksymalnym poziomie tworzy mapę skarbu.',
    src:[CH,SC], notes:['W grze od 1 listopada (v43.00).', 'Według wiki na maksymalnym poziomie sam się ekstrahuje, choć opis w grze o tym nie wspomina.']},
-  {n:"Lil' Squibbly", r:'epic', gg:302, w:"Lil%27_Squibbly", v:'bfcg', pool:'std',
+  {n:"Lil' Squibbly", no:29, r:'epic', gg:302, w:"Lil%27_Squibbly", v:'bfcg', pool:'std',
    ab:'Wskoczenie w łowisko od razu je wyławia i daje dodatkowy łup. Im wyższy poziom, tym więcej łupu.',
    src:[CH,SC], notes:['W grze od 1 listopada (v43.00).']},
-  {n:"Squiplash", r:'epic', gg:321, w:"Squiplash", v:'bfcg', pool:'none',
+  {n:"Squiplash", no:33, r:'epic', gg:321, w:"Squiplash", v:'bfcg', pool:'none',
    ab:'Przy niskim zdrowiu rzuca leczącą bombę dymną. Z poziomem krótsze odnowienie, dłuższe działanie i mocniejsze leczenie.',
    src:[CH,SC], notes:['Włączony 15 listopada o 15:00 czasu polskiego (v43.10).', NOPOOL]},
-  {n:"Transponder Snail", r:'legendary', gg:314, w:"Transponder_Snail", v:'b', pool:'snail',
+  {n:"Lil' Flacko", no:37, r:'legendary', gg:305, w:"Lil%27_Flacko", v:'bfcg', pool:'std',
+   ab:'Przy lądowaniu wywołuje małą falę uderzeniową, która odrzuca wrogów. Siła odrzutu rośnie z poziomem.',
+   src:[CH,SC,'Boss A$AP Rocky'], notes:['Boss A$AP Rocky w lokacji The $.$. Rocky (od 1 listopada) ma szansę upuścić wersję bazową, Fortune albo Cursed.', 'Opis w plikach 43.11 dodaje, że duszek znosi też obrażenia od upadku. Wiki i fortnite.gg tego nie podają.']},
+  {n:"Lil' Uzi Vert Jr.", no:41, r:'legendary', gg:308, w:"Lil%27_Uzi_Vert_Jr.", v:'bfcg', pool:'std',
+   ab:'Przy odnawianiu tarczy wywołuje efekt Chug Splash. Czas odnowienia maleje z poziomem.',
+   src:[CH,SC,'Boss Lil Uzi Vert'], notes:["W puli od 8 listopada. Boss Lil Uzi Vert w Lil' Uzi's Stronghold ma szansę go upuścić."]},
+  {n:"Sir Oscar the Second", no:45, r:'legendary', gg:326, w:"Sir_Oscar_the_Second", v:'bfcg', pool:'none',
+   ab:'Zwiększa obrażenia kilofa (50, 60, 70, 80, 100 na kolejnych poziomach) i daje chwilowe przyspieszenie, gdy pęknie tarcza.',
+   src:[CH,SC,'Boss Privateer Oscar'], notes:["W grze od 22 listopada. Boss Privateer Oscar na statku The Tiger's Eye może upuścić każdy z czterech wariantów.", NOPOOL, 'Strona duszka na wiki podaje koszt 1 750, tabela zbiorcza 2 000.']},
+  {n:"Plundarrgh", no:49, r:'mythic', gg:311, w:"Plundarrgh", v:'bfcg', pool:'std',
+   ab:'Otwarcie skrzyni daje na chwilę szybszy kilof i szybszy ruch. Czas działania rośnie z poziomem.',
+   src:[CH,SC], notes:['W grze od 1 listopada (v43.00). Poza Sweet Dreams najrzadszy duszek w puli zwykłych skrzyń.']},
+  {n:"Mini Miku", no:53, r:'mythic', gg:332, w:"Mini_Miku", v:'bfcg', pool:'none',
+   ab:'Emotka wykonana z innymi graczami tworzy Bańkę Przyjaźni, która blokuje pociski i obrażenia. Czas odnowienia maleje z poziomem.',
+   src:[CH,SC,"NPC Cap'n Hatsune Miku"], notes:['W grze od 15 listopada, wariant Gold od 22 listopada.', "Cap'n Hatsune Miku we Friendship Villa ma na wiki darmową usługę „Buy Mini Miku”, z szansą na wariant. Nie udało się potwierdzić, że działa nadal.", NOPOOL]},
+  {n:"Transponder Snail", no:57, r:'legendary', gg:314, w:"Transponder_Snail", v:'b', pool:'snail',
    ab:'Daje dodatkowe surowce przy podnoszeniu. Członkowie drużyny z tym samym duszkiem też dostają dodatek. Ilość rośnie z poziomem.',
    solo:'Poza skrzyniami może go upuścić boss Buggy.',
    src:[CH,SC,'Boss Buggy'], notes:['Istnieje tylko wersja bazowa.', "Boss Buggy w Buggy's Beachhead (od 12 listopada) ma szansę go upuścić. Jeśli nie, wypada losowy duszek.", 'Nie ma go w puli „pity” ani w skrzyniach wariantów.']},
-  {n:"Lil' Flacko", r:'legendary', gg:305, w:"Lil%27_Flacko", v:'bfcg', pool:'std',
-   ab:'Przy lądowaniu wywołuje małą falę uderzeniową, która odrzuca wrogów. Siła odrzutu rośnie z poziomem.',
-   src:[CH,SC,'Boss A$AP Rocky'], notes:['Boss A$AP Rocky w lokacji The $.$. Rocky (od 1 listopada) ma szansę upuścić wersję bazową, Fortune albo Cursed.', 'Opis w plikach 43.11 dodaje, że duszek znosi też obrażenia od upadku. Wiki i fortnite.gg tego nie podają.']},
-  {n:"Lil' Uzi Vert Jr.", r:'legendary', gg:308, w:"Lil%27_Uzi_Vert_Jr.", v:'bfcg', pool:'std',
-   ab:'Przy odnawianiu tarczy wywołuje efekt Chug Splash. Czas odnowienia maleje z poziomem.',
-   src:[CH,SC,'Boss Lil Uzi Vert'], notes:["W puli od 8 listopada. Boss Lil Uzi Vert w Lil' Uzi's Stronghold ma szansę go upuścić."]},
-  {n:"Sir Oscar the Second", r:'legendary', gg:326, w:"Sir_Oscar_the_Second", v:'bfcg', pool:'none',
-   ab:'Zwiększa obrażenia kilofa (50, 60, 70, 80, 100 na kolejnych poziomach) i daje chwilowe przyspieszenie, gdy pęknie tarcza.',
-   src:[CH,SC,'Boss Privateer Oscar'], notes:["W grze od 22 listopada. Boss Privateer Oscar na statku The Tiger's Eye może upuścić każdy z czterech wariantów.", NOPOOL, 'Strona duszka na wiki podaje koszt 1 750, tabela zbiorcza 2 000.']},
-  {n:"Plundarrgh", r:'mythic', gg:311, w:"Plundarrgh", v:'bfcg', pool:'std',
-   ab:'Otwarcie skrzyni daje na chwilę szybszy kilof i szybszy ruch. Czas działania rośnie z poziomem.',
-   src:[CH,SC], notes:['W grze od 1 listopada (v43.00). Poza Sweet Dreams najrzadszy duszek w puli zwykłych skrzyń.']},
-  {n:"Mini Miku", r:'mythic', gg:332, w:"Mini_Miku", v:'bfcg', pool:'none',
-   ab:'Emotka wykonana z innymi graczami tworzy Bańkę Przyjaźni, która blokuje pociski i obrażenia. Czas odnowienia maleje z poziomem.',
-   src:[CH,SC,"NPC Cap'n Hatsune Miku"], notes:['W grze od 15 listopada, wariant Gold od 22 listopada.', "Cap'n Hatsune Miku we Friendship Villa ma na wiki darmową usługę „Buy Mini Miku”, z szansą na wariant. Nie udało się potwierdzić, że działa nadal.", NOPOOL]},
-  {n:"Sweet Dreams", r:'mythic', gg:301, w:"Sweet_Dreams_(Item)", v:'b', pool:'sweet',
+  {n:"Sweet Dreams", no:58, r:'mythic', gg:301, w:"Sweet_Dreams_(Item)", v:'b', pool:'sweet',
    ab:'Przy każdym awansie wyrzuca losowy przedmiot. Na 5. poziomie wybucha mitycznym łupem, sam się ekstrahuje i zostaje opanowany.',
    solo:'Realna droga to Lucky Locator, gdy odkryjesz już pozostałe duszki.',
    src:[CH,SC,'Lucky Locator'], notes:['Istnieje tylko wersja bazowa.', 'Waga w pulach jest bliska zeru, więc realna droga to Lucky Locator. Gizmo daje brakujące duszki od najniższej rzadkości, dlatego najpierw trzeba odkryć pozostałe.']},
-  {n:"Zee", r:'mythic', gg:338, w:"Zee", v:'b', pool:'none',
+  {n:"Zee", no:59, r:'mythic', gg:338, w:"Zee", v:'b', pool:'none',
    ab:'Daje odnawiające się ładunki zrywu Punktu Zerowego. Z poziomem więcej ładunków i szybsze odnawianie.',
    solo:'Nie ma go w odczytanych pulach, poradniki polecają Lucky Locator.',
    src:[CH,SC,'Lucky Locator'], notes:['Istnieje tylko wersja bazowa, w grze od 15 listopada.', 'Royal Arena nie ma go w żadnej odczytanej puli, dlatego brak wag. Poradniki polecają Lucky Locator po zebraniu pozostałych duszków.']}
@@ -1198,6 +1206,7 @@ const INDEX = new Map();
 const prep = (f, p, i, s) => {
   f.p = p; f.key = slug(f.n); f.i = i; f.s = s;
   f.vars = [...f.v].map(c => ({code:c, label:VAR[p][c][0], sem:VAR[p][c][1], key:p + '_' + f.key + '_' + c}));
+  if (p === 'm') f.vars.forEach(v => { v.no = f.no + 'bfcg'.indexOf(v.code); });
   f.vars.forEach(v => INDEX.set(v.key, {f, v}));
   if (p === 'm') f.rank = f.pool === 'sweet' ? 0 : f.pool === 'snail' ? 4.427 : f.pool === 'std' ? TIER[f.r].sprite.tot : 999;
   else f.rank = TIERRANK[f.r];
@@ -1324,6 +1333,10 @@ let openKey = null, lastFocus = null, order = [];
 const lv = k => levels[k] || 0;
 const STATE = {0:'Brak', 1:'Mam', 5:'Opanowany'};
 const full = (f, v) => v.code === 'b' ? f.n : v.label + ' ' + f.n;
+/* Numer z kolekcji w grze. Duszki z archiwum numerów nie mają. */
+const noTag = v => v.no ? '<span class="no"><span aria-hidden="true">#' + v.no + '</span><span class="vh">numer ' + v.no + ', </span></span>' : '';
+const famLast = f => f.no + f.vars.length - 1;
+const famTag = f => !f.no ? '' : '<span class="no"><span aria-hidden="true">#' + f.no + (f.vars.length > 1 ? '–' + famLast(f) : '') + '</span><span class="vh">' + (f.vars.length > 1 ? 'numery od ' + f.no + ' do ' + famLast(f) : 'numer ' + f.no) + ', </span></span>';
 const finOf = (f, v) => v.sem === 'base' ? f.r : v.sem;
 const mono = n => n.replace(/[^A-Za-z0-9 ]/g, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 const tile = (f, v, cls) => {
@@ -1365,7 +1378,7 @@ const sorted = fams => {
 
 const stTitle = l => STATE[l] + (editable() ? '. Kliknij, żeby zmienić' : '');
 const stLabel = (f, v, l) => full(f, v) + ': ' + STATE[l].toLowerCase() + (editable() ? '. Zmień status' : '');
-const openLabel = (f, v, l) => full(f, v) + ', ' + STATE[l].toLowerCase() + '. Pokaż szczegóły';
+const openLabel = (f, v, l) => full(f, v) + (v.no ? ', numer ' + v.no : '') + ', ' + STATE[l].toLowerCase() + '. Pokaż szczegóły';
 const stBtn = (f, v) => {
   const l = lv(v.key);
   return '<button type="button" class="st" data-k="' + v.key + '" data-l="' + l + '"' + (editable() ? '' : ' disabled') + ' title="' + stTitle(l) + '" aria-label="' + esc(stLabel(f, v, l)) + '"></button>';
@@ -1375,12 +1388,12 @@ const card = (f, v) => {
   const stats = f.p === 'm'
     ? '<span class="vl"><span class="vn">' + v.label + '</span><span class="ch' + (f.pool === 'none' || f.pool === 'sweet' ? ' long' : '') + '">' + headline(f, v.code) + '</span></span><span class="cs">✦ ' + num(costOf(f, v)) + (f.starter && v.code === 'b' ? ' albo 100' : '') + '</span>'
     : '<span class="vl"><span class="vn">' + v.label + '</span></span>';
-  return '<div class="card" data-l="' + l + '"><button type="button" class="card-open" data-open="' + v.key + '" aria-label="' + esc(openLabel(f, v, l)) + '">' + tile(f, v) + stats + '</button>' + stBtn(f, v) + '</div>';
+  return '<div class="card" data-l="' + l + '"><button type="button" class="card-open" data-open="' + v.key + '" aria-label="' + esc(openLabel(f, v, l)) + '">' + (v.no ? '<span class="no" aria-hidden="true">#' + v.no + '</span>' : '') + tile(f, v) + stats + '</button>' + stBtn(f, v) + '</div>';
 };
 const haveOf = f => f.vars.filter(v => lv(v.key) >= 1).length;
 const setHtml = (f, vs) => {
   const solo = f.p === 'm' && f.vars.length === 1;
-  return '<section class="set" data-r="' + f.r + '" data-f="' + f.p + '_' + f.key + '"><div class="set-h"><h3>' + esc(f.n) + '</h3><span class="rar">' + RAR[f.r] + '</span><span class="set-p">' + haveOf(f) + ' z ' + f.vars.length + '</span></div>' +
+  return '<section class="set" data-r="' + f.r + '" data-f="' + f.p + '_' + f.key + '"><div class="set-h"><h3>' + famTag(f) + esc(f.n) + '</h3><span class="rar">' + RAR[f.r] + '</span><span class="set-p">' + haveOf(f) + ' z ' + f.vars.length + '</span></div>' +
     (f.ab ? '<p class="set-ab">' + esc(f.ab) + '</p>' : '') +
     '<div class="cards">' + vs.map(v => card(f, v)).join('') + (solo ? '<p class="solo">Istnieje tylko wersja bazowa. ' + esc(f.solo) + '</p>' : '') + '</div></section>';
 };
@@ -1401,7 +1414,7 @@ const oddsCells = (f, c) => {
 const tableHtml = items => {
   const rows = items.map(([f, vs]) => vs.map(v => {
     const c = f.p === 'm' ? costOf(f, v) : 0;
-    return '<tr data-r="' + f.r + '" data-l="' + lv(v.key) + '"><th scope="row"><span class="who">' + stBtn(f, v) + tile(f, v) + '<button type="button" class="tname" data-open="' + v.key + '">' + esc(full(f, v)) + '</button></span></th><td class="rc">' + RAR[f.r] + '</td>' +
+    return '<tr data-r="' + f.r + '" data-l="' + lv(v.key) + '"><th scope="row"><span class="who">' + stBtn(f, v) + tile(f, v) + '<button type="button" class="tname" data-open="' + v.key + '">' + noTag(v) + esc(full(f, v)) + '</button></span></th><td class="rc">' + RAR[f.r] + '</td>' +
       (f.p === 'm' ? oddsCells(f, v.code) + '<td class="num">✦ ' + num(c) + (f.starter && v.code === 'b' ? ' albo 100' : '') + '<small>opanowany ' + num(c / 2) + '</small></td>'
                    : '<td class="nodata" colspan="4">wycofany z gry</td>') + '</tr>';
   }).join('')).join('');
@@ -1417,7 +1430,7 @@ const renderHero = () => {
     html += '<span class="mg">' + f.vars.map(v => {
       const l = lv(v.key); total++; by[v.sem][1]++;
       if (l >= 1) { own++; by[v.sem][0]++; } if (l >= 5) mast++;
-      const t = esc(full(f, v) + ': ' + STATE[l].toLowerCase());
+      const t = esc(full(f, v) + ' #' + v.no + ': ' + STATE[l].toLowerCase());
       return '<button type="button" class="pip" data-open="' + v.key + '" data-fin="' + finOf(f, v) + '" data-l="' + l + '" title="' + t + '" aria-label="' + t + '"></button>';
     }).join('') + '</span>';
   });
@@ -1502,11 +1515,12 @@ const renderCount = () => {
   $('#count').textContent = (cur ? cur.short : 'Wszystkie sezony') + ': zebrane ' + owned + ' z ' + total;
 };
 const render = () => {
-  const q = slug(ui.q);
+  /* Szukanie po nazwie albo po numerze z gry („5” albo „#5”). */
+  const q = slug(ui.q), qn = /^#\s*(\d{1,3})$|^(\d{1,3})$/.exec(String(ui.q || '').trim()), qNo = qn ? Number(qn[1] || qn[2]) : 0;
   let html = '';
   order = [];
   SEASONS.filter(s => ui.season === 'all' || s.id === ui.season).forEach(s => {
-    const items = sorted(s.fams).map(f => [f, q && !f.key.includes(q) ? [] : f.vars.filter(passes)]).filter(x => x[1].length);
+    const items = sorted(s.fams).map(f => [f, qNo && !f.key.includes(q) ? f.vars.filter(v => v.no === qNo && passes(v)) : q && !f.key.includes(q) ? [] : f.vars.filter(passes)]).filter(x => x[1].length);
     items.forEach(([f, vs]) => vs.forEach(v => order.push(v.key)));
     if (ui.season === 'all' || s.vault) html += '<h3 class="season-h">' + esc(s.name) + '</h3>';
     if (s.vault) html += '<p class="vault">' + esc(s.vault) + '</p>';
@@ -1557,7 +1571,7 @@ const modalHtml = (f, v) => {
     '<div class="seg" role="group" aria-label="Status">' + [0, 1, 5].map(x => '<button type="button" data-set="' + x + '" aria-pressed="' + (l === x) + '"' + (editable() ? '' : ' disabled') + '>' + STATE[x] + '</button>').join('') + '</div>' +
     (isM && l === 1 ? '<label class="lvl">Poziom <select data-prog="' + v.key + '"' + (editable() ? '' : ' disabled') + '>' + [1, 2, 3, 4].map(n => '<option value="' + n + '"' + ((prog[v.key] || 1) === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select> z 5</label>' : '') +
     (f.vars.length > 1 ? '<div class="m-vars">' + f.vars.map(o => '<button type="button" class="mv" data-open="' + o.key + '" data-l="' + lv(o.key) + '" aria-current="' + (o.key === v.key) + '" title="' + esc(full(f, o) + ': ' + STATE[lv(o.key)].toLowerCase()) + '">' + tile(f, o) + '<span>' + o.label + '</span></button>').join('') + '</div>' : '') +
-    '</div><div class="m-info"><p class="m-k" data-r="' + f.r + '">' + RAR[f.r] + (isM ? '' : ', ' + esc(f.s.name)) + '</p><h2 id="m-title">' + esc(full(f, v)) + '</h2>';
+    '</div><div class="m-info"><p class="m-k" data-r="' + f.r + '">' + RAR[f.r] + (isM ? '' : ', ' + esc(f.s.name)) + '</p><h2 id="m-title">' + noTag(v) + esc(full(f, v)) + '</h2>';
   if (!isM) return h + '<p class="m-ab">Ten duszek jest wycofany z gry i nie da się go już zdobyć w meczach.</p>' + (editable() ? '<p class="m-fx">Status możesz mimo to oznaczyć, jeśli masz go w kolekcji z tamtego sezonu.</p>' : '') + '</div></div>';
   const c = costOf(f, v), st = f.starter && v.code === 'b', mv = f.r === 'mythic' && v.code !== 'b';
   h += '<p class="m-ab">' + esc(f.ab) + '</p>' + (FX[v.code] ? '<p class="m-fx">' + FX[v.code] + '</p>' : '') +
@@ -2177,7 +2191,7 @@ const renderMast = () => {
   MSF.forEach(f => f.vars.forEach(v => { if (lv(v.key) === 1) { const l = prog[v.key] || 1, left = xpLeft(l), pm = perMatch(v.code === 'g'); rows.push({f, v, l, left, m:pm > 0 ? Math.ceil(left / pm) : Infinity}); } }));
   rows.sort((a, b) => a.m - b.m || a.left - b.left || a.f.i - b.f.i);
   const sel = r => '<select data-prog="' + r.v.key + '"' + (editable() ? '' : ' disabled') + ' aria-label="' + esc('Poziom: ' + full(r.f, r.v)) + '">' + [1, 2, 3, 4].map(n => '<option value="' + n + '"' + (n === r.l ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>';
-  $('#mast-list').innerHTML = rows.length ? rows.map(r => '<div class="mrow">' + tile(r.f, r.v) + '<div><b>' + esc(full(r.f, r.v)) + '</b><small><label>Poziom ' + sel(r) + '</label><span>brakuje ' + num(r.left) + ' PD</span></small><div class="track"><i style="width:' + ((4250 - r.left) / 4250 * 100).toFixed(1) + '%"></i></div></div><b class="mm">' + (isFinite(r.m) ? r.m : '—') + '<small>' + (isFinite(r.m) ? plural(r.m, 'mecz', 'mecze', 'meczów') : 'ustaw grę') + '</small></b></div>').join('')
+  $('#mast-list').innerHTML = rows.length ? rows.map(r => '<div class="mrow">' + tile(r.f, r.v) + '<div><b>' + noTag(r.v) + esc(full(r.f, r.v)) + '</b><small><label>Poziom ' + sel(r) + '</label><span>brakuje ' + num(r.left) + ' PD</span></small><div class="track"><i style="width:' + ((4250 - r.left) / 4250 * 100).toFixed(1) + '%"></i></div></div><b class="mm">' + (isFinite(r.m) ? r.m : '—') + '<small>' + (isFinite(r.m) ? plural(r.m, 'mecz', 'mecze', 'meczów') : 'ustaw grę') + '</small></b></div>').join('')
     : '<p class="empty">W tej kolekcji nie ma posiadanych, a jeszcze nieopanowanych duszków z mini-sezonu.</p>';
   const total = rows.reduce((s, r) => s + r.m, 0);
   $('#mast-total').textContent = !rows.length ? '' : isFinite(total) ? 'Razem około ' + total + ' ' + plural(total, 'meczu', 'meczów', 'meczów') + ' dla ' + rows.length + ' ' + plural(rows.length, 'duszka', 'duszków', 'duszków') + '.' : 'Ustaw, ile zwykle robisz w meczu.';
@@ -2684,7 +2698,7 @@ const renderSquadTable = () => {
     const g = GOLD_ITEMS.filter(x => gl(m.st, x.k)).length;
     return '<th scope="col" data-cur="' + (m.id === cur) + '"' + (m.id === cur ? ' tabindex="-1"' : '') + '><b title="' + esc(m.name) + '">' + esc(m.name) + '</b><small>' + m.tag + ', ' + own + ' z 59</small><small>złote ' + g + ' z ' + GOLD_ITEMS.length + '</small>' + (chestsOf(statsOf(m.st)) ? '<small>skrzynie ' + num(chestsOf(statsOf(m.st))) + '</small>' : '') + '<span class="who-acts">' + (m.id === cur ? '' : '<button type="button" data-who="' + esc(m.id) + '" aria-label="' + esc('Pokaż kolekcję: ' + m.name) + '">pokaż</button>') + (m.sq ? '<button type="button" data-sqdel="' + esc(m.sq) + '" aria-label="' + esc('Usuń z drużyny: ' + m.name) + '">usuń</button>' : '') + '</span></th>';
   }).join('') + '</tr></thead>';
-  const body = '<tbody>' + MSF.map(f => '<tr><th scope="row">' + tile(f, f.vars[0]) + esc(f.n) + '</th>' + list.map(m => '<td><span class="mg">' + f.vars.map(v => { const l = dl(m.st, v.key); const t = esc(m.name + ': ' + full(f, v) + ', ' + STATE[l].toLowerCase()); return '<i class="pip" role="img" data-fin="' + finOf(f, v) + '" data-l="' + l + '" title="' + t + '" aria-label="' + t + '"></i>'; }).join('') + '</span></td>').join('') + '</tr>').join('') + '</tbody>';
+  const body = '<tbody>' + MSF.map(f => '<tr><th scope="row">' + tile(f, f.vars[0]) + famTag(f) + esc(f.n) + '</th>' + list.map(m => '<td><span class="mg">' + f.vars.map(v => { const l = dl(m.st, v.key); const t = esc(m.name + ': ' + full(f, v) + ' #' + v.no + ', ' + STATE[l].toLowerCase()); return '<i class="pip" role="img" data-fin="' + finOf(f, v) + '" data-l="' + l + '" title="' + t + '" aria-label="' + t + '"></i>'; }).join('') + '</span></td>').join('') + '</tr>').join('') + '</tbody>';
   /* Złote nagrody Treasure Hunt: tydzień w wierszu (strój, dodatek, ekran wczytywania, auto, utwór) i osobno Pirate Shop Access. */
   const gpip = (m, k, label) => { const l = gl(m.st, k), t = esc(m.name + ': ' + label + ', ' + (l ? 'mam' : 'brak')); return '<i class="pip" role="img" data-fin="gold" data-l="' + l + '" title="' + t + '" aria-label="' + t + '"></i>'; };
   const gname = (w, c) => c === 'outfit' ? w.outfit + ' (złoty strój)' : c === 'extra' ? w.extra[0] + ' (' + w.extra[1] + ')' : c === 'ls' ? w.ls + ' (ekran wczytywania)' : c === 'jam' ? w.jam[0] + ' (utwór)' : w.car + ' z naklejką ' + (w.decal || 'Golden Llama Crew');
@@ -3028,7 +3042,7 @@ $('#f-sort').addEventListener('change', e => { ui.sort = e.target.value; saveUi(
 
 $('#copy').addEventListener('click', async e => {
   const btn = e.currentTarget;
-  const lines = MSF.map(f => { const m = f.vars.filter(v => lv(v.key) < 1).map(v => v.label); return m.length ? f.n + ': ' + m.join(', ') : ''; }).filter(Boolean);
+  const lines = MSF.map(f => { const m = f.vars.filter(v => lv(v.key) < 1).map(v => v.label + ' #' + v.no); return m.length ? f.n + ': ' + m.join(', ') : ''; }).filter(Boolean);
   const ok = await copyText(lines.length ? 'Brakujące duszki, Treasure Hunters:\n' + lines.join('\n') : 'Komplet duszków Treasure Hunters.');
   flash(btn, ok ? 'Skopiowano' : 'Nie udało się skopiować');
 });

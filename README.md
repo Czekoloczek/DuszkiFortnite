@@ -8,7 +8,7 @@ Jest statyczna i działa z GitHub Pages bez budowania. Adres ustawia plik `CNAME
 
 ## Twoja kolekcja
 
-Strona nie pokazuje niczyjej kolekcji. Każdy odwiedzający zaznacza swoje duszki, złote nagrody i poziomy: kliknięcie kółka w rogu karty zmienia status duszka (brak, mam, opanowany). Kolekcja zapisuje się w przeglądarce, a po zalogowaniu przez Discord na koncie. Duszki można też pobrać z konta Fortnite (niżej).
+Strona nie pokazuje niczyjej kolekcji. Każdy odwiedzający zaznacza swoje duszki, złote nagrody i poziomy: kliknięcie kółka w rogu karty zmienia status duszka (brak, mam, opanowany). Każdy duszek ma numer z kolekcji w grze (#1–#59, w rodzinie kolejno bazowy, Fortune, Cursed i Gold). Album domyślnie idzie po tych numerach i da się w nim szukać po numerze. Kolekcja zapisuje się w przeglądarce, a po zalogowaniu przez Discord na koncie. Duszki można też pobrać z konta Fortnite (niżej).
 
 ## Statystyki skrzyń
 
@@ -38,7 +38,7 @@ Opcjonalne logowanie przez Discord: kolekcja na każdym urządzeniu. Domyślnie 
 ## Źródła
 
 - Wagi pul i szanse: [Royal Arena](https://royal-arena.net/sprites), wersja gry 43.11.
-- Grafiki, koszty, źródła i terminy: [Fortnite Wiki](https://fortnite.weirdgloop.org/w/Sprites).
+- Grafiki, numery z kolekcji w grze, koszty, źródła i terminy: [Fortnite Wiki](https://fortnite.weirdgloop.org/w/Sprites).
 - Złote dropy: [Treasure Hunt](https://fortnite.weirdgloop.org/w/Treasure_Hunt) (szanse według Epic Games), [Power Hours](https://fortnite.weirdgloop.org/w/Power_Hours), [Treasure Hunters Weeks](https://fortnite.weirdgloop.org/w/Treasure_Hunters_Weeks).
 - Mapa: obraz wyspy i współrzędne lokacji z [fortnite-api.com](https://fortnite-api.com/), bossowie, skarbce, punkty ekstrakcji, postacie i wszystkie warstwy z kropkami z [mapy fortnite.gg](https://fortnite.gg/map) (wersja 43.11), punkty orientacyjne z [interaktywnej mapy Fortnite Wiki](https://fortnite.weirdgloop.org/w/Crossbones_Isle/Maps).
 - Skarbce: mapy i opisy z poradników [iGeeksBlog](https://www.igeeksblog.com/fortnite-treasure-hunters-vault-locations/) i [DigitalTQ](https://www.digitaltq.com/fortnite-treasure-hunters-vault-locations) (5 listopada), zdjęcia skarbców w [Fortnite Wiki](https://fortnite.weirdgloop.org/w/Vault_Key/Treasure_Hunters).
