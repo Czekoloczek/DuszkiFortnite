@@ -342,6 +342,7 @@ table{border-collapse:collapse;width:100%}
 .linkbtn:hover{color:var(--text)}
 .st:disabled,.gt:disabled{cursor:default}
 .lvl{display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;color:var(--subtext)}
+.lvl-n{margin:-6px 0 0;font-size:12.5px;line-height:1.4;color:var(--subtext);text-align:center}
 .lvl select,.mrow select{font:600 13.5px var(--body);color:var(--text);background:var(--base);border:0;box-shadow:inset 0 0 0 1px var(--surface1);border-radius:8px;padding:4px 8px;cursor:pointer}
 .fld{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--subtext);min-width:0}
 .fld input{font:600 15px var(--body);color:var(--text);background:var(--base);border:0;box-shadow:inset 0 0 0 1px var(--surface1);border-radius:12px;padding:9px 11px;width:100%;min-width:0}
@@ -1172,7 +1173,7 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
   <div class="panel tr" id="tr">
     <div class="tr-h"><h3>Wymiany w drużynie</h3><button type="button" class="btn ghost" id="tr-copy">Kopiuj plan</button></div>
     <p>Plan na kolejne mecze: kto komu oddaje którego duszka.</p>
-    <details class="help"><summary>Jak działa wymiana</summary><p>Najrzadsze duszki idą jak najwcześniej. Gdy tego samego duszka ma kilka osób, a któraś z nich ma go na 5. poziomie, oddaje go ona: odbiorca od razu go opanuje, a dawca odzyska go za pół ceny. Plan uznaje, że opanowany duszek jest na 5. poziomie, dopóki dawca go nie odda. Potem dawca dalej ma go opanowanego, ale na 5. poziomie ma go już odbiorca.</p><p>W grze (według Fortnite Wiki) do meczu każdy wnosi jednego duszka, tego założonego. Dawca upuszcza go, a odbiorca podnosi i ekstrahuje. Duszek trafia wtedy do kolekcji odbiorcy z poziomem, jaki miał, ale bez odznaki 1st Edition. Ekstrakcja na 5. poziomie od razu go opanowuje. Dawca traci duszka z ekwipunku i może go odzyskać w lobby za Pył duszków (opanowanego za pół ceny). W kolekcji dawcy zostaje jako odkryty. Niesione duszki zajmują miejsca w ekwipunku, najwyżej 5. Kto zginie albo wyjdzie z meczu, traci wszystkie, które niesie.</p><p>Tryb „Na 5. poziomie” jest dla opanowania: oddają osoby, które mają duszka na 5. poziomie, a dostają te, które go jeszcze nie opanowały (także te, które go nie mają). Według Fortnite Wiki duszek zachowuje poziom po upuszczeniu, a każdy wyekstrahowany na 5. poziomie jest opanowany na stałe, więc odbiorca nie musi zbierać PD. Plan zakłada, że opanowany duszek dalej jest na 5. poziomie. Nie jest, jeśli od opanowania przepadł w meczu, bo po eliminacji albo wyjściu z meczu gra cofa założonego duszka do 1. poziomu. Wiki nie podaje, na jakim poziomie wraca odzyskany duszek, więc dalej na 5. poziomie podaje go już odbiorca, a nie dawca. Nie mówi też wprost, czy opanowanie przechodzi, gdy odbiorca ma już tego duszka na niższym poziomie: plan zakłada, że tak.</p></details>
+    <details class="help"><summary>Jak działa wymiana</summary><p>Najrzadsze duszki idą jak najwcześniej. Gdy tego samego duszka ma kilka osób, a któraś z nich ma go na 5. poziomie, oddaje go ona: odbiorca od razu go opanuje, a dawca odzyska go za pół ceny. Poziom egzemplarza plan bierze z kolekcji: opanowany duszek jest na 5. poziomie, dopóki w karcie duszka nie ustawi się niższego. Po oddaniu dawca dalej ma go opanowanego, ale na 5. poziomie ma go już odbiorca.</p><p>W grze (według Fortnite Wiki) do meczu każdy wnosi jednego duszka, tego założonego. Dawca upuszcza go, a odbiorca podnosi i ekstrahuje. Duszek trafia wtedy do kolekcji odbiorcy z poziomem, jaki miał, ale bez odznaki 1st Edition. Ekstrakcja na 5. poziomie od razu go opanowuje. Dawca traci duszka z ekwipunku i może go odzyskać w lobby za Pył duszków (opanowanego za pół ceny). W kolekcji dawcy zostaje jako odkryty. Niesione duszki zajmują miejsca w ekwipunku, najwyżej 5. Kto zginie albo wyjdzie z meczu, traci wszystkie, które niesie.</p><p>Tryb „Na 5. poziomie” jest dla opanowania: oddają osoby, które mają duszka na 5. poziomie, a dostają te, które go jeszcze nie opanowały (także te, które go nie mają). Według Fortnite Wiki duszek zachowuje poziom po upuszczeniu, a każdy wyekstrahowany na 5. poziomie jest opanowany na stałe, więc odbiorca nie musi zbierać PD. Opanowanie zostaje na stałe, ale egzemplarz nie: po eliminacji albo wyjściu z meczu gra cofa założonego duszka do 1. poziomu. Taki duszek dalej jest opanowany, ale na 5. poziomie go nie odda. Poziom egzemplarza ustawia się w karcie duszka w albumie, a pobieranie kolekcji z Fortnite odczytuje go z PD duszka. Dopóki nikt go nie ustawi, plan zakłada 5. poziom. Wiki nie podaje, na jakim poziomie wraca duszek oddany komuś i przywołany w lobby, więc dalej na 5. poziomie podaje go już odbiorca, a nie dawca. Nie mówi też wprost, czy opanowanie przechodzi, gdy odbiorca ma już tego duszka na niższym poziomie: plan zakłada, że tak.</p></details>
     <fieldset class="tr-pick" id="tr-whof"><legend>Kogo wliczyć do planu<small>Zaznacz osoby, które grają razem w meczu: najwyżej 4, tyle mieści drużyna w Fortnite.</small></legend><div class="tr-who" id="tr-who"></div><p class="tr-who-n" id="tr-who-n"></p></fieldset>
     <div class="tr-mode" id="tr-goal" hidden><span class="tr-mode-l" id="tr-goal-l">Co wymieniać</span><div class="seg" role="group" aria-labelledby="tr-goal-l"><button type="button" data-trgoal="miss" aria-pressed="true">Brakujące duszki</button><button type="button" data-trgoal="mast" aria-pressed="false">Na 5. poziomie</button></div><p class="tr-mode-n" id="tr-goal-n"></p></div>
     <div class="tr-mode" id="tr-mode" hidden><span class="tr-mode-l" id="tr-mode-l">Podział</span><div class="seg" role="group" aria-labelledby="tr-mode-l"><button type="button" data-trmode="fair" aria-pressed="true">Po równo</button><button type="button" data-trmode="fast" aria-pressed="false">Najszybciej</button></div><p class="tr-mode-n" id="tr-mode-n"></p></div>
@@ -1540,8 +1541,12 @@ GOLD_ITEMS.push({k:'t_psa', w:'', c:'psa'});
 ['w1', 'w2', 'w3', 'w4', 'w5'].forEach(w => GOLD_ITEMS.push({k:'t_' + w + '_jam', w, c:'jam'}));
 const GOLD_SET = new Set(GOLD_ITEMS.map(g => g.k));
 const cleanGold = o => { const out = {}; if (o && typeof o === 'object') for (const k of Object.keys(o)) if (GOLD_SET.has(k) && o[k]) out[k] = 1; return out; };
-/* Poziom posiadanego duszka, 2–4. Poziom 1 i opanowanie (5) wynikają z levels. */
-const cleanProg = (o, lev) => { const out = {}; if (o && typeof o === 'object') for (const k of Object.keys(o)) { const n = Math.round(Number(o[k])); if (lev[k] === 1 && n >= 2 && n <= 4) out[k] = n; } return out; };
+/* Poziom egzemplarza, który ktoś ma teraz. Posiadany duszek: 2–4, brak wpisu to 1. Opanowany: 1–4, brak wpisu to 5.
+   Opanowanie zostaje na stałe, ale po śmierci albo wyjściu z meczu gra cofa założonego duszka do 1. poziomu (Fortnite Wiki),
+   a od poziomu egzemplarza zależy, czy da się go oddać na 5. poziomie. */
+const cleanProg = (o, lev) => { const out = {}; if (o && typeof o === 'object') for (const k of Object.keys(o)) { const n = Math.round(Number(o[k])); if ((lev[k] === 1 && n >= 2 && n <= 4) || (lev[k] === 5 && n >= 1 && n <= 4)) out[k] = n; } return out; };
+/* Poziom egzemplarza 0–5: 0 brak, posiadany 1–4, opanowany 5 albo niższy, jeśli egzemplarz wrócił na niższy poziom. */
+const copyLv = (st, k) => { const l = st.levels[k] || 0, p = st.prog && st.prog[k]; return l >= 5 ? p || 5 : l >= 1 ? p || 1 : 0; };
 /* Liczniki skrzyń z zakładki Treasure Hunt w grze: c zwykłe, r rzadkie, s skrzynie duszków; m to mecze, wpisywane z innego źródła.
    Kolejność tej listy wyznacza bity w linkach #k=. Zero i brak wpisu znaczą to samo. */
 const STAT_KEYS = ['c', 'r', 's', 'm'], STAT_MAX = 999999;
@@ -1553,7 +1558,7 @@ const cleanState = o => { const lev = clean(o && o.levels); return {levels:lev, 
 const copyState = st => ({levels:Object.assign({}, st.levels), gold:Object.assign({}, st.gold), prog:Object.assign({}, st.prog), stats:Object.assign({}, st.stats)});
 
 /* Kolekcja właściciela strony: plik kolekcja.js z repozytorium to stan, który widzi każdy. Zmiana zapisuje się w tej przeglądarce
-   i obowiązuje tu, dopóki plik w repozytorium nie będzie nowszy. levels: 1 = mam, 5 = opanowany; gold: złote nagrody; prog: poziom 2–4. */
+   i obowiązuje tu, dopóki plik w repozytorium nie będzie nowszy. levels: 1 = mam, 5 = opanowany; gold: złote nagrody; prog: poziom egzemplarza (posiadany 2–4, opanowany 1–4). */
 const LS_UI = 'duszki-ui', LS_DATA = 'duszki-kolekcja', LS_ME = 'duszki-moja', LS_SQUAD = 'duszki-druzyna', LS_MX = 'duszki-opanowanie', LS_ME_ACC = 'duszki-moja-konto';
 const OWNER_NAME = 'Czekoloczek';
 const FILE = (() => {
@@ -1884,7 +1889,8 @@ const modalHtml = (f, v) => {
   const l = lv(v.key), isM = f.p === 'm';
   let h = '<div class="m-grid"><div class="m-art">' + tile(f, v, 'stage') +
     '<div class="seg" role="group" aria-label="Status">' + [0, 1, 5].map(x => '<button type="button" data-set="' + x + '" aria-pressed="' + (l === x) + '"' + (editable() ? '' : ' disabled') + '>' + STATE[x] + '</button>').join('') + '</div>' +
-    (isM && l === 1 ? '<label class="lvl">Poziom <select data-prog="' + v.key + '"' + (editable() ? '' : ' disabled') + '>' + [1, 2, 3, 4].map(n => '<option value="' + n + '"' + ((prog[v.key] || 1) === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select> z 5</label>' : '') +
+    (isM && (l === 1 || l === 5) ? '<label class="lvl">' + (l === 5 ? 'Egzemplarz: poziom' : 'Poziom') + ' <select data-prog="' + v.key + '"' + (editable() ? '' : ' disabled') + '>' + (l === 5 ? [1, 2, 3, 4, 5] : [1, 2, 3, 4]).map(n => '<option value="' + n + '"' + ((prog[v.key] || l) === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select> z 5</label>' +
+      (l === 5 ? '<p class="lvl-n">Opanowanie zostaje na stałe, ale po śmierci albo wyjściu z meczu duszek wraca na 1. poziom. Na 5. poziomie można go oddać tylko z 5. poziomu.</p>' : '') : '') +
     (f.vars.length > 1 ? '<div class="m-vars">' + f.vars.map(o => '<button type="button" class="mv" data-open="' + o.key + '" data-l="' + lv(o.key) + '" aria-current="' + (o.key === v.key) + '" title="' + esc(full(f, o) + ': ' + STATE[lv(o.key)].toLowerCase()) + '">' + tile(f, o) + '<span>' + vlab(o) + '</span></button>').join('') + '</div>' : '') +
     '</div><div class="m-info"><p class="m-k" data-r="' + f.r + '">' + RAR[f.r] + (isM ? '' : ', ' + esc(f.s.name)) + '</p><h2 id="m-title">' + noTag(v) + esc(full(f, v)) + '</h2>';
   if (!isM) return h + '<p class="m-ab">Ten duszek jest wycofany z gry i nie da się go już zdobyć w meczach.</p>' + (editable() ? '<p class="m-fx">Status możesz mimo to oznaczyć, jeśli masz go w kolekcji z tamtego sezonu.</p>' : '') + '</div></div>';
@@ -1993,18 +1999,29 @@ const persist = () => {
   if (isOwnerAcc()) { acctQueue(); return; }
   renderSync();
 };
+/* Poziom egzemplarza zapamiętany przy zdjęciu opanowania, tylko do końca wizyty na stronie. Ponowne „Opanowany” bez zmiany poziomu
+   w międzyczasie (pomyłka i cofnięcie) przywraca go. Inne opanowanie oznacza, że duszek doszedł do 5. poziomu, więc egzemplarz ma 5. */
+const lastCopy = {};
 const setLevel = (k, l) => {
   if (!editable()) return;
-  if (l === 1 && lv(k) === 1) return;
+  const was = lv(k);
+  if (l && l === was) return;
+  const u = lastCopy[k], back = l === 5 && was === 1 && u && u.ref === levels && u.own === (prog[k] || 1) ? u.copy : 0;
+  if (was === 5 && l === 1) lastCopy[k] = {ref:levels, copy:prog[k] || 5, own:prog[k] >= 2 && prog[k] <= 4 ? prog[k] : 1}; else delete lastCopy[k];
   if (l) levels[k] = l; else delete levels[k];
-  if (l !== 1) delete prog[k];
+  /* Zdjęcie opanowania zostawia poziom egzemplarza 2–4 jako poziom posiadanego duszka. */
+  if (l !== 1 || !(prog[k] >= 2 && prog[k] <= 4)) delete prog[k];
+  if (back >= 1 && back <= 4) prog[k] = back;
   if (ui.status === 'all' && ui.sort !== 'missing') patch(k); else render();
   persist();
 };
+/* Posiadany duszek: poziom 2–4 (1 bez wpisu). Opanowany: poziom egzemplarza 1–4 (5 bez wpisu). */
 const setProg = (k, n) => {
-  if (!editable() || lv(k) !== 1) return;
-  if (n >= 2 && n <= 4) prog[k] = n; else delete prog[k];
-  renderMast(); if (openKey === k) renderModal();
+  const l = lv(k);
+  if (!editable() || (l !== 1 && l !== 5)) return;
+  if (n >= (l === 5 ? 1 : 2) && n <= 4) prog[k] = n; else delete prog[k];
+  /* Poziom wpływa też na plan wymian (kto oddaje na 5. poziomie, poziom odbiorcy). */
+  renderMast(); renderSquadTable(); if (openKey === k) renderModal();
   persist();
 };
 const setGold = (k, on) => {
@@ -2023,11 +2040,12 @@ const fileText = () => {
   const o = ownerState, nm = k => { const e = INDEX.get(k); return full(e.f, e.v); };
   const rows = [...INDEX.keys()].filter(k => o.levels[k]).map(k => ('    "' + k + '": ' + o.levels[k] + ',').padEnd(34) + '// ' + nm(k));
   const grows = GOLD_ITEMS.filter(g => o.gold[g.k]).map(g => ('    "' + g.k + '": 1,').padEnd(34) + '// ' + goldName(g));
-  const prows = [...INDEX.keys()].filter(k => o.prog[k]).map(k => ('    "' + k + '": ' + o.prog[k] + ',').padEnd(34) + '// ' + nm(k) + ', poziom ' + o.prog[k]);
+  const prows = [...INDEX.keys()].filter(k => o.prog[k]).map(k => ('    "' + k + '": ' + o.prog[k] + ',').padEnd(34) + '// ' + nm(k) + (o.levels[k] === 5 ? ', opanowany, egzemplarz na poziomie ' : ', poziom ') + o.prog[k]);
   return '/* Kolekcja strony Duszkownik. Ten plik to stan, który widzi każdy, kto otworzy stronę.\n' +
     '   Aktualizacja: zmień statusy na stronie, kliknij „Kopiuj plik kolekcji” i wklej całość w miejsce tego pliku.\n' +
     '   levels: klucz sezon_duszek_wariant (m = mini-sezon Treasure Hunters, 4 = sezon 4, 3 = sezon 3); 1 = mam, 5 = opanowany, brak wpisu = nie mam.\n' +
-    '   gold: złote nagrody Treasure Hunt, które masz. prog: poziom posiadanego duszka, od 2 do 4. stats: liczniki skrzyń z gry. */\n' +
+    '   gold: złote nagrody Treasure Hunt, które masz. prog: poziom egzemplarza, posiadanego od 2 do 4, opanowanego od 1 do 4 (brak wpisu = 5).\n' +
+    '   stats: liczniki skrzyń z gry. */\n' +
     'window.KOLEKCJA = {\n  "updatedAt": "' + new Date(localAt || FILE.at || Date.now()).toISOString() + '",\n  "levels": {\n' + rows.join('\n') + '\n  },\n  "gold": {\n' + grows.join('\n') + '\n  },\n  "prog": {\n' + prows.join('\n') + '\n  },\n  "stats": ' + JSON.stringify(o.stats || {}) + '\n};\n';
 };
 const flash = (btn, text) => {
@@ -2534,7 +2552,8 @@ $('#mrew-top').addEventListener('click', e => {
   $('#h-mrew').focus({preventScroll:true});
 });
 
-/* Linki do kolekcji: stan zakodowany w adresie strony (#k=...&n=nazwa). Wersja 1: 3 bity na duszka, wersja 2: tylko niezerowe wpisy. */
+/* Linki do kolekcji: stan zakodowany w adresie strony (#k=...&n=nazwa). Wersja 1: 3 bity na duszka, wersja 2: tylko niezerowe wpisy.
+   Opanowany duszek ma w nich zawsze 5. Poziom egzemplarza opanowanego duszka poniżej 5 jest w osobnej części na końcu. */
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 const ORDER = [...INDEX.keys()];
 const encodeState = st => {
@@ -2547,7 +2566,12 @@ const encodeState = st => {
   GOLD_ITEMS.forEach(g => put(st.gold[g.k] ? 1 : 0, 1));
   /* Liczniki skrzyń, dopisane na końcu (starsze linki ich nie mają): bit obecności, potem przy każdej liczbie 5 bitów długości i sama liczba. */
   const sv = STAT_KEYS.map(k => (st.stats && st.stats[k]) || 0);
-  if (sv.some(Boolean)) { put(1, 1); sv.forEach(v => { let n = 0; while (v >> n) n++; put(n, 5); put(v, n); }); }
+  /* Poziomy egzemplarzy opanowanych duszków, dopisane za licznikami (starsze strony ich nie czytają i biorą 5. poziom):
+     bit obecności, 9 bitów liczby wpisów, potem przy każdym 9 bitów numeru duszka i 3 bity poziomu (1–4). Gdy ta część jest,
+     bit liczników stoi przed nią zawsze, także jako 0. */
+  const low = []; ORDER.forEach((k, i) => { const p = st.prog && st.prog[k]; if ((st.levels[k] || 0) >= 5 && p >= 1 && p <= 4) low.push([i, p]); });
+  if (sv.some(Boolean)) { put(1, 1); sv.forEach(v => { let n = 0; while (v >> n) n++; put(n, 5); put(v, n); }); } else if (low.length) put(0, 1);
+  if (low.length) { put(1, 1); put(low.length, 9); low.forEach(([i, p]) => { put(i, 9); put(p, 3); }); }
   while (bits.length % 24) bits.push(0);
   let out = '';
   for (let i = 0; i < bits.length; i += 6) { let v = 0; for (let j = 0; j < 6; j++) v = v << 1 | bits[i + j]; out += B64[v]; }
@@ -2567,6 +2591,7 @@ const decodeState = code => {
   else throw new Error('wersja');
   GOLD_ITEMS.forEach(g => { if (get(1)) st.gold[g.k] = 1; });
   if (get(1)) STAT_KEYS.forEach(k => { const n = get(5); st.stats[k] = n ? get(n) : 0; });
+  if (get(1)) { const n = get(9); for (let j = 0; j < n; j++) { const k = ORDER[get(9)], p = get(3); if (k && st.levels[k] === 5) st.prog[k] = p; } }
   return cleanState(st);
 };
 const linkFor = (st, name) => location.origin + location.pathname + '#k=' + encodeState(st) + (name ? '&n=' + encodeURIComponent(cut32(name)) : '');
@@ -3071,10 +3096,13 @@ const members = () => {
    możliwa liczba meczów, a liczy się w milisekundy.
    fair (tryb „Po równo”): ponad wszystkim liczy się, ile osób dostaje coś w tym meczu, a potem pierwszeństwo mają osoby,
    które w planie dostały dotąd najmniej. Kolejne podania do tej samej osoby wchodzą dopiero potem, według wag jak wyżej.
-   Poziom 5: według Fortnite Wiki duszek zachowuje poziom po upuszczeniu, a wyekstrahowany na 5. poziomie jest opanowany na stałe.
-   Opanowany duszek idzie więc na 5. poziomie i odbiorca od razu go opanowuje. Wiki nie podaje, na jakim poziomie wraca odzyskany
-   duszek, dlatego egzemplarz na 5. poziomie (five) przechodzi z rąk do rąk: dawca zostaje z opanowaniem, a dalej na 5. poziomie
-   podaje go już odbiorca. Wśród dawców tego samego duszka pierwszeństwo ma ten z egzemplarzem na 5. poziomie.
+   Poziom 5: według Fortnite Wiki duszek zachowuje poziom po upuszczeniu, a wyekstrahowany na 5. poziomie jest opanowany na stałe,
+   więc kto dostanie egzemplarz na 5. poziomie, od razu go opanowuje. Opanowanie nie znaczy jednak, że egzemplarz jest na 5. poziomie:
+   po śmierci albo wyjściu z meczu gra cofa założonego duszka do 1. poziomu, a opanowanie zostaje. Egzemplarz na 5. poziomie (five)
+   bierze się więc z poziomu egzemplarza w kolekcji (copyLv), a nie z samego opanowania. Wiki nie podaje, na jakim poziomie wraca
+   duszek oddany komuś i przywołany w lobby, dlatego egzemplarz na 5. poziomie przechodzi z rąk do rąk: dawca zostaje z opanowaniem,
+   a dalej na 5. poziomie podaje go już odbiorca. Wśród dawców tego samego duszka pierwszeństwo ma ten z egzemplarzem na 5. poziomie, a potem ten, kto go opanował
+   (odzyska go za pół ceny).
    goal 'mast' (tryb „Na 5. poziomie”): oddają tylko osoby z egzemplarzem na 5. poziomie, a dostają wszyscy, którzy duszka jeszcze
    nie opanowali (także ci, którzy go nie mają). Pierwszeństwo mają osoby bez duszka, potem te z najniższym poziomem.
    Plan zapisuje też najdłuższe czekanie (wait): ile meczów z rzędu ktoś nic nie dostaje, choć ktoś w drużynie mógłby mu coś dać. */
@@ -3087,7 +3115,7 @@ const tradePlan = (ps, fair, goal) => {
   const n = ps.length, matches = [], got = new Array(n).fill(0), wait = new Array(n).fill(0);
   let most = 0;
   const lv = ps.map(p => { const o = {}; keys.forEach(x => { o[x.k] = trLv(p.st, x.k); }); return o; });
-  const five = lv.map(o => { const t = {}; keys.forEach(x => { if (o[x.k] === 5) t[x.k] = 1; }); return t; });
+  const five = ps.map(p => { const t = {}; keys.forEach(x => { if (copyLv(p.st, x.k) === 5) t[x.k] = 1; }); return t; });
   const can = (g, k) => mast ? !!five[g][k] : lv[g][k] > 0;
   const wants = (r, k) => mast ? lv[r][k] < 5 : !lv[r][k];
   for (let round = 0; round < 400; round++) {
@@ -3104,7 +3132,7 @@ const tradePlan = (ps, fair, goal) => {
         if (r === g) continue;
         const c = [];
         keys.forEach(x => { if (can(g, x.k) && wants(r, x.k)) c.push({g, r, x, l5:!!five[g][x.k], m5:o[x.k] === 5, rl:lv[r][x.k], rel:!useful[r] && need[x.k] > 1,
-          w:1000 + (hold[x.k] === 1 ? 200 : 0) + need[x.k] * 30 + needR[r] * 20 + x.val + (mast ? (lv[r][x.k] ? (5 - lv[r][x.k]) * 5 : 30) : five[g][x.k] ? 3 : 0)}); });
+          w:1000 + (hold[x.k] === 1 ? 200 : 0) + need[x.k] * 30 + needR[r] * 20 + x.val + (mast ? (lv[r][x.k] ? (5 - lv[r][x.k]) * 5 : 30) : (five[g][x.k] ? 3 : 0) + (o[x.k] === 5 ? 1 : 0))}); });
         c.sort((a, b) => b.w - a.w || a.x.v.no - b.x.v.no);
         all.push(...c.slice(0, 2));
       }
@@ -3145,7 +3173,7 @@ const tradePlan = (ps, fair, goal) => {
 /* Tryby liczą się z tych samych kolekcji, więc pamięć trzyma wszystkie plany: drugi tryb podziału jest potrzebny do porównania liczby meczów. */
 let trMemo = {sig:'', plan:{}};
 const tradePlanMemo = (ps, fair, goal) => {
-  const sig = ps.map(p => p.id + ':' + MSF.map(f => f.vars.map(v => trLv(p.st, v.key)).join('')).join('')).join('|');
+  const sig = ps.map(p => p.id + ':' + MSF.map(f => f.vars.map(v => trLv(p.st, v.key) + '' + copyLv(p.st, v.key)).join('')).join('')).join('|');
   if (sig !== trMemo.sig) trMemo = {sig, plan:{}};
   const m = goal + (fair ? 'r' : 's');
   if (!trMemo.plan[m]) trMemo.plan[m] = tradePlan(ps, fair, goal);
@@ -3191,7 +3219,7 @@ const renderTrades = list => {
   const mast = trGoal === 'mast';
   $('#tr-goal').hidden = false;
   document.querySelectorAll('#tr-goal [data-trgoal]').forEach(b => b.setAttribute('aria-pressed', b.dataset.trgoal === trGoal));
-  $('#tr-goal-n').textContent = mast ? 'Opanowane duszki dla osób, które ich jeszcze nie opanowały, także tych, które ich nie mają. Duszek przychodzi na 5. poziomie, więc odbiorca opanuje go od razu po ekstrakcji.'
+  $('#tr-goal-n').textContent = mast ? 'Duszki na 5. poziomie dla osób, które ich jeszcze nie opanowały, także tych, które ich nie mają. Odbiorca opanuje duszka od razu po ekstrakcji. Oddaje tylko osoba, która ma go teraz na 5. poziomie. Opanowany duszek po śmierci w meczu wraca na 1. poziom: wtedy ustaw to w karcie duszka w albumie.'
     : 'Duszki, których ktoś nie ma, a ktoś inny ma. Duszka oddanego na 5. poziomie odbiorca od razu opanuje, a plan to zaznacza.';
   const ps = list.filter(m => trOn.has(m.id));
   const plan = ps.length >= 2 ? tradePlanMemo(ps, trFair, trGoal) : [];
@@ -3199,7 +3227,7 @@ const renderTrades = list => {
   trText = '';
   $('#tr-copy').hidden = !tot; $('#tr-mode').hidden = !tot; $('#tr-ppl').innerHTML = ''; $('#tr-plan').innerHTML = ''; $('#tr-plan2').innerHTML = ''; $('#tr-more').hidden = true;
   if (ps.length < 2) { $('#tr-sum').textContent = 'Zaznacz wyżej co najmniej dwie osoby, które grają razem.'; return; }
-  if (!tot) { $('#tr-sum').textContent = mast ? 'Nikt z zaznaczonych nie ma opanowanego duszka, którego ktoś inny jeszcze nie opanował, więc wymiany na 5. poziomie nic tu nie dadzą.' : 'Nikt z zaznaczonych nie ma duszka, którego brakowałoby komuś innemu, więc wymiany nic tu nie dadzą.'; return; }
+  if (!tot) { $('#tr-sum').textContent = mast ? 'Nikt z zaznaczonych nie ma na 5. poziomie duszka, którego ktoś inny jeszcze nie opanował, więc wymiany na 5. poziomie nic tu nie dadzą.' : 'Nikt z zaznaczonych nie ma duszka, którego brakowałoby komuś innemu, więc wymiany nic tu nie dadzą.'; return; }
   /* Tryb podziału: opis mówi, ile kosztuje wybrany tryb w porównaniu z drugim. */
   document.querySelectorAll('#tr-mode [data-trmode]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.trmode === 'fair') === trFair));
   const other = tradePlanMemo(ps, !trFair, trGoal), dm = plan.length - other.length;
@@ -3238,7 +3266,7 @@ const renderTrades = list => {
 const lvOf = (st, k) => { const l = st.levels[k] || 0; return l >= 5 ? 5 : l >= 1 ? 1 : 0; };
 const soloOf = (list, i) => {
   const out = [];
-  MSF.forEach(f => f.vars.forEach(v => { const l = lvOf(list[i].st, v.key); if (l && !list.some((m, j) => j !== i && lvOf(m.st, v.key))) out.push({f, v, lvl:l, val:trVal(f, v)}); }));
+  MSF.forEach(f => f.vars.forEach(v => { const l = lvOf(list[i].st, v.key); if (l && !list.some((m, j) => j !== i && lvOf(m.st, v.key))) out.push({f, v, lvl:l, c5:copyLv(list[i].st, v.key) === 5, val:trVal(f, v)}); }));
   return out.sort((a, b) => b.val - a.val || a.v.no - b.v.no);
 };
 const renderSolo = list => {
@@ -3277,7 +3305,7 @@ const renderSolo = list => {
   const plan = !rec.length ? [] : items.map(x => { const r = rec.reduce((b, j) => got[j] < got[b] || (got[j] === got[b] && own[j] < own[b]) ? j : b, rec[0]); got[r]++; return Object.assign({r}, x); });
   const line = (x, k) => '<li class="tr-m"><b>Mecz ' + (k + 1) + '</b><ul><li class="tr-t' + (p.id === 'me' || list[x.r].id === 'me' ? ' me' : '') + '">' + tile(x.f, x.v) +
     '<span><b>' + esc(p.name) + '</b><span aria-hidden="true"> → </span><span class="vh"> oddaje, </span><b>' + esc(list[x.r].name) + '</b><span class="vh"> odbiera</span>' +
-    '<small>' + noTag(x.v) + esc(full(x.f, x.v)) + ', ' + RAR[x.f.r].toLowerCase() + (x.lvl === 5 ? ', na 5. poziomie: od razu opanowany' : '') + '</small></span></li></ul></li>';
+    '<small>' + noTag(x.v) + esc(full(x.f, x.v)) + ', ' + RAR[x.f.r].toLowerCase() + (x.c5 ? ', na 5. poziomie: od razu opanowany' : '') + '</small></span></li></ul></li>';
   const SHOW = 4;
   $('#un-plan').innerHTML = plan.slice(0, SHOW).map(line).join('');
   if (plan.length > SHOW) {
@@ -3290,7 +3318,7 @@ const renderSolo = list => {
   $('#un-note').textContent = (inTr ? 'Odbierają osoby zaznaczone w planie wymian, bo grają razem. ' : rec.length > 3 ? 'Odbierają wszyscy pozostali, a mecz mieści 4 osoby. Jeśli gracie w mniejszym składzie, zaznacz go w planie wymian razem z tą osobą. ' : '') +
     'Każdy duszek idzie do osoby, która dostała dotąd najmniej. Odbiorca musi wyjść z meczu ekstrakcją, bo kto zginie, traci niesione duszki. W tych samych meczach reszta drużyny może się wymieniać według planu wyżej.' + (offNote ? ' ' + offNote : '');
   $('#un-copy').hidden = false;
-  unText = p.name + ': duszki, których nie ma nikt inny w drużynie (' + n + '). Plan rozdania, jeden duszek na mecz:\n' + plan.map((x, k) => 'Mecz ' + (k + 1) + ': ' + p.name + ' → ' + list[x.r].name + ': #' + x.v.no + ' ' + full(x.f, x.v) + (x.lvl === 5 ? ' (5. poziom)' : '')).join('\n');
+  unText = p.name + ': duszki, których nie ma nikt inny w drużynie (' + n + '). Plan rozdania, jeden duszek na mecz:\n' + plan.map((x, k) => 'Mecz ' + (k + 1) + ': ' + p.name + ' → ' + list[x.r].name + ': #' + x.v.no + ' ' + full(x.f, x.v) + (x.c5 ? ' (5. poziom)' : '')).join('\n');
 };
 const renderSquadTable = () => {
   const list = members(), cur = VIEW.who === 'friend' ? (VIEW.id ? 'f:' + VIEW.id : 'link') : VIEW.who;
@@ -4102,6 +4130,9 @@ const EPIC_VAR = {a:'b', base:'b', normal:'b', jeweled:'fortune', fortune:'fortu
 /* Kolejność jak w albumie: sezon, rodzina, wariant. */
 const EPIC_ORD = new Map([...INDEX.keys()].map((k, i) => [k, i]));
 const XP_AT = XP_STEPS.slice(0, 3).map((s, i) => XP_STEPS.slice(0, i + 1).reduce((a, b) => a + b, 0));
+/* Progi poziomów 2–5 dla egzemplarza opanowanego duszka. Opanowanie (ml) zostaje na stałe, a PD egzemplarza po śmierci w meczu
+   wracają do 1. poziomu, więc poziom egzemplarza wynika z PD. */
+const XP_CP = XP_STEPS.map((s, i) => XP_STEPS.slice(0, i + 1).reduce((a, b) => a + b, 0));
 const epicKey = (s, rid) => {
   const m = /^(.*?)(?:_Variat(?:ion|ed)?_|_Variant_)(.*)$/i.exec(rid), code = slug(m ? m[1] : rid), want = EPIC_VAR[m ? slug(m[2]) : 'a'];
   const bare = code.replace(/(.)sprite$/, '$1'), fk = s === SEASONS[0] ? EPIC_FAM[code] || code : EPIC_ALIAS[bare] || bare;
@@ -4121,28 +4152,30 @@ const epicPlan = (mods, quests, matches) => {
     const n = md.n || {}, mt = md.m || {};
     for (const rid of new Set(Object.keys(n).concat(Object.keys(mt)))) {
       if (rid === EPIC_DUST) { if (s === SEASONS[0]) dust = Number(n[rid]) || 0; continue; }
-      const meta = Array.isArray(mt[rid]) ? mt[rid] : [0, 0], mastered = meta[0] === 1;
+      const meta = Array.isArray(mt[rid]) ? mt[rid] : [0, 0], mastered = meta[0] === 1, xp = Number(meta[1]) || 0;
       if (!(Number(n[rid]) > 0 || mastered)) continue;
       const k = epicKey(s, rid);
       if (!k) { unk.push(s.short + ': ' + rid); continue; }
-      const to = mastered ? 5 : 1 + XP_AT.filter(x => (Number(meta[1]) || 0) >= x).length;
-      if ((got.get(k) || 0) < to) got.set(k, to);
+      const to = mastered ? 5 : 1 + XP_AT.filter(x => xp >= x).length, cp = mastered ? 1 + XP_CP.filter(x => xp >= x).length : 0, o = got.get(k);
+      if (!o || o.to < to) got.set(k, {to, cp}); else if (o.to === to && cp > o.cp) o.cp = cp;
     }
   }
   const now = k => lv(k) === 5 ? 5 : lv(k) === 1 ? (prog[k] || 1) : 0;
-  const add = [], mast = [], lvl = [], rem = [];
-  got.forEach((to, k) => {
-    const from = now(k);
-    if (from === to || (k[0] !== 'm' && to < from)) return;
-    (!from ? add : to === 5 ? mast : lvl).push({k, from, to});
+  /* Poziom egzemplarza liczy się tylko w mini-sezonie (w albumie i w wymianach). cpl: opanowane, którym zmienia się tylko on. */
+  const add = [], mast = [], lvl = [], cpl = [], rem = [];
+  got.forEach(({to, cp}, k) => {
+    const from = now(k), ms = k[0] === 'm';
+    if (from === to) { if (ms && to === 5 && cp !== (prog[k] || 5)) cpl.push({k, from:prog[k] || 5, to:cp, only:true}); return; }
+    if (!ms && to < from) return;
+    (!from ? add : to === 5 ? mast : lvl).push({k, from, to, cp:ms ? cp : 0});
   });
   if (seen.has(SEASONS[0])) MSF.forEach(f => f.vars.forEach(v => { if (lv(v.key) && !got.has(v.key)) rem.push({k:v.key, from:now(v.key), to:0}); }));
-  [add, mast, lvl].forEach(list => list.sort((x, y) => EPIC_ORD.get(x.k) - EPIC_ORD.get(y.k)));
+  [add, mast, lvl, cpl].forEach(list => list.sort((x, y) => EPIC_ORD.get(x.k) - EPIC_ORD.get(y.k)));
   /* Liczniki tylko rosną: większa liczba wpisana ręcznie (np. powyżej limitu gry) zostaje. */
   const ch = epicChests(quests), cur = statsOf(curState()), sts = [];
   if (ch) ['c', 'r', 's'].forEach(k => { const v = ch.n[k]; if (v && v > (cur[k] || 0)) sts.push({k, from:cur[k] || 0, to:v, cap:v >= EPIC_CAP[k]}); });
   if (matches > (cur.m || 0)) sts.push({k:'m', from:cur.m || 0, to:Math.min(STAT_MAX, Math.floor(matches))});
-  return {add, mast, lvl, rem, unk, dust, sts, ch, matches, ms:seen.has(SEASONS[0]), any:seen.size > 0, msUnk:unk.some(u => u.startsWith(SEASONS[0].short + ':'))};
+  return {add, mast, lvl, cpl, rem, unk, dust, sts, ch, matches, ms:seen.has(SEASONS[0]), any:seen.size > 0, msUnk:unk.some(u => u.startsWith(SEASONS[0].short + ':'))};
 };
 /* Liczniki z misji Treasure Hunt (w plikach gry „Delilah”). quest_s43_treasurehunt_count_NN liczy skrzynie (etapy do 1000),
    _rarity_NN rzadkie skrzynie, a _sprites_NN skrzynie duszków (obie do 100). _map_NN to kawałki mapy, bez licznika.
@@ -4174,6 +4207,8 @@ const epicChests = qs => {
   return {n, src, list:all};
 };
 const epicLv = n => n === 5 ? 'opanowany' : 'poziom ' + n;
+/* Dopisek przy opanowanym, którego egzemplarz jest poniżej 5. poziomu. */
+const epicCp = c => c.to === 5 && c.cp >= 1 && c.cp <= 4 ? ', egzemplarz na poziomie ' + c.cp : '';
 const epicNm = k => { const e = INDEX.get(k); return esc(full(e.f, e.v)) + (e.f.p === 'm' ? '' : ' <small>(' + esc(e.f.s.short.toLowerCase()) + ')</small>'); };
 const epicGrp = (cls, title, rows, li, extra) => !rows.length ? '' : '<div class="epic-grp ' + cls + '"><h3>' + title + ' <small>' + rows.length + '</small></h3><ul>' +
   rows.map(c => '<li><b>' + epicNm(c.k) + '</b>' + li(c) + '</li>').join('') + '</ul>' + (extra || '') + '</div>';
@@ -4192,11 +4227,13 @@ const epicRender = () => {
     '<p class="fine">Epic pisze, że kod wygasł albo jest nieprawidłowy? <button type="button" class="linkbtn" data-eretry="1">Weź nowy kod</button></p>' +
     (EPIC.ap === 'pass_through' ? '<p class="fine">Inne konto Epic? <button type="button" class="linkbtn" data-elogin="1">Zaloguj się od nowa</button></p>' : '');
   else if (EPIC.st === 'plan') {
-    const n = P.add.length + P.mast.length + P.lvl.length + P.rem.length + P.sts.length;
+    const n = P.add.length + P.mast.length + P.lvl.length + P.cpl.length + P.rem.length + P.sts.length;
     h = '<p class="card-note">Konto Epic: <b>' + esc(EPIC.name || 'bez nazwy') + '</b>. ' + (n ? 'Tak zmieni się kolekcja, gdy klikniesz „Zastosuj”.' : P.any ? 'Kolekcja na stronie zgadza się z kontem.' : 'Epic nie zwrócił żadnych duszków.') + '</p>' +
-      epicGrp('g-add', 'Nowe', P.add, c => c.to > 1 ? ', ' + epicLv(c.to) : '') +
-      epicGrp('g-mast', 'Opanowane', P.mast, () => '') +
-      epicGrp('g-lvl', 'Inny poziom', P.lvl, c => ': ' + epicLv(c.from) + ' → ' + epicLv(c.to)) +
+      epicGrp('g-add', 'Nowe', P.add, c => c.to > 1 ? ', ' + epicLv(c.to) + epicCp(c) : '') +
+      epicGrp('g-mast', 'Opanowane', P.mast, epicCp) +
+      epicGrp('g-lvl', 'Inny poziom', P.lvl, c => ': ' + epicLv(c.from) + ' → ' + epicLv(c.to) + epicCp(c)) +
+      epicGrp('g-cp', 'Opanowane, inny poziom egzemplarza', P.cpl, c => ': ' + c.from + ' → ' + c.to,
+        '<p class="fine">Opanowanie zostaje, ale po śmierci albo wyjściu z meczu duszek wraca na 1. poziom. Na 5. poziomie oddasz tylko egzemplarz na 5. poziomie.</p>') +
       epicGrp('g-rem', 'Nie ma ich na koncie Epic', P.rem, () => '', '<label class="chk"><input type="checkbox" id="epic-rm"' + (P.msUnk ? '' : ' checked') + '><span>Odznacz je w kolekcji' + (P.msUnk ? ' (część może być wśród nierozpoznanych niżej)' : '') + '</span></label>') +
       (!P.sts.length ? '' : '<div class="epic-grp g-st"><h3>Statystyki skrzyń <small>' + P.sts.length + '</small></h3><ul>' + P.sts.map(c => '<li><b>' + EPIC_STN[c.k] + '</b>: ' + num(c.from) + ' → ' + num(c.to) +
         (c.cap ? ' <small>(tu gra przestaje liczyć, dalsze dopisuj ręcznie)</small>' : '') + '</li>').join('') + '</ul></div>') +
@@ -4318,20 +4355,21 @@ const epicApply = () => {
   if (EPIC.st !== 'plan' || !epicOk()) return;
   const P = epicPlan(EPIC.mods, EPIC.quests, EPIC.matches), rm = !!($('#epic-rm') && $('#epic-rm').checked);
   const put = c => {
-    if (!c.to) { delete levels[c.k]; delete prog[c.k]; }
-    else if (c.to === 5) { levels[c.k] = 5; delete prog[c.k]; }
+    if (c.only) { if (c.to >= 1 && c.to <= 4) prog[c.k] = c.to; else delete prog[c.k]; }
+    else if (!c.to) { delete levels[c.k]; delete prog[c.k]; }
+    else if (c.to === 5) { levels[c.k] = 5; if (c.cp >= 1 && c.cp <= 4) prog[c.k] = c.cp; else delete prog[c.k]; }
     else { levels[c.k] = 1; if (c.to > 1) prog[c.k] = c.to; else delete prog[c.k]; }
   };
-  P.add.forEach(put); P.mast.forEach(put); P.lvl.forEach(put);
+  P.add.forEach(put); P.mast.forEach(put); P.lvl.forEach(put); P.cpl.forEach(put);
   if (rm) P.rem.forEach(put);
   const cs = curState();
   if (P.sts.length) { if (!cs.stats) cs.stats = {}; P.sts.forEach(c => { cs.stats[c.k] = c.to; }); }
-  const n = P.add.length + P.mast.length + P.lvl.length + (rm ? P.rem.length : 0) + P.sts.length;
+  const n = P.add.length + P.mast.length + P.lvl.length + P.cpl.length + (rm ? P.rem.length : 0) + P.sts.length;
   if (n) { render(); renderStatsIn(); renderSummary(); persist(); }
-  let own = 0, mst = 0, tot = 0;
-  MSF.forEach(f => f.vars.forEach(v => { const l = lv(v.key); tot++; if (l) own++; if (l === 5) mst++; }));
+  let own = 0, mst = 0, tot = 0, m5 = 0;
+  MSF.forEach(f => f.vars.forEach(v => { const l = lv(v.key); tot++; if (l) own++; if (l === 5) { mst++; if (!prog[v.key]) m5++; } }));
   EPIC.done = (n ? 'Gotowe: ' + n + ' ' + plural(n, 'zmiana', 'zmiany', 'zmian') + '.' : 'Nic się nie zmieniło.') +
-    ' W mini-sezonie masz teraz ' + own + ' z ' + tot + ' duszków, ' + mst + ' ' + plural(mst, 'opanowany', 'opanowane', 'opanowanych') + '.' +
+    ' W mini-sezonie masz teraz ' + own + ' z ' + tot + ' duszków, ' + mst + ' ' + plural(mst, 'opanowany', 'opanowane', 'opanowanych') + (mst ? ', z nich na 5. poziomie: ' + m5 : '') + '.' +
     (P.sts.length ? ' Liczniki skrzyń: zwykłe ' + num(cs.stats.c || 0) + ', rzadkie ' + num(cs.stats.r || 0) + ', duszków ' + num(cs.stats.s || 0) + (cs.stats.m ? ', mecze ' + num(cs.stats.m) : '') + '.' : '');
   EPIC.dump = EPIC.quests || EPIC.qx ? epicDump() : '';
   EPIC.st = 'done'; EPIC.mods = null; EPIC.quests = null; EPIC.qx = null; EPIC.diag = null; EPIC.matches = null;
