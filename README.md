@@ -6,6 +6,10 @@ Strona: **https://fortnite.pierdolnik.xyz/**
 
 Jest statyczna i działa z GitHub Pages bez budowania. Adres ustawia plik `CNAME`.
 
+## Język nazw
+
+Przełącznik PL/EN w pasku u góry zmienia nazwy duszków i wariantów. PL pokazuje nazwy z polskiej wersji gry (Półskórek, Papluga, Syren, warianty Fortuny, przeklęty i złoty), wzięte z polskich tekstów gry, które Epic Games udostępnia publicznie. EN pokazuje nazwy angielskie. Duszki z archiwum mają po polsku pełne nazwy z gry („Duszek Przygody”, „Batduszek”). Warianty z archiwum, których polskich nazw gra nie podaje (np. Galaxy, Quack), zostają po angielsku. Szukanie w albumie działa po obu nazwach, z polskimi znakami i bez. Wybór zostaje w przeglądarce, a domyślnie strona bierze język przeglądarki. Klucze w zapisanych kolekcjach i linkach się nie zmieniają, więc stare linki działają w obu językach.
+
 ## Twoja kolekcja
 
 Strona nie pokazuje niczyjej kolekcji. Każdy odwiedzający zaznacza swoje duszki, złote nagrody i poziomy: kliknięcie kółka w rogu karty zmienia status duszka (brak, mam, opanowany). Każdy duszek ma numer z kolekcji w grze (#1–#59, w rodzinie kolejno bazowy, Fortune, Cursed i Gold). Album domyślnie idzie po tych numerach i da się w nim szukać po numerze. Kolekcja zapisuje się w przeglądarce, a po zalogowaniu przez Discord na koncie. Duszki można też pobrać z konta Fortnite (niżej).

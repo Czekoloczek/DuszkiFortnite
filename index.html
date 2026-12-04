@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* Język przed pierwszym rysowaniem strony, żeby nie mignęła druga wersja. Domyślnie język przeglądarki. */(function(){var l;try{l=localStorage.getItem('duszki-jezyk')}catch(e){}document.documentElement.setAttribute('data-lang',l==='pl'||l==='en'?l:/^pl\b/i.test(navigator.language||'')?'pl':'en')})();</script>
 <title>Duszkownik: album duszków z Fortnite</title>
 <meta name="description" content="Duszkownik: album duszków z Fortnite z mini-sezonu Treasure Hunters. Twoja kolekcja, szanse na drop z plików gry, plan łowów, mapa wyspy, złote dropy z Treasure Hunt, statystyki skrzyń, kalkulator opanowania i porównanie z drużyną.">
 <meta name="theme-color" content="#191e21">
@@ -548,6 +549,14 @@ main section[id]{scroll-margin-top:64px}
 .top-who select:hover{box-shadow:inset 0 0 0 1px var(--overlay)}
 .top-who.other select{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--mythic) 65%,var(--surface1))}
 .top-who.other svg{stroke:var(--mythic)}
+/* Język: PL i EN w pasku. Treść tylko dla jednego języka ma klasę only-pl albo only-en. */
+.lang{flex:none;display:flex;padding:2px;border-radius:99px;box-shadow:inset 0 0 0 1px var(--surface1)}
+.lang button{font:700 12px var(--body);letter-spacing:.05em;line-height:1;color:var(--subtext);background:none;border:0;border-radius:99px;padding:7px 8px;cursor:pointer}
+.lang button:hover{color:var(--text)}
+html[data-lang="pl"] .lang [data-lang="pl"],html[data-lang="en"] .lang [data-lang="en"]{background:var(--text);color:var(--crust)}
+html[data-lang="en"] .only-pl,html[data-lang="pl"] .only-en,html:not([data-lang]) .only-en{display:none!important}
+/* Na telefonie pasek jest ciasny: widać tylko drugi język, a kliknięcie przełącza na niego. */
+@media (max-width:520px){html[data-lang="pl"] .lang [data-lang="pl"],html[data-lang="en"] .lang [data-lang="en"]{display:none} .lang button{padding:7px 9px}}
 @media (max-width:720px){.top-who select{max-width:31vw;padding:8px 6px 8px 31px} .top-who svg{left:9px}}
 .toc-in::-webkit-scrollbar{display:none}
 .toc a{flex:none;padding:7px 14px;border-radius:99px;color:var(--subtext);font-weight:600;font-size:14px;text-decoration:none}
@@ -795,6 +804,7 @@ main section[id]{scroll-margin-top:64px}
   <div class="top-act">
     <div class="top-who" id="top-who" hidden><svg aria-hidden="true"><use href="#i-ppl"/></svg><select id="who-top" aria-label="Kolekcja" title="Czyją kolekcję widzisz"></select></div>
     <button type="button" class="btn top-epic" id="epic-go" data-epic="1" aria-label="Pobierz z Fortnite" title="Pobierz swoją kolekcję z konta Fortnite" hidden><svg aria-hidden="true"><use href="#i-dl"/></svg><span>Pobierz z Fortnite</span></button>
+    <div class="lang" role="group" aria-label="Język nazw duszków / Language"><button type="button" data-lang="pl" lang="pl" title="Polskie nazwy duszków, jak w polskiej wersji gry">PL</button><button type="button" data-lang="en" lang="en" title="English sprite names, as in the English version of the game">EN</button></div>
     <div class="acct" id="acct" hidden></div>
   </div>
 </div></div>
@@ -839,7 +849,8 @@ main section[id]{scroll-margin-top:64px}
     <div class="odds" id="odds"></div>
     <div class="routes" id="routes"></div>
   </div>
-  <p class="fine">Liczone z wag Royal Arena dla wersji 43.11 i pokazanej kolekcji. Rachunek pomija Squiplasha, Sir Oscara, Mini Miku i Zee, bo nie ma ich w odczytanych pulach, oraz podbicie wariantów w Złotym Tygodniu, którego wartości Epic nie podał.</p>
+  <p class="only-pl fine">Liczone z wag Royal Arena dla wersji 43.11 i pokazanej kolekcji. Rachunek pomija Pluskotka, Sir Oscara Drugiego, Mini Miku i Zee, bo nie ma ich w odczytanych pulach, oraz podbicie wariantów w Złotym Tygodniu, którego wartości Epic nie podał.</p>
+  <p class="only-en fine">Liczone z wag Royal Arena dla wersji 43.11 i pokazanej kolekcji. Rachunek pomija Squiplasha, Sir Oscara, Mini Miku i Zee, bo nie ma ich w odczytanych pulach, oraz podbicie wariantów w Złotym Tygodniu, którego wartości Epic nie podał.</p>
 </section>
 
 <section id="mapa" class="live" aria-labelledby="h-mapa">
@@ -915,7 +926,8 @@ main section[id]{scroll-margin-top:64px}
     <div class="panel">
       <h3>Skąd brać złote duszki</h3>
       <ul class="rules">
-        <li><b>Zakopana skrzynia Gold.</b> Mapę Skarbu Duszka daje zerwany list gończy. Skrzynia w wersji Gold zawsze daje złoty wariant, najczęściej epickiego duszka: każdy ma 14,5% udziału.</li>
+        <li class="only-pl"><b>Zakopana skrzynia ze złotym wariantem.</b> Mapę Skarbu Duszka daje zerwany list gończy. Skrzynia w złotej wersji zawsze daje złoty wariant, najczęściej epickiego duszka: każdy ma 14,5% udziału.</li>
+        <li class="only-en"><b>Zakopana skrzynia Gold.</b> Mapę Skarbu Duszka daje zerwany list gończy. Skrzynia w wersji Gold zawsze daje złoty wariant, najczęściej epickiego duszka: każdy ma 14,5% udziału.</li>
         <li><b>Boss Privateer Oscar</b> na statku The Tiger's Eye może upuścić złotego Sir Oscara.</li>
         <li><b>Złoty Tydzień</b> do 5 grudnia, 15:00, zwiększa szansę na wszystkie warianty.</li>
         <li><b>Złote Treasure Hours</b> były 28 listopada. Dla ostatnich Treasure Hours 5 grudnia Epic zapowiedział podbicie tylko Pirate Shop Access, złotych strojów i aut, o duszkach nic nie napisał.</li>
@@ -1074,7 +1086,8 @@ main section[id]{scroll-margin-top:64px}
   <h2 id="h-how">Skąd biorą się duszki</h2>
   <div class="key">
     <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-chest"/></svg><div><h3>Skrzynia duszków</h3><p>Zawsze daje jednego duszka. W Złotym Tygodniu jest ich na wyspie więcej. Szansa na konkretnego duszka jest w jego karcie.</p></div></div>
-    <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-map"/></svg><div><h3>List gończy, mapa, zakopana skrzynia</h3><p>Zerwany list gończy daje Mapę Skarbu Duszka. Skrzynię wykopujesz kilofem przy czerwonym krzyżu. Bywa w wersji Fortune, Cursed albo Gold i wtedy gwarantuje ten wariant. Jak często trafia się który typ, nie wiadomo.</p></div></div>
+    <div class="only-pl"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-map"/></svg><div><h3>List gończy, mapa, zakopana skrzynia</h3><p>Zerwany list gończy daje Mapę Skarbu Duszka. Skrzynię wykopujesz kilofem przy czerwonym krzyżu. Bywa w wersji Fortuny, przeklętej albo złotej i wtedy gwarantuje ten wariant. Jak często trafia się który typ, nie wiadomo.</p></div></div>
+    <div class="only-en"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-map"/></svg><div><h3>List gończy, mapa, zakopana skrzynia</h3><p>Zerwany list gończy daje Mapę Skarbu Duszka. Skrzynię wykopujesz kilofem przy czerwonym krzyżu. Bywa w wersji Fortune, Cursed albo Gold i wtedy gwarantuje ten wariant. Jak często trafia się który typ, nie wiadomo.</p></div></div>
     <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-box"/></svg><div><h3>Zwykła i rzadka skrzynia</h3><p>Duszek wypada czasem, obok zwykłego łupu. Szansy na jedną skrzynię nikt nie opublikował. Znany jest tylko udział każdego duszka wśród tych, które wypadły.</p></div></div>
     <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-crown"/></svg><div><h3>Boss kapitan</h3><p>A$AP Rocky, Lil Uzi Vert, Buggy i Privateer Oscar mogą upuścić swojego duszka. Szansy nie opublikowano, wiki opisuje to jako szansę, bez gwarancji.</p></div></div>
     <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-pin"/></svg><div><h3>Lucky Locator</h3><p>Gizmo, które tworzy i oznacza zakopaną skrzynię z duszkiem, którego brakuje Ci w kolekcji, zaczynając od najniższej rzadkości. Działa tylko w bezpiecznej strefie i przed 6. fazą burzy, skrzynia pojawia się 80–300 m od Ciebie.</p></div></div>
@@ -1093,13 +1106,18 @@ main section[id]{scroll-margin-top:64px}
     <div>
       <h3>Czego nie udało się potwierdzić</h3>
       <ul>
-        <li><b>Koszt bazowych Halfpeel'd, Re-Pete i Barry O'Fish.</b> Strony tych duszków na Fortnite Wiki podają 1&nbsp;250, tabela zbiorcza tej samej wiki 100. W sezonach 3 i 4 trzy duszki startowe kosztowały 100, więc 100 jest możliwe. Masz Halfpeel'd i Barry'ego, cena jest widoczna w lobby.</li>
-        <li><b>Squiplash, Sir Oscar the Second, Mini Miku i Zee.</b> Wiki wymienia skrzynie, rzadkie skrzynie i skrzynie duszków, ale Royal Arena nie znalazło ich w żadnej odczytanej puli, więc wag nie ma.</li>
-        <li><b>Złoty Tydzień.</b> Podbija szansę na warianty o nieujawnioną wartość. Wagi na kartach tego raczej nie zawierają: dla Halfpeel'd są identyczne jak w odczycie z 13 listopada.</li>
-        <li><b>Koszt opanowanych wariantów mitycznych.</b> Połowa z 2&nbsp;400 to 1&nbsp;200 i tyle podaje wiki dla sezonu 4. Strony Plundarrgha i Mini Miku podają 1&nbsp;250.</li>
+        <li class="only-pl"><b>Koszt bazowych Półskórka, Paplugi i Ry'Beczki.</b> Strony tych duszków na Fortnite Wiki podają 1&nbsp;250, tabela zbiorcza tej samej wiki 100. W sezonach 3 i 4 trzy duszki startowe kosztowały 100, więc 100 jest możliwe. Masz Półskórka i Ry'Beczkę, cena jest widoczna w lobby.</li>
+        <li class="only-en"><b>Koszt bazowych Halfpeel'd, Re-Pete i Barry O'Fish.</b> Strony tych duszków na Fortnite Wiki podają 1&nbsp;250, tabela zbiorcza tej samej wiki 100. W sezonach 3 i 4 trzy duszki startowe kosztowały 100, więc 100 jest możliwe. Masz Halfpeel'd i Barry'ego, cena jest widoczna w lobby.</li>
+        <li class="only-pl"><b>Pluskotek, Sir Oscar Drugi, Mini Miku i Zee.</b> Wiki wymienia skrzynie, rzadkie skrzynie i skrzynie duszków, ale Royal Arena nie znalazło ich w żadnej odczytanej puli, więc wag nie ma.</li>
+        <li class="only-en"><b>Squiplash, Sir Oscar the Second, Mini Miku i Zee.</b> Wiki wymienia skrzynie, rzadkie skrzynie i skrzynie duszków, ale Royal Arena nie znalazło ich w żadnej odczytanej puli, więc wag nie ma.</li>
+        <li class="only-pl"><b>Złoty Tydzień.</b> Podbija szansę na warianty o nieujawnioną wartość. Wagi na kartach tego raczej nie zawierają: dla Półskórka są identyczne jak w odczycie z 13 listopada.</li>
+        <li class="only-en"><b>Złoty Tydzień.</b> Podbija szansę na warianty o nieujawnioną wartość. Wagi na kartach tego raczej nie zawierają: dla Halfpeel'd są identyczne jak w odczycie z 13 listopada.</li>
+        <li class="only-pl"><b>Koszt opanowanych wariantów mitycznych.</b> Połowa z 2&nbsp;400 to 1&nbsp;200 i tyle podaje wiki dla sezonu 4. Strony Plądrucha i Mini Miku podają 1&nbsp;250.</li>
+        <li class="only-en"><b>Koszt opanowanych wariantów mitycznych.</b> Połowa z 2&nbsp;400 to 1&nbsp;200 i tyle podaje wiki dla sezonu 4. Strony Plundarrgha i Mini Miku podają 1&nbsp;250.</li>
         <li><b>Koszt Sir Oscara.</b> Jego strona podaje 1&nbsp;750, co zgadza się z rzadkością. Tabela zbiorcza wiki podaje 2&nbsp;000.</li>
         <li><b>Cap'n Hatsune Miku.</b> Wiki opisuje darmową usługę „Buy Mini Miku” we Friendship Villa, ale strona duszka wymienia ją tylko dla 15 listopada, a gracze piszą, że nie zawsze jest dostępna.</li>
-        <li><b>Pule „pity” i efektu Cursed.</b> Wagi są w plikach, ale nikt nie opisał, kiedy gra z nich losuje.</li>
+        <li class="only-pl"><b>Pule „pity” i efektu przeklętego wariantu.</b> Wagi są w plikach, ale nikt nie opisał, kiedy gra z nich losuje.</li>
+        <li class="only-en"><b>Pule „pity” i efektu Cursed.</b> Wagi są w plikach, ale nikt nie opisał, kiedy gra z nich losuje.</li>
         <li class="live"><b>Złoty Tydzień w ostatnich Treasure Hours.</b> Epic liczy 20 razy częstsze złote stroje jako 10 razy z Treasure Hours i 2 razy ze Złotego Tygodnia. Wiki kończy jednak Złoty Tydzień 5 grudnia o 15:00, przed tymi Treasure Hours. Możliwe, że podbicie złotych strojów ze Złotego Tygodnia trwa do finału. Strona podaje 20 razy, jak Epic.</li>
         <li><b>Mapa.</b> Położenia z mapy fortnite.gg są przeliczone na obraz wyspy z fortnite-api.com, więc mogą być przesunięte o kilkadziesiąt metrów. Kropka oznacza miejsce, w którym coś może się pojawić. Jak często się tam pojawia, tego żadne źródło nie podaje.</li>
         <li class="live"><b>Skarbce.</b> Poradniki z 5 listopada podają w skarbcu 3 albo 4 rzadkie skrzynie.</li>
@@ -1110,11 +1128,13 @@ main section[id]{scroll-margin-top:64px}
     <div>
       <h3>Skąd są dane</h3>
       <ul>
-        <li><a href="https://royal-arena.net/sprites">Royal Arena</a>: wagi pul z plików gry 43.11 z poprawką Epica, aktualizacja 28 listopada. Wygląd Fortune nazywa się tam Jeweled, Gold to LiquidGold. Epic sam szans nie publikuje.</li>
+        <li class="only-pl"><a href="https://royal-arena.net/sprites">Royal Arena</a>: wagi pul z plików gry 43.11 z poprawką Epica, aktualizacja 28 listopada. Wariant Fortuny nazywa się tam Jeweled, a złoty LiquidGold. Epic sam szans nie publikuje.</li>
+        <li class="only-en"><a href="https://royal-arena.net/sprites">Royal Arena</a>: wagi pul z plików gry 43.11 z poprawką Epica, aktualizacja 28 listopada. Wygląd Fortune nazywa się tam Jeweled, Gold to LiquidGold. Epic sam szans nie publikuje.</li>
         <li><a href="https://fortnite.weirdgloop.org/w/Sprites">Fortnite Wiki, Sprites</a> i strony poszczególnych duszków: grafiki, numery z kolekcji w grze, koszty przywołania, źródła, daty, PD i poziomy. Grafiki duszków należą do Epic Games.</li>
         <li><a href="https://fortnite.weirdgloop.org/w/Treasure_Hunters_Weeks">Fortnite Wiki, Treasure Hunters Weeks</a>: bossowie, Złoty Tydzień, godziny finału (wiki podaje samo wydarzenie na 19:20–20:00, serwisy powołujące się na Epica na 20:00 z przedpokazem od 19:20). <a href="https://fortnite.weirdgloop.org/w/Lucky_Locator">Lucky Locator</a>: zasady gizma.</li>
         <li><a href="https://gamerant.com/fortnite-things-to-do-before-treasure-hunters-mini-season-ends-and-chapter-8-starts/">Game Rant</a>: zniknięcie duszków 5 grudnia. <a href="https://gamerant.com/fortnite-treasure-hunters-all-bot-lobby-sprites/">Game Rant o lobby z botami</a>: wypadają tam tylko bazowe duszki rzadkie i epickie.</li>
-        <li><a href="https://spritewiki.com/sprites/halfpeeld/">SpriteWiki</a>: czerwony klejnot na zakopanej skrzyni to Fortune, grafitowy to Cursed.</li>
+        <li class="only-pl"><a href="https://spritewiki.com/sprites/halfpeeld/">SpriteWiki</a>: czerwony klejnot na zakopanej skrzyni oznacza wariant Fortuny, grafitowy przeklęty.</li>
+        <li class="only-en"><a href="https://spritewiki.com/sprites/halfpeeld/">SpriteWiki</a>: czerwony klejnot na zakopanej skrzyni to Fortune, grafitowy to Cursed.</li>
         <li><a href="https://fortnite.weirdgloop.org/w/Treasure_Hunt">Fortnite Wiki, Treasure Hunt</a>: szanse na nagrody ze skrzyń według Epic Games, nagrody tygodni i zasady. <a href="https://fortnite.weirdgloop.org/w/Power_Hours">Power Hours</a>: Treasure Hours. Plan 5 grudnia: Treasure Hunters Weeks.</li>
         <li>Zapowiedź Epic Games „Final Treasure Hours This Saturday”: godziny ostatnich Treasure Hours (11:20–13:20 czasu wschodniego USA, czyli 17:20–19:20 w Polsce) i ich podbicia.</li>
         <li><a href="https://fortnite.gg/map">Mapa fortnite.gg</a> (wersja 43.11): bossowie, skarbce, punkty ekstrakcji, postacie, skrzynie i pozostałe warstwy mapy. <a href="https://fortnite-api.com/">fortnite-api.com</a>: obraz wyspy i współrzędne lokacji. Punkty orientacyjne z <a href="https://fortnite.weirdgloop.org/w/Crossbones_Isle/Maps">interaktywnej mapy Fortnite Wiki</a> (wersja 43.00), opisy lokacji z ich stron na wiki.</li>
@@ -1188,6 +1208,13 @@ const pct1 = n => (n >= 99.95 ? '100' : n.toFixed(n < 1 ? 2 : 1).replace('.', ',
 const num = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const oneIn = p => 'średnio 1 na ' + num(Math.round(100 / p));
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+/* Szukanie bez polskich znaków: „polskorek” znajduje Półskórka. */
+const fold = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/[^a-z0-9]/g, '');
+/* Język nazw: pl albo en. Ustawia go skrypt w <head> (zapisany wybór albo język przeglądarki), zmienia przełącznik w pasku. */
+const LS_LANG = 'duszki-jezyk';
+let LANG = document.documentElement.dataset.lang === 'en' ? 'en' : 'pl';
+/* Tekst w dwóch wersjach {pl, en}. Zwykły napis jest taki sam w obu. */
+const tx = s => s && typeof s === 'object' ? (s[LANG] || s.pl) : s;
 /* Nazwy przycinane po znakach, nie po połówkach emoji. */
 const cut32 = s => Array.from(String(s || '')).slice(0, 32).join('');
 /* Nick do dodawania po nicku: nazwa w drużynie bez zbędnych spacji, małymi literami. Tak samo liczy go zapis, wyszukiwanie i migracja serwera. */
@@ -1210,14 +1237,23 @@ const TIER = {
               pity:{f:2.105,c:1.053}, fx:{f:0.2169,c:0.1085}}
 };
 const RAR = {rare:'Rzadki', epic:'Epicki', legendary:'Legendarny', mythic:'Mityczny'};
+/* Warianty: [nazwa angielska, rodzaj, nazwa w polskiej wersji gry]. Polskie są tam, gdzie podaje je gra (teksty Epic Games):
+   Duszki Fortuny, Przeklęte Duszki, złote, żelkowe. Pozostałe warianty z archiwum zostają po angielsku. */
 const VAR = {
-  m:{b:['Bazowy','base'], f:['Fortune','fortune'], c:['Cursed','cursed'], g:['Gold','gold']},
-  4:{b:['Bazowy','base'], g:['Gold','gold'], k:['Cheat Master','other'], l:['Loot Hacker','other'], r:['Bounty Hunter','other'], t:['Trick or Treat','other'], q:['Quack','other']},
-  3:{b:['Bazowy','base'], u:['Cube','other'], g:['Gold','gold'], q:['Quack','other'], c:['Gummy','other'], x:['Galaxy','other'], m:['Gem','other'], h:['Holofoil','other']}
+  m:{b:['Base','base','Bazowy'], f:['Fortune','fortune','Fortuny'], c:['Cursed','cursed','Przeklęty'], g:['Gold','gold','Złoty']},
+  4:{b:['Base','base','Bazowy'], g:['Gold','gold','Złoty'], k:['Cheat Master','other'], l:['Loot Hacker','other'], r:['Bounty Hunter','other'], t:['Trick or Treat','other'], q:['Quack','other']},
+  3:{b:['Base','base','Bazowy'], u:['Cube','other'], g:['Gold','gold','Złoty'], q:['Quack','other'], c:['Gummy','other','Żelkowy'], x:['Galaxy','other'], m:['Gem','other'], h:['Holofoil','other']}
 };
-const FX = {f:'Wariant Fortune dodatkowo pokazuje pobliskie skrzynie.', c:'Wariant Cursed dodatkowo zwiększa szansę na rzadkie warianty duszków, ale woda zadaje obrażenia.', g:'Wariant Gold dodatkowo daje potrójny bonus PD za eliminacje.'};
+const FX = {
+  f:{pl:'Wariant Fortuny dodatkowo pokazuje pobliskie skrzynie.', en:'Wariant Fortune dodatkowo pokazuje pobliskie skrzynie.'},
+  c:{pl:'Wariant przeklęty dodatkowo zwiększa szansę na rzadkie warianty duszków, ale woda zadaje obrażenia.', en:'Wariant Cursed dodatkowo zwiększa szansę na rzadkie warianty duszków, ale woda zadaje obrażenia.'},
+  g:{pl:'Wariant złoty dodatkowo daje potrójny bonus PD za eliminacje.', en:'Wariant Gold dodatkowo daje potrójny bonus PD za eliminacje.'}
+};
 const CH = 'Skrzynie i rzadkie skrzynie', SC = 'Skrzynie duszków';
-const NOPOOL = 'Royal Arena nie ma go w żadnej odczytanej puli, dlatego brak wag. Gdy już wypadnie, wygląd losuje się tak: bazowy 93,814%, Fortune 3,093%, Cursed 3,093%, Gold 0%. Skąd bierze się wersja Gold, dane nie mówią.';
+const NOPOOL = {
+  pl:'Royal Arena nie ma go w żadnej odczytanej puli, dlatego brak wag. Gdy już wypadnie, wariant losuje się tak: bazowy 93,814%, Fortuny 3,093%, przeklęty 3,093%, złoty 0%. Skąd bierze się wersja złota, dane nie mówią.',
+  en:'Royal Arena nie ma go w żadnej odczytanej puli, dlatego brak wag. Gdy już wypadnie, wygląd losuje się tak: bazowy 93,814%, Fortune 3,093%, Cursed 3,093%, Gold 0%. Skąd bierze się wersja Gold, dane nie mówią.'
+};
 
 /* no: numer w kolekcji Łowców skarbów w grze, pierwszego wariantu rodziny (Fortnite Wiki, lista duszków). Kolejne warianty mają
    kolejne numery, jak w grze: bazowy, Fortune, Cursed, Gold. Kolejności tej listy nie wolno zmieniać: od niej zależą linki #k=
@@ -1256,7 +1292,7 @@ const MS = [
    src:[CH,SC,'Boss Buggy'], notes:['Istnieje tylko wersja bazowa.', "Boss Buggy w Buggy's Beachhead (od 12 listopada) ma szansę go upuścić. Jeśli nie, wypada losowy duszek.", 'Nie ma go w puli „pity” ani w skrzyniach wariantów.']},
   {n:"Lil' Flacko", no:37, r:'legendary', gg:305, w:"Lil%27_Flacko", v:'bfcg', pool:'std',
    ab:'Przy lądowaniu wywołuje małą falę uderzeniową, która odrzuca wrogów. Siła odrzutu rośnie z poziomem.',
-   src:[CH,SC,'Boss A$AP Rocky'], notes:['Boss A$AP Rocky w lokacji The $.$. Rocky (od 1 listopada) ma szansę upuścić wersję bazową, Fortune albo Cursed.', 'Opis w plikach 43.11 dodaje, że duszek znosi też obrażenia od upadku. Wiki i fortnite.gg tego nie podają.']},
+   src:[CH,SC,'Boss A$AP Rocky'], notes:[{pl:'Boss A$AP Rocky w lokacji The $.$. Rocky (od 1 listopada) ma szansę upuścić wersję bazową, Fortuny albo przeklętą.', en:'Boss A$AP Rocky w lokacji The $.$. Rocky (od 1 listopada) ma szansę upuścić wersję bazową, Fortune albo Cursed.'}, 'Opis w plikach 43.11 dodaje, że duszek znosi też obrażenia od upadku. Wiki i fortnite.gg tego nie podają.']},
   {n:"Lil' Uzi Vert Jr.", no:41, r:'legendary', gg:308, w:"Lil%27_Uzi_Vert_Jr.", v:'bfcg', pool:'std',
    ab:'Przy odnawianiu tarczy wywołuje efekt Chug Splash. Czas odnowienia maleje z poziomem.',
    src:[CH,SC,'Boss Lil Uzi Vert'], notes:["W puli od 8 listopada. Boss Lil Uzi Vert w Lil' Uzi's Stronghold ma szansę go upuścić."]},
@@ -1265,10 +1301,10 @@ const MS = [
    src:[CH,SC,'Boss Privateer Oscar'], notes:["W grze od 22 listopada. Boss Privateer Oscar na statku The Tiger's Eye może upuścić każdy z czterech wariantów.", NOPOOL, 'Strona duszka na wiki podaje koszt 1 750, tabela zbiorcza 2 000.']},
   {n:"Plundarrgh", no:49, r:'mythic', gg:311, w:"Plundarrgh", v:'bfcg', pool:'std',
    ab:'Otwarcie skrzyni daje na chwilę szybszy kilof i szybszy ruch. Czas działania rośnie z poziomem.',
-   src:[CH,SC], notes:['W grze od 1 listopada (v43.00). Poza Sweet Dreams najrzadszy duszek w puli zwykłych skrzyń.']},
+   src:[CH,SC], notes:[{pl:'W grze od 1 listopada (v43.00). Poza Dobranockiem najrzadszy duszek w puli zwykłych skrzyń.', en:'W grze od 1 listopada (v43.00). Poza Sweet Dreams najrzadszy duszek w puli zwykłych skrzyń.'}]},
   {n:"Mini Miku", no:53, r:'mythic', gg:332, w:"Mini_Miku", v:'bfcg', pool:'none',
    ab:'Emotka wykonana z innymi graczami tworzy Bańkę Przyjaźni, która blokuje pociski i obrażenia. Czas odnowienia maleje z poziomem.',
-   src:[CH,SC,"NPC Cap'n Hatsune Miku"], notes:['W grze od 15 listopada, wariant Gold od 22 listopada.', "Cap'n Hatsune Miku we Friendship Villa ma na wiki darmową usługę „Buy Mini Miku”, z szansą na wariant. Nie udało się potwierdzić, że działa nadal.", NOPOOL]},
+   src:[CH,SC,"NPC Cap'n Hatsune Miku"], notes:[{pl:'W grze od 15 listopada, wariant złoty od 22 listopada.', en:'W grze od 15 listopada, wariant Gold od 22 listopada.'}, "Cap'n Hatsune Miku we Friendship Villa ma na wiki darmową usługę „Buy Mini Miku”, z szansą na wariant. Nie udało się potwierdzić, że działa nadal.", NOPOOL]},
   {n:"Sweet Dreams", no:58, r:'mythic', gg:301, w:"Sweet_Dreams_(Item)", v:'b', pool:'sweet',
    ab:'Przy każdym awansie wyrzuca losowy przedmiot. Na 5. poziomie wybucha mitycznym łupem, sam się ekstrahuje i zostaje opanowany.',
    solo:'Realna droga to Lucky Locator, gdy odkryjesz już pozostałe duszki.',
@@ -1281,10 +1317,28 @@ const MS = [
 const S4 = [["Jonesy","rare","bgklrtq"],["Adventure","rare","bgklrtq"],["Bush","rare","bgklrtq"],["Sonic","epic","bgklrt"],["Tails","epic","bgklrt"],["Shadow","epic","bgklrt"],["8-Bit","rare","bgklrt"],["Jackrabbit","legendary","bgklrt"],["Crown","mythic","bgklrt"],["Killswitch","legendary","bgklrt"],["Klombo","mythic","bgklrtq"],["Mega Man","rare","b"],["Overshield","rare","bgklrt"],["Pond","epic","bgklrt"],["X-Ray","legendary","bgklrt"],["Onigiri","rare","bgklrt"],["Storm Scout","rare","bgklrt"],["Blinky","legendary","bgklrt"],["Dumpster Dive","epic","bgklrt"],["Birthday","rare","bgklrt"],["Crash Bandicoot","legendary","bgklrt"],["Morgana","epic","bgklrt"],["Spooky Dash","mythic","bgklrtq"],["The Deer","legendary","bgklrt"],["Vampire","legendary","bgklrt"],["Honey","epic","bgklrt"],["One Wish Willow","mythic","bgklrt"]];
 const S3 = [["John Wick","mythic","b"],["Batman","mythic","bugcxh"],["Water","rare","bgqcxmh"],["Earth","rare","bugqcxm"],["Fire","rare","bugqcxh"],["Duck","epic","bgcxm"],["Ghost","epic","bgcxh"],["Dream","legendary","bugcx"],["Demon","epic","bgcxm"],["Punk","legendary","bugcx"],["King","epic","bgcxh"],["Vini Jr.","mythic","b"],["Burnt Peanut","mythic","b"],["Zero Point","mythic","bugqcxmh"],["Fishy","rare","bugcx"],["Striker","epic","bgcxh"],["Aura","epic","bgcxm"],["Boss","legendary","bugcx"],["Grim","mythic","bugcxmh"],["Air","rare","bgcxh"],["Seven","legendary","bgcxh"],["Ironmouse","mythic","b"],["Pollo","mythic","b"],["Llama","legendary","bgcxm"],["Peeky Peely","legendary","bgcxh"]];
 
+/* Nazwy duszków w polskiej wersji gry, z polskich tekstów Epic Games (teksty gry na stronie Fortnite). Klucz: nazwa angielska z list wyżej.
+   Duszki mini-sezonu mają nazwy własne („Duszek Półskórek”), więc strona pokazuje je bez słowa „Duszek”, tak jak po angielsku bez „Sprite”.
+   Duszki z archiwum zostają w pełnym brzmieniu, bo bez „Duszka” nazwa często nie ma sensu („Duszek Przygody”). Gdy gra podaje dwie
+   wersje, wzięta jest częstsza: Pluskotek (rzadziej „Skalny”), Pikselowy Sonic, Duszek 8-bitowy. Brak wpisu: nazwa taka jak po angielsku. */
+const PL_NAMES = {
+  m:{"Halfpeel'd":'Półskórek', 'Re-Pete':'Papluga', "Barry O'Fish":"Ry'Beczka", Wayfinder:'Nawigator', Kelper:'Syren', Exmarks:'Mapix', "Lil' Squibbly":'Kałamaluzz',
+     Squiplash:'Pluskotek', 'Transponder Snail':'Ślimak z transponderem', 'Sir Oscar the Second':'Sir Oscar Drugi', Plundarrgh:'Plądruch', 'Sweet Dreams':'Dobranocek'},
+  4:{Jonesy:'Duszek Jonesy', Adventure:'Duszek Przygody', Bush:'Duszek Krzaczor', Sonic:'Pikselowy Sonic', Tails:'Duszek Tails', Shadow:'Duszek Shadow', '8-Bit':'Duszek 8-bitowy',
+     Jackrabbit:'Duszek Jackrabbit', Crown:'Duszek Korony', Killswitch:'Duszek Killswitch', Klombo:'Duszek Klombo', 'Mega Man':'Duszek Mega Man', Overshield:'Duszek Nadosłony',
+     Pond:'Duszek Sadzawki', 'X-Ray':'Duszek Rentgena', Onigiri:'Duszek Onigiri', 'Storm Scout':'Duszek Zwiadowca Burzy', Blinky:'Duszek Blinky', 'Dumpster Dive':'Duszek Śmietnikowy',
+     Birthday:'Duszek Urodzinowy', 'Crash Bandicoot':'Duszek Crash Bandicoot', Morgana:'Duszek Morgana', 'Spooky Dash':'Duszek Upiornego Zrywu', 'The Deer':'Duszek Jeleń',
+     Vampire:'Duszek Wampir', Honey:'Miodowy Duszek', 'One Wish Willow':'Duszek Wierzba z Jednym Życzeniem'},
+  3:{'John Wick':'Duszek Johna Wicka', Batman:'Batduszek', Water:'Duszek Wody', Earth:'Duszek Ziemi', Fire:'Duszek Ognia', Duck:'Duszek Kaczka', Ghost:'Widmowy Duszek',
+     Dream:'Senny Duszek', Demon:'Demoniczny Duszek', Punk:'Punkowy Duszek', King:'Duszek Królewski', 'Vini Jr.':'Duszek Vini Jr.', 'Burnt Peanut':'Duszek Spalonego Orzeszka',
+     'Zero Point':'Duszek Punktu Zerowego', Fishy:'Rybi Duszek', Striker:'Duszek Napastnik', Aura:'Duszek Aury', Boss:'Duszek Boss', Grim:'Duszek Ponurego Żniwiarza',
+     Air:'Duszek Powietrza', Seven:'Duszek Siódemki', Ironmouse:'Duszek Ironmouse', Pollo:'Duszek Pollo', Llama:'Duszek Lama', 'Peeky Peely':'Duszek Skórek'}
+};
+
 /* Kto poza skrzyniami może upuścić duszka (Fortnite Wiki). vars: warianty, które wiki wymienia. */
 const GIVERS = [
-  {pin:'buggy', who:'Boss Buggy', where:"Buggy's Beachhead", fam:'transpondersnail', vars:'b', say:'Ma szansę upuścić Transponder Snaila. Jeśli nie, wypada losowy duszek.'},
-  {pin:'asap', who:'Boss A$AP Rocky', where:'The $.$. Rocky', fam:'lilflacko', vars:'bfc', say:'Ma szansę upuścić wersję bazową, Fortune albo Cursed.'},
+  {pin:'buggy', who:'Boss Buggy', where:"Buggy's Beachhead", fam:'transpondersnail', vars:'b', say:{pl:'Ma szansę upuścić Ślimaka z transponderem. Jeśli nie, wypada losowy duszek.', en:'Ma szansę upuścić Transponder Snaila. Jeśli nie, wypada losowy duszek.'}},
+  {pin:'asap', who:'Boss A$AP Rocky', where:'The $.$. Rocky', fam:'lilflacko', vars:'bfc', say:{pl:'Ma szansę upuścić wersję bazową, Fortuny albo przeklętą.', en:'Ma szansę upuścić wersję bazową, Fortune albo Cursed.'}},
   {pin:'uzi', who:'Boss Lil Uzi Vert', where:"Lil' Uzi's Stronghold", fam:'liluzivertjr', vars:'bfcg', say:'Ma szansę upuścić swojego duszka. Wiki nie podaje, w których wariantach.'},
   {pin:'oscar', who:'Boss Privateer Oscar', where:"statek The Tiger's Eye", fam:'siroscarthesecond', vars:'bfcg', say:'Może upuścić każdy z czterech wariantów.'},
   {pin:'miku', who:"Cap'n Hatsune Miku", where:'Friendship Villa', fam:'minimiku', vars:'bfcg', icon:'i-heart', say:'Darmowa usługa „Buy Mini Miku” z szansą na wariant. Nie zawsze jest dostępna.'}
@@ -1295,7 +1349,9 @@ const SPECIAL = {b:0, f:1, c:2, g:3};
 const INDEX = new Map();
 const prep = (f, p, i, s) => {
   f.p = p; f.key = slug(f.n); f.i = i; f.s = s;
-  f.vars = [...f.v].map(c => ({code:c, label:VAR[p][c][0], sem:VAR[p][c][1], key:p + '_' + f.key + '_' + c}));
+  /* Klucze (f.key, v.key) zostają z nazw angielskich: od nich zależą zapisane kolekcje i linki. */
+  f.pl = (PL_NAMES[p] && PL_NAMES[p][f.n]) || f.n; f.find = fold(f.n) + '|' + fold(f.pl);
+  f.vars = [...f.v].map(c => ({code:c, en:VAR[p][c][0], pl:VAR[p][c][2] || VAR[p][c][0], sem:VAR[p][c][1], key:p + '_' + f.key + '_' + c}));
   if (p === 'm') f.vars.forEach(v => { v.no = f.no + 'bfcg'.indexOf(v.code); });
   f.vars.forEach(v => INDEX.set(v.key, {f, v}));
   if (p === 'm') f.rank = f.pool === 'sweet' ? 0 : f.pool === 'snail' ? 4.427 : f.pool === 'std' ? TIER[f.r].sprite.tot : 999;
@@ -1423,16 +1479,23 @@ const END = Date.UTC(2026, 11, 5, 18, 20), GOLD_END = Date.UTC(2026, 11, 5, 14, 
 let openKey = null, lastFocus = null, order = [];
 const lv = k => levels[k] || 0;
 const STATE = {0:'Brak', 1:'Mam', 5:'Opanowany'};
-const full = (f, v) => v.code === 'b' ? f.n : v.label + ' ' + f.n;
+/* Nazwy w wybranym języku. Po polsku wariant idzie w nawiasie („Syren (Fortuny)”): przymiotnik przed nazwą musiałby
+   zgadzać się z jej rodzajem, a tego gra nie podaje. */
+const nm = f => LANG === 'pl' ? f.pl : f.n;
+const vlab = v => LANG === 'pl' ? v.pl : v.en;
+const vName = c => LANG === 'pl' ? VAR.m[c][2] : VAR.m[c][0];
+const full = (f, v) => v.code === 'b' ? nm(f) : LANG === 'pl' ? f.pl + ' (' + v.pl + ')' : v.en + ' ' + f.n;
+/* Zakopana skrzynia z wariantem. Polskie nazwy skrzyń Fortuny i przeklętej są z gry, złotej gra nie podaje. */
+const vchest = v => LANG !== 'pl' ? 'Skrzynia ' + v.en : ({f:'Skrzynia Duszków Fortuny', c:'Skrzynia Przeklętych Duszków', g:'Skrzynia ze złotym wariantem'})[v.code] || 'Skrzynia ' + v.pl;
 /* Numer z kolekcji w grze. Duszki z archiwum numerów nie mają. */
 const noTag = v => v.no ? '<span class="no"><span aria-hidden="true">#' + v.no + '</span><span class="vh">numer ' + v.no + ', </span></span>' : '';
 const famLast = f => f.no + f.vars.length - 1;
 const famTag = f => !f.no ? '' : '<span class="no"><span aria-hidden="true">#' + f.no + (f.vars.length > 1 ? '–' + famLast(f) : '') + '</span><span class="vh">' + (f.vars.length > 1 ? 'numery od ' + f.no + ' do ' + famLast(f) : 'numer ' + f.no) + ', </span></span>';
 const finOf = (f, v) => v.sem === 'base' ? f.r : v.sem;
-const mono = n => n.replace(/[^A-Za-z0-9 ]/g, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const mono = n => n.replace(/\bDuszek\b/g, '').replace(/[^\p{L}\p{N} ]/gu, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 const tile = (f, v, cls) => {
   const s = f.p === 'm' ? 400 : 256;
-  return '<span class="tile' + (cls ? ' ' + cls : '') + '" data-fin="' + finOf(f, v) + '" data-mono="' + esc(mono(f.n)) + '"><img src="img/' + v.key + '.webp" alt="" width="' + s + '" height="' + s + '"' + (f.p === 'm' ? '' : ' loading="lazy"') + '></span>';
+  return '<span class="tile' + (cls ? ' ' + cls : '') + '" data-fin="' + finOf(f, v) + '" data-mono="' + esc(mono(nm(f))) + '"><img src="img/' + v.key + '.webp" alt="" width="' + s + '" height="' + s + '"' + (f.p === 'm' ? '' : ' loading="lazy"') + '></span>';
 };
 const costOf = (f, v) => v.code === 'b' ? TIER[f.r].cost[0] : TIER[f.r].cost[1];
 const headline = (f, c) => {
@@ -1463,7 +1526,7 @@ const sorted = fams => {
   const miss = f => f.vars.filter(v => lv(v.key) < 1).length;
   if (ui.sort === 'rare') a.sort((x, y) => x.rank - y.rank || x.i - y.i);
   else if (ui.sort === 'missing') a.sort((x, y) => miss(y) - miss(x) || x.i - y.i);
-  else if (ui.sort === 'name') a.sort((x, y) => x.n.localeCompare(y.n, 'pl'));
+  else if (ui.sort === 'name') a.sort((x, y) => nm(x).localeCompare(nm(y), LANG));
   return a;
 };
 
@@ -1477,16 +1540,16 @@ const stBtn = (f, v) => {
 const card = (f, v) => {
   const l = lv(v.key);
   const stats = f.p === 'm'
-    ? '<span class="vl"><span class="vn">' + v.label + '</span><span class="ch' + (f.pool === 'none' || f.pool === 'sweet' ? ' long' : '') + '">' + headline(f, v.code) + '</span></span><span class="cs">✦ ' + num(costOf(f, v)) + (f.starter && v.code === 'b' ? ' albo 100' : '') + '</span>'
-    : '<span class="vl"><span class="vn">' + v.label + '</span></span>';
+    ? '<span class="vl"><span class="vn">' + vlab(v) + '</span><span class="ch' + (f.pool === 'none' || f.pool === 'sweet' ? ' long' : '') + '">' + headline(f, v.code) + '</span></span><span class="cs">✦ ' + num(costOf(f, v)) + (f.starter && v.code === 'b' ? ' albo 100' : '') + '</span>'
+    : '<span class="vl"><span class="vn">' + vlab(v) + '</span></span>';
   return '<div class="card" data-l="' + l + '"><button type="button" class="card-open" data-open="' + v.key + '" aria-label="' + esc(openLabel(f, v, l)) + '">' + (v.no ? '<span class="no" aria-hidden="true">#' + v.no + '</span>' : '') + tile(f, v) + stats + '</button>' + stBtn(f, v) + '</div>';
 };
 const haveOf = f => f.vars.filter(v => lv(v.key) >= 1).length;
 const setHtml = (f, vs) => {
   const solo = f.p === 'm' && f.vars.length === 1;
-  return '<section class="set" data-r="' + f.r + '" data-f="' + f.p + '_' + f.key + '"><div class="set-h"><h3>' + famTag(f) + esc(f.n) + '</h3><span class="rar">' + RAR[f.r] + '</span><span class="set-p">' + haveOf(f) + ' z ' + f.vars.length + '</span></div>' +
+  return '<section class="set" data-r="' + f.r + '" data-f="' + f.p + '_' + f.key + '"><div class="set-h"><h3>' + famTag(f) + esc(nm(f)) + '</h3><span class="rar">' + RAR[f.r] + '</span><span class="set-p">' + haveOf(f) + ' z ' + f.vars.length + '</span></div>' +
     (f.ab ? '<p class="set-ab">' + esc(f.ab) + '</p>' : '') +
-    '<div class="cards">' + vs.map(v => card(f, v)).join('') + (solo ? '<p class="solo">Istnieje tylko wersja bazowa. ' + esc(f.solo) + '</p>' : '') + '</div></section>';
+    '<div class="cards">' + vs.map(v => card(f, v)).join('') + (solo ? '<p class="solo">Istnieje tylko wersja bazowa. ' + esc(tx(f.solo)) + '</p>' : '') + '</div></section>';
 };
 
 const D = '<td class="na">—</td>';
@@ -1533,7 +1596,7 @@ const renderHero = () => {
   if (typeof renderSummary === 'function') renderSummary();
   $('#h-bar .b-mast').style.width = (mast / total * 100) + '%';
   $('#h-bar .b-own').style.width = ((own - mast) / total * 100) + '%';
-  $('#h-split').innerHTML = [['base', 'Bazowe', 'var(--other)'], ['fortune', 'Fortune', 'var(--fortune)'], ['cursed', 'Cursed', 'var(--cursed)'], ['gold', 'Gold', 'var(--gold)']]
+  $('#h-split').innerHTML = [['base', 'Bazowe', 'var(--other)'], ['fortune', LANG === 'pl' ? 'Fortuny' : 'Fortune', 'var(--fortune)'], ['cursed', LANG === 'pl' ? 'Przeklęte' : 'Cursed', 'var(--cursed)'], ['gold', LANG === 'pl' ? 'Złote' : 'Gold', 'var(--gold)']]
     .map(([k, label, c]) => '<li><i style="--c:' + c + '"></i>' + label + ' <b>' + by[k][0] + '</b> z ' + by[k][1] + '</li>').join('');
 
   let best = MSF.map(f => {
@@ -1578,7 +1641,7 @@ const renderPlan = () => {
   $('#odds').innerHTML =
     meter('Skrzynia duszków', 'Zawsze daje jednego duszka. Najczęstsze z brakujących:', 'sprite') +
     meter('Zwykła lub rzadka skrzynia', 'Gdy wypadnie z niej duszek. Najczęstsze z brakujących:', 'chests') +
-    '<div class="meter wide"><h3>Zakopana skrzynia z wariantem</h3><div class="vrows">' + vrow('f', 'Fortune', 'var(--fortune)') + vrow('c', 'Cursed', 'var(--cursed)') + vrow('g', 'Gold', 'var(--gold)') + '</div><p class="msub">Z Mapy Skarbu Duszka. Typ skrzyni gwarantuje wariant, a w środku jest jeden z 11 duszków, które mają te warianty w puli.</p></div>';
+    '<div class="meter wide"><h3>Zakopana skrzynia z wariantem</h3><div class="vrows">' + vrow('f', vName('f'), 'var(--fortune)') + vrow('c', vName('c'), 'var(--cursed)') + vrow('g', vName('g'), 'var(--gold)') + '</div><p class="msub">Z Mapy Skarbu Duszka. Typ skrzyni gwarantuje wariant, a w środku jest jeden z 11 duszków, które mają te warianty w puli.</p></div>';
 
   const rows = [];
   const fresh = MSF.filter(f => haveOf(f) === 0);
@@ -1593,7 +1656,7 @@ const renderPlan = () => {
   GIVERS.forEach(g => {
     const f = MSF.find(x => x.key === g.fam);
     const t = f.vars.filter(v => g.vars.includes(v.code) && lv(v.key) < 1).map(v => ({f, v}));
-    rows.push({icon:g.icon || 'i-crown', h:esc(g.who), where:g.where, pin:g.pin, p:t.length ? g.say + ' Brakuje Ci:' : 'Wszystko stąd jest już w tej kolekcji.', t, done:!t.length});
+    rows.push({icon:g.icon || 'i-crown', h:esc(g.who), where:g.where, pin:g.pin, p:t.length ? tx(g.say) + ' Brakuje Ci:' : 'Wszystko stąd jest już w tej kolekcji.', t, done:!t.length});
   });
   $('#routes').innerHTML = rows.map(r => '<div class="route' + (r.done ? ' done' : '') + '"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#' + r.icon + '"/></svg><div><h3>' + r.h + (r.where ? ' <span>' + esc(r.where) + '</span>' : '') + (r.pin ? ' <button type="button" class="goto" data-goto="' + r.pin + '">na mapie</button>' : '') + '</h3><p>' + esc(r.p) + '</p>' +
     (r.t.length ? '<div class="hits">' + r.t.map(x => hit(x)).join('') + '</div>' : '') + '</div></div>').join('');
@@ -1607,11 +1670,11 @@ const renderCount = () => {
 };
 const render = () => {
   /* Szukanie po nazwie albo po numerze z gry („5” albo „#5”). */
-  const q = slug(ui.q), qn = /^#\s*(\d{1,3})$|^(\d{1,3})$/.exec(String(ui.q || '').trim()), qNo = qn ? Number(qn[1] || qn[2]) : 0;
+  const q = fold(ui.q), qn = /^#\s*(\d{1,3})$|^(\d{1,3})$/.exec(String(ui.q || '').trim()), qNo = qn ? Number(qn[1] || qn[2]) : 0;
   let html = '';
   order = [];
   SEASONS.filter(s => ui.season === 'all' || s.id === ui.season).forEach(s => {
-    const items = sorted(s.fams).map(f => [f, qNo && !f.key.includes(q) ? f.vars.filter(v => v.no === qNo && passes(v)) : q && !f.key.includes(q) ? [] : f.vars.filter(passes)]).filter(x => x[1].length);
+    const items = sorted(s.fams).map(f => [f, qNo && !f.find.includes(q) ? f.vars.filter(v => v.no === qNo && passes(v)) : q && !f.find.includes(q) ? [] : f.vars.filter(passes)]).filter(x => x[1].length);
     items.forEach(([f, vs]) => vs.forEach(v => order.push(v.key)));
     if (ui.season === 'all' || s.vault) html += '<h3 class="season-h">' + esc(s.name) + '</h3>';
     if (s.vault) html += '<p class="vault">' + esc(s.vault) + '</p>';
@@ -1645,12 +1708,12 @@ const chanceBoxes = (f, v) => {
   const T = TIER[f.r], c = v.code, share = 'udział wśród duszków z tych skrzyń';
   if (f.pool === 'std') {
     if (c === 'b') return box('Skrzynia duszków', pct(T.sprite.b), oneIn(T.sprite.b) + ' skrzyń') + box('Zwykłe i rzadkie skrzynie', pct(T.chests.b), share);
-    if (c === 'g') return box('Skrzynia Gold', pct(T.variant), oneIn(T.variant) + ' takich skrzyń, wariant gwarantowany') + box('Gdzie indziej', 'nie wypada', 'Gold losuje się z osobnej puli');
-    return box('Skrzynia ' + v.label, pct(T.variant), oneIn(T.variant) + ' takich skrzyń, wariant gwarantowany') +
+    if (c === 'g') return box(vchest(v), pct(T.variant), oneIn(T.variant) + ' takich skrzyń, wariant gwarantowany') + box('Gdzie indziej', 'nie wypada', LANG === 'pl' ? 'złoty wariant losuje się z osobnej puli' : 'Gold losuje się z osobnej puli');
+    return box(vchest(v), pct(T.variant), oneIn(T.variant) + ' takich skrzyń, wariant gwarantowany') +
       box('Skrzynia duszków', pct(T.sprite[c]), oneIn(T.sprite[c]) + ' skrzyń') +
       box('Zwykłe i rzadkie skrzynie', pct(T.chests[c]), share) +
       box('Pula „pity”', pct(T.pity[c]), 'nie wiadomo, kiedy gra z niej losuje') +
-      box('Pula efektu Cursed', pct(T.fx[c]), 'nie wiadomo, kiedy gra z niej losuje');
+      box(LANG === 'pl' ? 'Pula efektu przeklętego wariantu' : 'Pula efektu Cursed', pct(T.fx[c]), 'nie wiadomo, kiedy gra z niej losuje');
   }
   if (f.pool === 'snail') return box('Skrzynia duszków', '4,427%', oneIn(4.427) + ' skrzyń') + box('Zwykłe i rzadkie skrzynie', '1,254%', share);
   if (f.pool === 'sweet') return box('Skrzynia duszków', '&lt;0,0001%', 'praktycznie tylko przez Lucky Locator') + box('Zwykłe i rzadkie skrzynie', '&lt;0,0001%', share);
@@ -1661,17 +1724,17 @@ const modalHtml = (f, v) => {
   let h = '<div class="m-grid"><div class="m-art">' + tile(f, v, 'stage') +
     '<div class="seg" role="group" aria-label="Status">' + [0, 1, 5].map(x => '<button type="button" data-set="' + x + '" aria-pressed="' + (l === x) + '"' + (editable() ? '' : ' disabled') + '>' + STATE[x] + '</button>').join('') + '</div>' +
     (isM && l === 1 ? '<label class="lvl">Poziom <select data-prog="' + v.key + '"' + (editable() ? '' : ' disabled') + '>' + [1, 2, 3, 4].map(n => '<option value="' + n + '"' + ((prog[v.key] || 1) === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select> z 5</label>' : '') +
-    (f.vars.length > 1 ? '<div class="m-vars">' + f.vars.map(o => '<button type="button" class="mv" data-open="' + o.key + '" data-l="' + lv(o.key) + '" aria-current="' + (o.key === v.key) + '" title="' + esc(full(f, o) + ': ' + STATE[lv(o.key)].toLowerCase()) + '">' + tile(f, o) + '<span>' + o.label + '</span></button>').join('') + '</div>' : '') +
+    (f.vars.length > 1 ? '<div class="m-vars">' + f.vars.map(o => '<button type="button" class="mv" data-open="' + o.key + '" data-l="' + lv(o.key) + '" aria-current="' + (o.key === v.key) + '" title="' + esc(full(f, o) + ': ' + STATE[lv(o.key)].toLowerCase()) + '">' + tile(f, o) + '<span>' + vlab(o) + '</span></button>').join('') + '</div>' : '') +
     '</div><div class="m-info"><p class="m-k" data-r="' + f.r + '">' + RAR[f.r] + (isM ? '' : ', ' + esc(f.s.name)) + '</p><h2 id="m-title">' + noTag(v) + esc(full(f, v)) + '</h2>';
   if (!isM) return h + '<p class="m-ab">Ten duszek jest wycofany z gry i nie da się go już zdobyć w meczach.</p>' + (editable() ? '<p class="m-fx">Status możesz mimo to oznaczyć, jeśli masz go w kolekcji z tamtego sezonu.</p>' : '') + '</div></div>';
   const c = costOf(f, v), st = f.starter && v.code === 'b', mv = f.r === 'mythic' && v.code !== 'b';
-  h += '<p class="m-ab">' + esc(f.ab) + '</p>' + (FX[v.code] ? '<p class="m-fx">' + FX[v.code] + '</p>' : '') +
+  h += '<p class="m-ab">' + esc(f.ab) + '</p>' + (FX[v.code] ? '<p class="m-fx">' + tx(FX[v.code]) + '</p>' : '') +
     '<h3>Szansa na drop</h3><div class="boxes">' + chanceBoxes(f, v) + '</div>' +
     '<h3>Koszt przywołania</h3><div class="boxes">' +
       box('Pełna cena', '✦ ' + num(c), st ? 'albo 100: strona duszka na wiki podaje 1 250, tabela zbiorcza 100' : 'Pył Duszków') +
       box('Po opanowaniu', '✦ ' + num(c / 2), st ? 'albo 50, jeśli pełna cena to 100' : mv ? 'połowa ceny, wiki podaje tu 1 250' : 'połowa ceny') + '</div>' +
-    '<h3>Skąd wypada</h3><div class="chips">' + (f.pool === 'std' && v.code !== 'b' ? ['Skrzynia ' + v.label].concat(f.src) : f.src).map(s => '<span>' + esc(s) + '</span>').join('') + '</div>' +
-    '<h3>Uwagi</h3><ul class="notes">' + f.notes.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>' +
+    '<h3>Skąd wypada</h3><div class="chips">' + (f.pool === 'std' && v.code !== 'b' ? [vchest(v)].concat(f.src) : f.src).map(s => '<span>' + esc(tx(s)) + '</span>').join('') + '</div>' +
+    '<h3>Uwagi</h3><ul class="notes">' + f.notes.map(t => '<li>' + esc(tx(t)) + '</li>').join('') + '</ul>' +
     '<div class="links"><a href="https://fortnite.gg/sprites/' + f.gg + '">Duszek na fortnite.gg</a><a href="https://fortnite.weirdgloop.org/w/' + f.w + '">Fortnite Wiki</a></div></div></div>';
   return h;
 };
@@ -1947,7 +2010,7 @@ const renderMapInfo = () => {
     const p = MAP.find(x => x.id === pinSel) || MAP[0];
     if (p.kind === 'boss') {
       const g = GIVERS[p.giver], miss = giverMissing(g);
-      h = '<p class="k">' + esc(p.label) + '</p><h3>' + esc(g.who) + '</h3><p>' + esc(g.say) + '</p>' +
+      h = '<p class="k">' + esc(p.label) + '</p><h3>' + esc(g.who) + '</h3><p>' + esc(tx(g.say)) + '</p>' +
         (miss.length ? '<p>Brakuje Ci:</p><div class="hits">' + miss.map(x => hit(x)).join('') + '</div>' : '<p>Wszystko stąd jest już w tej kolekcji.</p>');
       if (p.note) h += '<p>' + esc(p.note) + '</p>';
       if (p.vault) h += '<p><b>Skarbiec:</b> ' + esc(p.vault) + '</p><p class="fine">' + esc(VAULT_HOW) + '</p>';
@@ -2242,7 +2305,7 @@ const renderGoldSprites = () => {
   const share = x => x.f.pool === 'std' ? TIER[x.f.r].variant : 0;
   const miss = goldv.filter(x => lv(x.v.key) < 1).sort((a, b) => share(b) - share(a) || a.f.i - b.f.i);
   $('#gold-sprites').innerHTML = '<h3>Złote duszki w tej kolekcji</h3><div class="gold-prog"><b>' + (goldv.length - miss.length) + '</b><span>z ' + goldv.length + ' złotych wariantów</span></div>' +
-    (miss.length ? '<p>Brakuje. Procent to udział w zakopanej skrzyni Gold:</p><div class="hits">' + miss.map(x => hit(x, share(x) ? pct1(share(x)) : 'poza pulą')).join('') + '</div>' : '<p>Komplet złotych wariantów.</p>');
+    (miss.length ? '<p>Brakuje. Procent to udział w zakopanej skrzyni ' + (LANG === 'pl' ? 'ze złotym wariantem' : 'Gold') + ':</p><div class="hits">' + miss.map(x => hit(x, share(x) ? pct1(share(x)) : 'poza pulą')).join('') + '</div>' : '<p>Komplet złotych wariantów.</p>');
 };
 $('#zl-n').addEventListener('input', () => { zN = 0; renderCalc(); });
 $('#zl-mine').addEventListener('click', () => {
@@ -2958,7 +3021,7 @@ const renderSquadTable = () => {
     const g = GOLD_ITEMS.filter(x => gl(m.st, x.k)).length;
     return '<th scope="col" data-cur="' + (m.id === cur) + '"' + (m.id === cur ? ' tabindex="-1"' : '') + '><b title="' + esc(m.name) + '">' + esc(m.name) + '</b><small>' + m.tag + ', ' + own + ' z 59</small><small>złote ' + g + ' z ' + GOLD_ITEMS.length + '</small>' + (chestsOf(statsOf(m.st)) ? '<small>skrzynie ' + num(chestsOf(statsOf(m.st))) + '</small>' : '') + '<span class="who-acts">' + (m.id === cur ? '' : '<button type="button" data-who="' + esc(m.id) + '" aria-label="' + esc('Pokaż kolekcję: ' + m.name) + '">pokaż</button>') + (m.sq ? '<button type="button" data-sqdel="' + esc(m.sq) + '" aria-label="' + esc('Usuń z drużyny: ' + m.name) + '">usuń</button>' : '') + '</span></th>';
   }).join('') + '</tr></thead>';
-  const body = '<tbody>' + MSF.map(f => '<tr><th scope="row">' + tile(f, f.vars[0]) + famTag(f) + esc(f.n) + '</th>' + list.map(m => '<td><span class="mg">' + f.vars.map(v => { const l = dl(m.st, v.key); const t = esc(m.name + ': ' + full(f, v) + ' #' + v.no + ', ' + STATE[l].toLowerCase()); return '<i class="pip" role="img" data-fin="' + finOf(f, v) + '" data-l="' + l + '" title="' + t + '" aria-label="' + t + '"></i>'; }).join('') + '</span></td>').join('') + '</tr>').join('') + '</tbody>';
+  const body = '<tbody>' + MSF.map(f => '<tr><th scope="row">' + tile(f, f.vars[0]) + famTag(f) + esc(nm(f)) + '</th>' + list.map(m => '<td><span class="mg">' + f.vars.map(v => { const l = dl(m.st, v.key); const t = esc(m.name + ': ' + full(f, v) + ' #' + v.no + ', ' + STATE[l].toLowerCase()); return '<i class="pip" role="img" data-fin="' + finOf(f, v) + '" data-l="' + l + '" title="' + t + '" aria-label="' + t + '"></i>'; }).join('') + '</span></td>').join('') + '</tr>').join('') + '</tbody>';
   /* Złote nagrody Treasure Hunt: tydzień w wierszu (strój, dodatek, ekran wczytywania, auto, utwór) i osobno Pirate Shop Access. */
   const gpip = (m, k, label) => { const l = gl(m.st, k), t = esc(m.name + ': ' + label + ', ' + (l ? 'mam' : 'brak')); return '<i class="pip" role="img" data-fin="gold" data-l="' + l + '" title="' + t + '" aria-label="' + t + '"></i>'; };
   const gname = (w, c) => c === 'outfit' ? w.outfit + ' (złoty strój)' : c === 'extra' ? w.extra[0] + ' (' + w.extra[1] + ')' : c === 'ls' ? w.ls + ' (ekran wczytywania)' : c === 'jam' ? w.jam[0] + ' (utwór)' : w.car + ' z naklejką ' + (w.decal || 'Golden Llama Crew');
@@ -3561,7 +3624,7 @@ $('#f-sort').addEventListener('change', e => { ui.sort = e.target.value; saveUi(
 
 $('#copy').addEventListener('click', async e => {
   const btn = e.currentTarget;
-  const lines = MSF.map(f => { const m = f.vars.filter(v => lv(v.key) < 1).map(v => v.label + ' #' + v.no); return m.length ? f.n + ': ' + m.join(', ') : ''; }).filter(Boolean);
+  const lines = MSF.map(f => { const m = f.vars.filter(v => lv(v.key) < 1).map(v => vlab(v) + ' #' + v.no); return m.length ? nm(f) + ': ' + m.join(', ') : ''; }).filter(Boolean);
   const ok = await copyText(lines.length ? 'Brakujące duszki, Treasure Hunters:\n' + lines.join('\n') : 'Komplet duszków Treasure Hunters.');
   flash(btn, ok ? 'Skopiowano' : 'Nie udało się skopiować');
 });
@@ -3747,7 +3810,7 @@ const epicKey = (s, rid) => {
   const m = /^(.*?)(?:_Variat(?:ion|ed)?_|_Variant_)(.*)$/i.exec(rid), code = slug(m ? m[1] : rid), want = EPIC_VAR[m ? slug(m[2]) : 'a'];
   const bare = code.replace(/(.)sprite$/, '$1'), fk = s === SEASONS[0] ? EPIC_FAM[code] || code : EPIC_ALIAS[bare] || bare;
   const f = want && s.fams.find(x => x.key === fk);
-  const v = f && f.vars.find(x => want === 'b' ? x.code === 'b' : slug(x.label) === want);
+  const v = f && f.vars.find(x => want === 'b' ? x.code === 'b' : slug(x.en) === want);
   return v ? v.key : '';
 };
 /* Różnice między kontem Epic a pokazaną kolekcją; to: 1–4 poziom posiadanego, 5 opanowany, 0 brak. Mini-sezon jest odwzorowany w całości,
@@ -4047,6 +4110,21 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
 /* Na starcie: bez kolekcji strony każdy widzi swoją (pustą, jeśli zaczyna); z kolekcją strony ostatnio oglądaną. */
 const fromLink = readHash();
 if (!fromLink) { if (!hasSite()) VIEW = homeView(); else if (ui.who === 'me' && me) VIEW = {who:'me'}; }
+/* Język: przyciski w pasku, nazwy wariantów w filtrze albumu i przerysowanie wszystkiego, co pokazuje nazwy duszków. */
+const langUi = () => {
+  document.querySelectorAll('.lang [data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === LANG));
+  [['base', 'b'], ['fortune', 'f'], ['cursed', 'c'], ['gold', 'g']].forEach(([val, c]) => { const o = document.querySelector('#f-variant option[value="' + val + '"]'); if (o) o.textContent = c === 'b' && LANG !== 'pl' ? 'Bazowy' : vName(c); });
+};
+const setLang = l => {
+  if (l !== 'pl' && l !== 'en') return;
+  try { localStorage.setItem(LS_LANG, l); } catch (e) {}
+  if (l === LANG) return;
+  LANG = l; document.documentElement.dataset.lang = l;
+  langUi(); applyView(); renderMapInfo();
+  if (EPIC.st === 'plan') epicRender();
+};
+document.querySelector('.lang').addEventListener('click', e => { const b = e.target.closest('button[data-lang]'); if (b) setLang(b.dataset.lang); });
+langUi();
 applyView(); fitTables(); tick(); setInterval(tick, 30000);
 if (fromLink) mutOnLink();
 acctInit();
