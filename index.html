@@ -1172,8 +1172,9 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
   <div class="panel tr" id="tr">
     <div class="tr-h"><h3>Wymiany w drużynie</h3><button type="button" class="btn ghost" id="tr-copy">Kopiuj plan</button></div>
     <p>Plan na kolejne mecze: kto komu oddaje którego duszka.</p>
-    <details class="help"><summary>Jak działa wymiana</summary><p>Najrzadsze duszki idą jak najwcześniej, a gdy kilka osób ma tego samego, oddaje osoba, która ma go opanowanego, bo odzyska go za pół ceny.</p><p>W grze (według Fortnite Wiki) do meczu każdy wnosi jednego duszka, tego założonego. Dawca upuszcza go, a odbiorca podnosi i ekstrahuje. Duszek trafia wtedy do kolekcji odbiorcy z poziomem, jaki miał, ale bez odznaki 1st Edition. Ekstrakcja na 5. poziomie od razu go opanowuje. Dawca traci duszka z ekwipunku i może go odzyskać w lobby za Pył duszków (opanowanego za pół ceny). W kolekcji dawcy zostaje jako odkryty. Niesione duszki zajmują miejsca w ekwipunku, najwyżej 5. Kto zginie albo wyjdzie z meczu, traci wszystkie, które niesie.</p></details>
+    <details class="help"><summary>Jak działa wymiana</summary><p>Najrzadsze duszki idą jak najwcześniej. Gdy tego samego duszka ma kilka osób, a któraś z nich ma go na 5. poziomie, oddaje go ona: odbiorca od razu go opanuje, a dawca odzyska go za pół ceny. Plan uznaje, że opanowany duszek jest na 5. poziomie, dopóki dawca go nie odda. Potem dawca dalej ma go opanowanego, ale na 5. poziomie ma go już odbiorca.</p><p>W grze (według Fortnite Wiki) do meczu każdy wnosi jednego duszka, tego założonego. Dawca upuszcza go, a odbiorca podnosi i ekstrahuje. Duszek trafia wtedy do kolekcji odbiorcy z poziomem, jaki miał, ale bez odznaki 1st Edition. Ekstrakcja na 5. poziomie od razu go opanowuje. Dawca traci duszka z ekwipunku i może go odzyskać w lobby za Pył duszków (opanowanego za pół ceny). W kolekcji dawcy zostaje jako odkryty. Niesione duszki zajmują miejsca w ekwipunku, najwyżej 5. Kto zginie albo wyjdzie z meczu, traci wszystkie, które niesie.</p><p>Tryb „Na 5. poziomie” jest dla opanowania: oddają osoby, które mają duszka na 5. poziomie, a dostają te, które go jeszcze nie opanowały (także te, które go nie mają). Według Fortnite Wiki duszek zachowuje poziom po upuszczeniu, a każdy wyekstrahowany na 5. poziomie jest opanowany na stałe, więc odbiorca nie musi zbierać PD. Plan zakłada, że opanowany duszek dalej jest na 5. poziomie. Nie jest, jeśli od opanowania przepadł w meczu, bo po eliminacji albo wyjściu z meczu gra cofa założonego duszka do 1. poziomu. Wiki nie podaje, na jakim poziomie wraca odzyskany duszek, więc dalej na 5. poziomie podaje go już odbiorca, a nie dawca. Nie mówi też wprost, czy opanowanie przechodzi, gdy odbiorca ma już tego duszka na niższym poziomie: plan zakłada, że tak.</p></details>
     <fieldset class="tr-pick" id="tr-whof"><legend>Kogo wliczyć do planu<small>Zaznacz osoby, które grają razem w meczu: najwyżej 4, tyle mieści drużyna w Fortnite.</small></legend><div class="tr-who" id="tr-who"></div><p class="tr-who-n" id="tr-who-n"></p></fieldset>
+    <div class="tr-mode" id="tr-goal" hidden><span class="tr-mode-l" id="tr-goal-l">Co wymieniać</span><div class="seg" role="group" aria-labelledby="tr-goal-l"><button type="button" data-trgoal="miss" aria-pressed="true">Brakujące duszki</button><button type="button" data-trgoal="mast" aria-pressed="false">Na 5. poziomie</button></div><p class="tr-mode-n" id="tr-goal-n"></p></div>
     <div class="tr-mode" id="tr-mode" hidden><span class="tr-mode-l" id="tr-mode-l">Podział</span><div class="seg" role="group" aria-labelledby="tr-mode-l"><button type="button" data-trmode="fair" aria-pressed="true">Po równo</button><button type="button" data-trmode="fast" aria-pressed="false">Najszybciej</button></div><p class="tr-mode-n" id="tr-mode-n"></p></div>
     <p class="tr-sum" id="tr-sum" role="status"></p>
     <ul class="tr-ppl" id="tr-ppl"></ul>
@@ -3069,28 +3070,41 @@ const members = () => {
    liczy się raz na osobę: dzięki temu w następnym meczu podaje dalej. Na losowych drużynach to prawie zawsze najmniejsza
    możliwa liczba meczów, a liczy się w milisekundy.
    fair (tryb „Po równo”): ponad wszystkim liczy się, ile osób dostaje coś w tym meczu, a potem pierwszeństwo mają osoby,
-   które w planie dostały dotąd najmniej. Kolejne podania do tej samej osoby wchodzą dopiero potem, według wag jak wyżej. */
+   które w planie dostały dotąd najmniej. Kolejne podania do tej samej osoby wchodzą dopiero potem, według wag jak wyżej.
+   Poziom 5: według Fortnite Wiki duszek zachowuje poziom po upuszczeniu, a wyekstrahowany na 5. poziomie jest opanowany na stałe.
+   Opanowany duszek idzie więc na 5. poziomie i odbiorca od razu go opanowuje. Wiki nie podaje, na jakim poziomie wraca odzyskany
+   duszek, dlatego egzemplarz na 5. poziomie (five) przechodzi z rąk do rąk: dawca zostaje z opanowaniem, a dalej na 5. poziomie
+   podaje go już odbiorca. Wśród dawców tego samego duszka pierwszeństwo ma ten z egzemplarzem na 5. poziomie.
+   goal 'mast' (tryb „Na 5. poziomie”): oddają tylko osoby z egzemplarzem na 5. poziomie, a dostają wszyscy, którzy duszka jeszcze
+   nie opanowali (także ci, którzy go nie mają). Pierwszeństwo mają osoby bez duszka, potem te z najniższym poziomem.
+   Plan zapisuje też najdłuższe czekanie (wait): ile meczów z rzędu ktoś nic nie dostaje, choć ktoś w drużynie mógłby mu coś dać. */
 const trVal = (f, v) => (5 - TIERRANK[f.r]) * 20 + SPECIAL[v.code] * 5;
-const tradePlan = (ps, fair) => {
-  const keys = [];
+/* Poziom duszka 0–5: 0 brak, 1–4 posiadany (poziomy 2–4 z prog), 5 opanowany. */
+const trLv = (st, k) => { const l = st.levels[k] || 0; return l >= 5 ? 5 : l >= 1 ? (st.prog && st.prog[k]) || 1 : 0; };
+const tradePlan = (ps, fair, goal) => {
+  const mast = goal === 'mast', keys = [];
   MSF.forEach(f => f.vars.forEach(v => keys.push({f, v, k:v.key, val:trVal(f, v)})));
-  const n = ps.length, matches = [], got = new Array(n).fill(0);
-  const has = ps.map(p => { const o = {}; keys.forEach(x => { const l = p.st.levels[x.k] || 0; o[x.k] = l >= 5 ? 5 : l >= 1 ? 1 : 0; }); return o; });
+  const n = ps.length, matches = [], got = new Array(n).fill(0), wait = new Array(n).fill(0);
+  let most = 0;
+  const lv = ps.map(p => { const o = {}; keys.forEach(x => { o[x.k] = trLv(p.st, x.k); }); return o; });
+  const five = lv.map(o => { const t = {}; keys.forEach(x => { if (o[x.k] === 5) t[x.k] = 1; }); return t; });
+  const can = (g, k) => mast ? !!five[g][k] : lv[g][k] > 0;
+  const wants = (r, k) => mast ? lv[r][k] < 5 : !lv[r][k];
   for (let round = 0; round < 400; round++) {
     const hold = {}, need = {}, needR = new Array(n).fill(0);
     keys.forEach(x => {
-      let h = 0; for (let i = 0; i < n; i++) if (has[i][x.k]) h++;
-      hold[x.k] = h; need[x.k] = h ? n - h : 0;
-      if (h) for (let i = 0; i < n; i++) if (!has[i][x.k]) needR[i]++;
+      let h = 0, w = 0; for (let i = 0; i < n; i++) { if (can(i, x.k)) h++; else if (wants(i, x.k)) w++; }
+      hold[x.k] = h; need[x.k] = h ? w : 0;
+      if (h) for (let i = 0; i < n; i++) if (wants(i, x.k)) needR[i]++;
     });
-    const useful = has.map(h => keys.some(x => h[x.k] && need[x.k]));
-    const cand = has.map((h, g) => {
+    const useful = lv.map((o, g) => keys.some(x => can(g, x.k) && need[x.k]));
+    const cand = lv.map((o, g) => {
       const all = [];
       for (let r = 0; r < n; r++) {
         if (r === g) continue;
         const c = [];
-        keys.forEach(x => { if (h[x.k] && !has[r][x.k]) c.push({g, r, x, lvl:h[x.k], rel:!useful[r] && need[x.k] > 1,
-          w:1000 + (hold[x.k] === 1 ? 200 : 0) + need[x.k] * 30 + needR[r] * 20 + x.val + (h[x.k] === 5 ? 3 : 0)}); });
+        keys.forEach(x => { if (can(g, x.k) && wants(r, x.k)) c.push({g, r, x, l5:!!five[g][x.k], m5:o[x.k] === 5, rl:lv[r][x.k], rel:!useful[r] && need[x.k] > 1,
+          w:1000 + (hold[x.k] === 1 ? 200 : 0) + need[x.k] * 30 + needR[r] * 20 + x.val + (mast ? (lv[r][x.k] ? (5 - lv[r][x.k]) * 5 : 30) : five[g][x.k] ? 3 : 0)}); });
         c.sort((a, b) => b.w - a.w || a.x.v.no - b.x.v.no);
         all.push(...c.slice(0, 2));
       }
@@ -3116,43 +3130,34 @@ const tradePlan = (ps, fair) => {
     };
     go(0);
     if (!best.length) break;
-    best.forEach(c => { has[c.r][c.x.k] = 1; got[c.r]++; });
+    const rec = new Set(best.map(c => c.r));
+    for (let i = 0; i < n; i++) { if (needR[i] && !rec.has(i)) most = Math.max(most, ++wait[i]); else wait[i] = 0; }
+    best.forEach(c => {
+      const k = c.x.k;
+      if (c.l5) { lv[c.r][k] = 5; five[c.r][k] = 1; delete five[c.g][k]; } else if (!lv[c.r][k]) lv[c.r][k] = 1;
+      got[c.r]++;
+    });
     matches.push(best.sort((a, b) => a.g - b.g));
   }
+  matches.wait = most;
   return matches;
 };
-/* Oba tryby liczą się z tych samych kolekcji, więc pamięć trzyma oba plany: drugi jest potrzebny do porównania liczby meczów. */
+/* Tryby liczą się z tych samych kolekcji, więc pamięć trzyma wszystkie plany: drugi tryb podziału jest potrzebny do porównania liczby meczów. */
 let trMemo = {sig:'', plan:{}};
-const tradePlanMemo = (ps, fair) => {
-  const sig = ps.map(p => p.id + ':' + MSF.map(f => f.vars.map(v => { const l = p.st.levels[v.key] || 0; return l >= 5 ? 5 : l >= 1 ? 1 : 0; }).join('')).join('')).join('|');
+const tradePlanMemo = (ps, fair, goal) => {
+  const sig = ps.map(p => p.id + ':' + MSF.map(f => f.vars.map(v => trLv(p.st, v.key)).join('')).join('')).join('|');
   if (sig !== trMemo.sig) trMemo = {sig, plan:{}};
-  const m = fair ? 'r' : 's';
-  if (!trMemo.plan[m]) trMemo.plan[m] = tradePlan(ps, fair);
+  const m = goal + (fair ? 'r' : 's');
+  if (!trMemo.plan[m]) trMemo.plan[m] = tradePlan(ps, fair, goal);
   return trMemo.plan[m];
-};
-/* Najdłuższe czekanie w planie: ile meczów z rzędu ktoś nic nie dostaje, choć ktoś inny w drużynie ma duszka, którego mu brakuje. */
-const trLongestWait = (ps, plan) => {
-  const keys = MSF.flatMap(f => f.vars.map(v => v.key));
-  const has = ps.map(p => { const o = {}; keys.forEach(k => { if ((p.st.levels[k] || 0) >= 1) o[k] = 1; }); return o; });
-  const wait = ps.map(() => 0);
-  let most = 0;
-  plan.forEach(m => {
-    const rec = new Set(m.map(c => c.r));
-    has.forEach((h, r) => {
-      const can = keys.some(k => !h[k] && has.some((o, g) => g !== r && o[k]));
-      if (!can || rec.has(r)) wait[r] = 0; else most = Math.max(most, ++wait[r]);
-    });
-    m.forEach(c => { has[c.r][c.x.k] = 1; });
-  });
-  return most;
 };
 /* Kogo wliczyć do planu: wybór zostaje w przeglądarce. Nowa osoba w drużynie wlicza się sama, jeśli jest miejsce (najwyżej 4). */
 const LS_TR = 'duszki-wymiany';
-/* trFair: tryb „Po równo” (domyślny) zamiast „Najszybciej”. */
+/* trFair: tryb „Po równo” (domyślny) zamiast „Najszybciej”. trGoal: co wymieniać, 'miss' brakujące duszki (domyślnie), 'mast' na 5. poziomie. */
 /* unWho: czyje duszki pokazuje panel „Duszki tylko u jednej osoby” (pusty: nikt nie jest wybrany). */
-let trOn = new Set(), trSeen = new Set(), trText = '', trFair = true, unWho = '', unText = '';
-try { const o = JSON.parse(localStorage.getItem(LS_TR) || 'null'); if (o && Array.isArray(o.on) && Array.isArray(o.seen)) { trOn = new Set(o.on.filter(x => typeof x === 'string').slice(0, 4)); trSeen = new Set(o.seen.filter(x => typeof x === 'string').slice(-100)); } if (o && o.fair === false) trFair = false; if (o && typeof o.solo === 'string') unWho = o.solo.slice(0, 40); } catch (e) {}
-const trSave = () => { try { localStorage.setItem(LS_TR, JSON.stringify({on:[...trOn], seen:[...trSeen].slice(-100), fair:trFair, solo:unWho})); } catch (e) {} };
+let trOn = new Set(), trSeen = new Set(), trText = '', trFair = true, trGoal = 'miss', unWho = '', unText = '';
+try { const o = JSON.parse(localStorage.getItem(LS_TR) || 'null'); if (o && Array.isArray(o.on) && Array.isArray(o.seen)) { trOn = new Set(o.on.filter(x => typeof x === 'string').slice(0, 4)); trSeen = new Set(o.seen.filter(x => typeof x === 'string').slice(-100)); } if (o && o.fair === false) trFair = false; if (o && o.goal === 'mast') trGoal = 'mast'; if (o && typeof o.solo === 'string') unWho = o.solo.slice(0, 40); } catch (e) {}
+const trSave = () => { try { localStorage.setItem(LS_TR, JSON.stringify({on:[...trOn], seen:[...trSeen].slice(-100), fair:trFair, goal:trGoal, solo:unWho})); } catch (e) {} };
 const trPick = list => {
   const was = [...trOn].join() + '|' + [...trSeen].join();
   list.forEach(m => { if (!trSeen.has(m.id)) { trSeen.add(m.id); if (trOn.size < 4) trOn.add(m.id); } });
@@ -3175,34 +3180,46 @@ const renderTrades = list => {
   trPick(list);
   /* Bez co najmniej dwóch kolekcji panel zostaje i mówi, co zrobić, żeby plan się pojawił. */
   if (list.length < 2) {
-    trText = ''; $('#tr-copy').hidden = true; $('#tr-mode').hidden = true; $('#tr-ppl').innerHTML = ''; $('#tr-plan').innerHTML = ''; $('#tr-plan2').innerHTML = ''; $('#tr-more').hidden = true;
+    trText = ''; $('#tr-copy').hidden = true; $('#tr-mode').hidden = true; $('#tr-goal').hidden = true; $('#tr-ppl').innerHTML = ''; $('#tr-plan').innerHTML = ''; $('#tr-plan2').innerHTML = ''; $('#tr-more').hidden = true;
     const add = sqNickOn() ? 'wpisz wyżej nick znajomego albo wklej link do jego kolekcji' : 'wklej wyżej link do kolekcji znajomego';
     const mine = list.length && (list[0].id === 'me' || (list[0].id === 'owner' && isOwnerAcc()));
     $('#tr-sum').innerHTML = 'Plan pojawi się, gdy w drużynie będą co najmniej dwie kolekcje. ' + (mine ? 'Twoja już jest, więc ' + add + '.' : list.length ? 'Zacznij własną kolekcję (zaznacz duszki w albumie albo pobierz je z Fortnite) albo ' + add + '.' : 'Zacznij własną kolekcję i ' + add + '.') +
       ' <button type="button" class="linkbtn" data-sqfocus="1">Dodaj znajomego</button>';
     return;
   }
+  /* Co wymieniać: brakujące duszki albo opanowane na 5. poziomie (opanowanie od razu po ekstrakcji). */
+  const mast = trGoal === 'mast';
+  $('#tr-goal').hidden = false;
+  document.querySelectorAll('#tr-goal [data-trgoal]').forEach(b => b.setAttribute('aria-pressed', b.dataset.trgoal === trGoal));
+  $('#tr-goal-n').textContent = mast ? 'Opanowane duszki dla osób, które ich jeszcze nie opanowały, także tych, które ich nie mają. Duszek przychodzi na 5. poziomie, więc odbiorca opanuje go od razu po ekstrakcji.'
+    : 'Duszki, których ktoś nie ma, a ktoś inny ma. Duszka oddanego na 5. poziomie odbiorca od razu opanuje, a plan to zaznacza.';
   const ps = list.filter(m => trOn.has(m.id));
-  const plan = ps.length >= 2 ? tradePlanMemo(ps, trFair) : [];
+  const plan = ps.length >= 2 ? tradePlanMemo(ps, trFair, trGoal) : [];
   const tot = plan.reduce((a, m) => a + m.length, 0);
   trText = '';
   $('#tr-copy').hidden = !tot; $('#tr-mode').hidden = !tot; $('#tr-ppl').innerHTML = ''; $('#tr-plan').innerHTML = ''; $('#tr-plan2').innerHTML = ''; $('#tr-more').hidden = true;
   if (ps.length < 2) { $('#tr-sum').textContent = 'Zaznacz wyżej co najmniej dwie osoby, które grają razem.'; return; }
-  if (!tot) { $('#tr-sum').textContent = 'Nikt z zaznaczonych nie ma duszka, którego brakowałoby komuś innemu, więc wymiany nic tu nie dadzą.'; return; }
+  if (!tot) { $('#tr-sum').textContent = mast ? 'Nikt z zaznaczonych nie ma opanowanego duszka, którego ktoś inny jeszcze nie opanował, więc wymiany na 5. poziomie nic tu nie dadzą.' : 'Nikt z zaznaczonych nie ma duszka, którego brakowałoby komuś innemu, więc wymiany nic tu nie dadzą.'; return; }
   /* Tryb podziału: opis mówi, ile kosztuje wybrany tryb w porównaniu z drugim. */
   document.querySelectorAll('#tr-mode [data-trmode]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.trmode === 'fair') === trFair));
-  const other = tradePlanMemo(ps, !trFair), dm = plan.length - other.length;
+  const other = tradePlanMemo(ps, !trFair, trGoal), dm = plan.length - other.length;
   if (trFair) $('#tr-mode-n').textContent = 'W każdym meczu duszka dostaje jak najwięcej osób, a pierwszeństwo mają te, które dostały dotąd najmniej. ' +
     (dm > 0 ? 'Wychodzi o ' + dm + ' ' + plural(dm, 'mecz', 'mecze', 'meczów') + ' dłużej niż w trybie Najszybciej.' : 'Wychodzi tyle samo meczów co w trybie Najszybciej.');
-  else { const wt = trLongestWait(ps, plan); $('#tr-mode-n').textContent = 'Jak najmniej meczów, ale najpierw dostają osoby, którym brakuje najwięcej. ' +
-    (wt >= 2 ? 'Jedna z osób czeka tu nawet ' + wt + ' ' + plural(wt, 'mecz', 'mecze', 'meczów') + ' z rzędu bez żadnego duszka, choć ktoś w drużynie ma taki, którego jej brakuje.' : wt ? 'Czasem jedna z osób zostaje na mecz bez duszka, choć ktoś w drużynie ma taki, którego jej brakuje.' : 'Tutaj nikt nie czeka bez duszka.'); }
+  else { const wt = plan.wait; $('#tr-mode-n').textContent = 'Jak najmniej meczów, ale najpierw dostają osoby, którym brakuje najwięcej. ' +
+    (wt >= 2 ? 'Jedna z osób czeka tu nawet ' + wt + ' ' + plural(wt, 'mecz', 'mecze', 'meczów') + ' z rzędu bez żadnego duszka, choć ktoś w drużynie ma taki, ' + (mast ? 'którego ona jeszcze nie opanowała.' : 'którego jej brakuje.') : wt ? 'Czasem jedna z osób zostaje na mecz bez duszka, choć ktoś w drużynie ma taki, ' + (mast ? 'którego ona jeszcze nie opanowała.' : 'którego jej brakuje.') : 'Tutaj nikt nie czeka bez duszka.'); }
   const gets = ps.map(() => 0), gives = ps.map(() => 0), dust = ps.map(() => 0);
-  const cost = c => { const k = costOf(c.x.f, c.x.v); return c.lvl === 5 ? k / 2 : k; };
-  plan.forEach(m => m.forEach(c => { gets[c.r]++; gives[c.g]++; dust[c.g] += cost(c); }));
-  $('#tr-sum').innerHTML = 'Wymiany dadzą drużynie <b>' + tot + '</b> ' + plural(tot, 'brakującego duszka', 'brakujące duszki', 'brakujących duszków') + ' w <b>' + plan.length + '</b> ' + plural(plan.length, 'meczu', 'meczach', 'meczach') + '.' + (!trFair && plan.length > 3 ? ' Pierwsze mecze dają najrzadsze, więc warto zacząć od góry.' : '');
-  $('#tr-ppl').innerHTML = ps.map((p, i) => '<li><b>' + esc(p.name) + '</b>: dostaje ' + gets[i] + ', oddaje ' + gives[i] + (dust[i] ? ', odzyskanie ✦ ' + num(dust[i]) : '') + '</li>').join('');
+  const cost = c => { const k = costOf(c.x.f, c.x.v); return c.m5 ? k / 2 : k; };
+  let atFive = 0, fresh = 0, xp = 0;
+  plan.forEach(m => m.forEach(c => { gets[c.r]++; gives[c.g]++; dust[c.g] += cost(c); if (c.l5) atFive++; if (!c.rl) fresh++; xp += xpLeft(c.rl || 1); }));
+  const rarest = !trFair && plan.length > 3 ? ' Pierwsze mecze dają najrzadsze, więc warto zacząć od góry.' : '';
+  $('#tr-sum').innerHTML = mast
+    ? 'Wymiany na 5. poziomie dadzą drużynie <b>' + tot + '</b> ' + plural(tot, 'opanowanie', 'opanowania', 'opanowań') + ' w <b>' + plan.length + '</b> ' + plural(plan.length, 'meczu', 'meczach', 'meczach') +
+      (fresh ? ', w tym <b>' + fresh + '</b> dla osób, które ' + (fresh === 1 ? 'tego duszka' : 'tych duszków') + ' jeszcze nie mają' : '') + '. To razem ' + num(xp) + ' PD, których nie trzeba zbierać.' + rarest
+    : 'Wymiany dadzą drużynie <b>' + tot + '</b> ' + plural(tot, 'brakującego duszka', 'brakujące duszki', 'brakujących duszków') + ' w <b>' + plan.length + '</b> ' + plural(plan.length, 'meczu', 'meczach', 'meczach') + '.' +
+      (atFive ? ' W tym <b>' + atFive + '</b> na 5. poziomie: ' + (atFive === 1 ? 'odbiorca od razu go opanuje.' : 'odbiorcy od razu je opanują.') : '') + rarest;
+  $('#tr-ppl').innerHTML = ps.map((p, i) => '<li><b>' + esc(p.name) + '</b>: ' + (mast ? 'opanuje ' : 'dostaje ') + gets[i] + ', oddaje ' + gives[i] + (dust[i] ? ', odzyskanie ✦ ' + num(dust[i]) : '') + '</li>').join('');
   const tLine = c => '<li class="tr-t' + (ps[c.g].id === 'me' || ps[c.r].id === 'me' ? ' me' : '') + '">' + tile(c.x.f, c.x.v) + '<span><b>' + esc(ps[c.g].name) + '</b><span aria-hidden="true"> → </span><span class="vh"> oddaje, </span><b>' + esc(ps[c.r].name) + '</b><span class="vh"> odbiera</span>' +
-    '<small>' + noTag(c.x.v) + esc(full(c.x.f, c.x.v)) + ', ' + RAR[c.x.f.r].toLowerCase() + (c.lvl === 5 ? ', opanowany, odzyskanie ✦ ' : ', odzyskanie ✦ ') + num(cost(c)) + '</small></span></li>';
+    '<small>' + noTag(c.x.v) + esc(full(c.x.f, c.x.v)) + ', ' + RAR[c.x.f.r].toLowerCase() + (mast ? ', ' + (c.rl ? 'odbiorca ma go na ' + c.rl + '. poziomie' : 'odbiorca go nie ma') : c.l5 ? ', na 5. poziomie: od razu opanowany' : '') + ', odzyskanie ✦ ' + num(cost(c)) + '</small></span></li>';
   const mLine = (m, i) => '<li class="tr-m"><b>Mecz ' + (i + 1) + '</b><ul>' + m.map(tLine).join('') + '</ul></li>';
   const SHOW = 4;
   $('#tr-plan').innerHTML = plan.slice(0, SHOW).map(mLine).join('');
@@ -3211,7 +3228,7 @@ const renderTrades = list => {
     $('#tr-more-s').textContent = 'Pokaż kolejne mecze (' + (plan.length - SHOW) + ')';
     $('#tr-plan2').innerHTML = plan.slice(SHOW).map((m, i) => mLine(m, i + SHOW)).join('');
   }
-  trText = 'Plan wymian duszków, ' + (trFair ? 'po równo' : 'najszybciej') + ' (' + plan.length + ' ' + plural(plan.length, 'mecz', 'mecze', 'meczów') + '):\n' + plan.map((m, i) => 'Mecz ' + (i + 1) + ':\n' + m.map(c => '- ' + ps[c.g].name + ' → ' + ps[c.r].name + ': #' + c.x.v.no + ' ' + full(c.x.f, c.x.v)).join('\n')).join('\n');
+  trText = 'Plan wymian duszków' + (mast ? ' na 5. poziomie' : '') + ', ' + (trFair ? 'po równo' : 'najszybciej') + ' (' + plan.length + ' ' + plural(plan.length, 'mecz', 'mecze', 'meczów') + '):\n' + plan.map((m, i) => 'Mecz ' + (i + 1) + ':\n' + m.map(c => '- ' + ps[c.g].name + ' → ' + ps[c.r].name + ': #' + c.x.v.no + ' ' + full(c.x.f, c.x.v) + (!mast && c.l5 ? ' (5. poziom)' : '')).join('\n')).join('\n');
 };
 /* Duszki tylko u jednej osoby: warianty, które w całej drużynie (wszystkie kolekcje w tabeli) ma tylko ona. Kto kończy z grą,
    musi je rozdać, żeby nie przepadły. Do meczu wnosi się jednego duszka, więc jeden mecz to jeden oddany duszek: najpierw najrzadsze.
@@ -3260,7 +3277,7 @@ const renderSolo = list => {
   const plan = !rec.length ? [] : items.map(x => { const r = rec.reduce((b, j) => got[j] < got[b] || (got[j] === got[b] && own[j] < own[b]) ? j : b, rec[0]); got[r]++; return Object.assign({r}, x); });
   const line = (x, k) => '<li class="tr-m"><b>Mecz ' + (k + 1) + '</b><ul><li class="tr-t' + (p.id === 'me' || list[x.r].id === 'me' ? ' me' : '') + '">' + tile(x.f, x.v) +
     '<span><b>' + esc(p.name) + '</b><span aria-hidden="true"> → </span><span class="vh"> oddaje, </span><b>' + esc(list[x.r].name) + '</b><span class="vh"> odbiera</span>' +
-    '<small>' + noTag(x.v) + esc(full(x.f, x.v)) + ', ' + RAR[x.f.r].toLowerCase() + (x.lvl === 5 ? ', opanowany' : '') + '</small></span></li></ul></li>';
+    '<small>' + noTag(x.v) + esc(full(x.f, x.v)) + ', ' + RAR[x.f.r].toLowerCase() + (x.lvl === 5 ? ', na 5. poziomie: od razu opanowany' : '') + '</small></span></li></ul></li>';
   const SHOW = 4;
   $('#un-plan').innerHTML = plan.slice(0, SHOW).map(line).join('');
   if (plan.length > SHOW) {
@@ -3273,7 +3290,7 @@ const renderSolo = list => {
   $('#un-note').textContent = (inTr ? 'Odbierają osoby zaznaczone w planie wymian, bo grają razem. ' : rec.length > 3 ? 'Odbierają wszyscy pozostali, a mecz mieści 4 osoby. Jeśli gracie w mniejszym składzie, zaznacz go w planie wymian razem z tą osobą. ' : '') +
     'Każdy duszek idzie do osoby, która dostała dotąd najmniej. Odbiorca musi wyjść z meczu ekstrakcją, bo kto zginie, traci niesione duszki. W tych samych meczach reszta drużyny może się wymieniać według planu wyżej.' + (offNote ? ' ' + offNote : '');
   $('#un-copy').hidden = false;
-  unText = p.name + ': duszki, których nie ma nikt inny w drużynie (' + n + '). Plan rozdania, jeden duszek na mecz:\n' + plan.map((x, k) => 'Mecz ' + (k + 1) + ': ' + p.name + ' → ' + list[x.r].name + ': #' + x.v.no + ' ' + full(x.f, x.v) + (x.lvl === 5 ? ' (opanowany)' : '')).join('\n');
+  unText = p.name + ': duszki, których nie ma nikt inny w drużynie (' + n + '). Plan rozdania, jeden duszek na mecz:\n' + plan.map((x, k) => 'Mecz ' + (k + 1) + ': ' + p.name + ' → ' + list[x.r].name + ': #' + x.v.no + ' ' + full(x.f, x.v) + (x.lvl === 5 ? ' (5. poziom)' : '')).join('\n');
 };
 const renderSquadTable = () => {
   const list = members(), cur = VIEW.who === 'friend' ? (VIEW.id ? 'f:' + VIEW.id : 'link') : VIEW.who;
@@ -3905,6 +3922,11 @@ $('#tr-mode').addEventListener('click', e => {
   const b = e.target.closest('button[data-trmode]'); if (!b) return;
   const fair = b.dataset.trmode === 'fair'; if (fair === trFair) return;
   trFair = fair; trSave(); renderSquadTable();
+});
+$('#tr-goal').addEventListener('click', e => {
+  const b = e.target.closest('button[data-trgoal]'); if (!b) return;
+  const g = b.dataset.trgoal === 'mast' ? 'mast' : 'miss'; if (g === trGoal) return;
+  trGoal = g; trSave(); renderSquadTable();
 });
 $('#tr-copy').addEventListener('click', async e => { flash(e.currentTarget, trText && await copyText(trText) ? 'Skopiowano' : 'Nie udało się skopiować'); });
 $('#un-who').addEventListener('click', e => {
