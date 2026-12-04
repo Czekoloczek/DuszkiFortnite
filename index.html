@@ -431,6 +431,14 @@ table{border-collapse:collapse;width:100%}
 .tr-t small{display:block;color:var(--subtext);font-size:12.5px}
 .tr-t.me{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mythic) 60%,transparent)}
 .tr-more summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--text);margin-bottom:10px}
+/* duszki tylko u jednej osoby: osoba to przycisk z liczbą takich duszków, wybrana ma złotą obwódkę */
+.un-who{display:flex;flex-wrap:wrap;gap:8px}
+.un-who button{display:inline-flex;align-items:baseline;gap:8px;font:600 14px var(--body);color:var(--text);background:var(--base);border:0;border-radius:99px;box-shadow:inset 0 0 0 1px var(--surface1);padding:8px 14px;cursor:pointer;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.un-who button:hover{box-shadow:inset 0 0 0 1px var(--overlay)}
+.un-who button[aria-pressed="true"]{background:color-mix(in srgb,var(--mythic) 12%,var(--base));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--mythic) 70%,var(--surface1))}
+.un-who small{font-size:12.5px;font-weight:700;color:var(--overlay);font-variant-numeric:tabular-nums}
+.un-who button[aria-pressed="true"] small{color:var(--text)}
+#un-note:empty{display:none}
 @media (max-width:860px){.sq-grid{grid-template-columns:1fr} .mast-list{grid-template-columns:1fr}}
 @media (max-width:520px){.sq tbody th .tile,.sq tbody th .gimg{display:none} .sq tbody th{white-space:normal;min-width:92px} .sq .sq-sec small{display:block;margin:4px 0 0}}
 @media (max-width:640px){.mast-f{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1081,6 +1089,16 @@ html[data-lang="en"] .only-pl,html[data-lang="pl"] .only-en,html:not([data-lang]
     <ol class="tr-plan" id="tr-plan"></ol>
     <details class="tr-more" id="tr-more" hidden><summary id="tr-more-s"></summary><ol class="tr-plan" id="tr-plan2"></ol></details>
     <p class="fine">Jak to działa w grze (według Fortnite Wiki): do meczu każdy wnosi jednego duszka, tego założonego. Dawca upuszcza go, a odbiorca podnosi i ekstrahuje. Duszek trafia wtedy do kolekcji odbiorcy z poziomem, jaki miał, ale bez odznaki 1st Edition. Ekstrakcja na 5. poziomie od razu go opanowuje. Dawca traci duszka z ekwipunku i może go odzyskać w lobby za Pył duszków (opanowanego za pół ceny). W kolekcji zostaje mu jako odkryty. Niesione duszki zajmują miejsca w ekwipunku, najwyżej 5. Kto zginie albo wyjdzie z meczu, traci wszystkie, które niesie.</p>
+  </div>
+  <div class="panel tr" id="un" hidden>
+    <div class="tr-h"><h3>Duszki tylko u jednej osoby</h3><button type="button" class="btn ghost" id="un-copy" hidden>Kopiuj plan</button></div>
+    <p>Duszki, których w drużynie nie ma nikt poza jedną osobą. Liczba przy nicku mówi, ile ich jest. Gdy ktoś kończy z Fortnite, może je przed odejściem rozdać, żeby nie przepadły.</p>
+    <div class="un-who" id="un-who" role="group" aria-label="Czyje duszki pokazać"></div>
+    <p class="tr-sum" id="un-sum" role="status"></p>
+    <ul class="tr-ppl" id="un-ppl"></ul>
+    <ol class="tr-plan" id="un-plan"></ol>
+    <details class="tr-more" id="un-more" hidden><summary id="un-more-s"></summary><ol class="tr-plan" id="un-plan2"></ol></details>
+    <p class="fine" id="un-note"></p>
   </div>
 </section>
 
@@ -2858,7 +2876,7 @@ const members = () => {
   const list = hasSite() ? [{id:'owner', name:OWNER_NAME, st:ownerState, tag:'strona'}] : [];
   if (me) list.push({id:'me', name:me.name || 'Ty', st:me, tag:'Twoja'});
   squad.forEach(q => {
-    if (q.uid) { const c = ACC.live[q.uid]; list.push({id:'f:' + q.id, name:(c && c.name) || q.name, st:c ? c.state : cleanState({}), tag:c ? 'na żywo' : !KONF || ACC.down ? 'konta niedostępne' : ACC.dead[q.uid] ? 'niedostępna' : 'wczytywanie', sq:q.id}); }
+    if (q.uid) { const c = ACC.live[q.uid]; list.push({id:'f:' + q.id, name:(c && c.name) || q.name, st:c ? c.state : cleanState({}), tag:c ? 'na żywo' : !KONF || ACC.down ? 'konta niedostępne' : ACC.dead[q.uid] ? 'niedostępna' : 'wczytywanie', sq:q.id, off:!c}); }
     else { try { list.push({id:'f:' + q.id, name:q.name, st:decodeState(q.code), tag:'znajomy', sq:q.id}); } catch (e) {} }
   });
   if (LINKVIEW && !LINKVIEW.id) list.push({id:'link', name:LINKVIEW.name, st:LINKVIEW.state, tag:LINKVIEW.live ? 'na żywo, z linku' : 'z linku'});
@@ -2951,9 +2969,10 @@ const trLongestWait = (ps, plan) => {
 /* Kogo wliczyć do planu: wybór zostaje w przeglądarce. Nowa osoba w drużynie wlicza się sama, jeśli jest miejsce (najwyżej 4). */
 const LS_TR = 'duszki-wymiany';
 /* trFair: tryb „Po równo” (domyślny) zamiast „Najszybciej”. */
-let trOn = new Set(), trSeen = new Set(), trText = '', trFair = true;
-try { const o = JSON.parse(localStorage.getItem(LS_TR) || 'null'); if (o && Array.isArray(o.on) && Array.isArray(o.seen)) { trOn = new Set(o.on.filter(x => typeof x === 'string').slice(0, 4)); trSeen = new Set(o.seen.filter(x => typeof x === 'string').slice(-100)); } if (o && o.fair === false) trFair = false; } catch (e) {}
-const trSave = () => { try { localStorage.setItem(LS_TR, JSON.stringify({on:[...trOn], seen:[...trSeen].slice(-100), fair:trFair})); } catch (e) {} };
+/* unWho: czyje duszki pokazuje panel „Duszki tylko u jednej osoby” (pusty: nikt nie jest wybrany). */
+let trOn = new Set(), trSeen = new Set(), trText = '', trFair = true, unWho = '', unText = '';
+try { const o = JSON.parse(localStorage.getItem(LS_TR) || 'null'); if (o && Array.isArray(o.on) && Array.isArray(o.seen)) { trOn = new Set(o.on.filter(x => typeof x === 'string').slice(0, 4)); trSeen = new Set(o.seen.filter(x => typeof x === 'string').slice(-100)); } if (o && o.fair === false) trFair = false; if (o && typeof o.solo === 'string') unWho = o.solo.slice(0, 40); } catch (e) {}
+const trSave = () => { try { localStorage.setItem(LS_TR, JSON.stringify({on:[...trOn], seen:[...trSeen].slice(-100), fair:trFair, solo:unWho})); } catch (e) {} };
 const trPick = list => {
   const was = [...trOn].join() + '|' + [...trSeen].join();
   list.forEach(m => { if (!trSeen.has(m.id)) { trSeen.add(m.id); if (trOn.size < 4) trOn.add(m.id); } });
@@ -3014,6 +3033,66 @@ const renderTrades = list => {
   }
   trText = 'Plan wymian duszków, ' + (trFair ? 'po równo' : 'najszybciej') + ' (' + plan.length + ' ' + plural(plan.length, 'mecz', 'mecze', 'meczów') + '):\n' + plan.map((m, i) => 'Mecz ' + (i + 1) + ':\n' + m.map(c => '- ' + ps[c.g].name + ' → ' + ps[c.r].name + ': #' + c.x.v.no + ' ' + full(c.x.f, c.x.v)).join('\n')).join('\n');
 };
+/* Duszki tylko u jednej osoby: warianty, które w całej drużynie (wszystkie kolekcje w tabeli) ma tylko ona. Kto kończy z grą,
+   musi je rozdać, żeby nie przepadły. Do meczu wnosi się jednego duszka, więc jeden mecz to jeden oddany duszek: najpierw najrzadsze.
+   Odbierają osoby zaznaczone w planie wymian, jeśli ta osoba też tam jest (grają razem), a inaczej wszyscy pozostali. Każdy duszek
+   idzie do tego, kto dostał dotąd najmniej, a przy remisie do tego, kto ma najmniej duszków. Kolekcja, która się nie wczytała,
+   nic nie wnosi do porównania i nie odbiera. */
+const lvOf = (st, k) => { const l = st.levels[k] || 0; return l >= 5 ? 5 : l >= 1 ? 1 : 0; };
+const soloOf = (list, i) => {
+  const out = [];
+  MSF.forEach(f => f.vars.forEach(v => { const l = lvOf(list[i].st, v.key); if (l && !list.some((m, j) => j !== i && lvOf(m.st, v.key))) out.push({f, v, lvl:l, val:trVal(f, v)}); }));
+  return out.sort((a, b) => b.val - a.val || a.v.no - b.v.no);
+};
+const renderSolo = list => {
+  const box = $('#un');
+  unText = ''; $('#un-copy').hidden = true; $('#un-ppl').innerHTML = ''; $('#un-plan').innerHTML = ''; $('#un-plan2').innerHTML = ''; $('#un-more').hidden = true; $('#un-note').textContent = '';
+  box.hidden = list.length < 2;
+  if (box.hidden) return;
+  const own = list.map(m => MSF.reduce((a, f) => a + f.vars.filter(v => lvOf(m.st, v.key)).length, 0));
+  const solo = list.map((m, i) => m.off ? null : soloOf(list, i));
+  const btns = list.map((m, i) => { const n = solo[i] ? solo[i].length : -1;
+    return '<button type="button" data-unid="' + esc(m.id) + '" aria-pressed="' + (m.id === unWho) + '" aria-label="' + esc(m.name + ': ' + (n < 0 ? 'kolekcja się jeszcze nie wczytała' : n + ' ' + plural(n, 'duszek', 'duszki', 'duszków') + ' tylko u tej osoby')) + '">' + esc(m.name) + '<small>' + (n < 0 ? '?' : n) + '</small></button>'; }).join('');
+  const el = $('#un-who');
+  if (el.dataset.h !== btns) {
+    /* Przebudowa przycisków nie może zgubić fokusu z tego, który właśnie naciśnięto klawiaturą. */
+    const fid = document.activeElement && el.contains(document.activeElement) ? document.activeElement.dataset.unid : null;
+    el.dataset.h = btns; el.innerHTML = btns;
+    if (fid) { const f = [...el.querySelectorAll('button[data-unid]')].find(x => x.dataset.unid === fid); if (f) f.focus(); }
+  }
+  const offs = list.filter(m => m.off).map(m => m.name);
+  const offNote = offs.length ? 'Nie wczytała się jeszcze kolekcja: ' + offs.join(', ') + '. Do tego czasu lista może pokazywać za dużo.' : '';
+  const i = list.findIndex(m => m.id === unWho);
+  $('#un-note').textContent = offNote;
+  if (i < 0) { $('#un-sum').textContent = 'Kliknij osobę, żeby zobaczyć duszki, które ma tylko ona, i plan ich rozdania.'; return; }
+  const p = list[i], items = solo[i], who = '<b>' + esc(p.name) + '</b>';
+  if (!items) { $('#un-sum').innerHTML = who + ': kolekcja jeszcze się nie wczytała.'; return; }
+  if (!own[i]) { $('#un-sum').innerHTML = who + ': w kolekcji nie ma jeszcze żadnego duszka.'; return; }
+  if (!items.length) { $('#un-sum').innerHTML = who + ': nic nie przepadnie, bo każdego duszka z tej kolekcji ma też ktoś inny w drużynie.'; return; }
+  const n = items.length;
+  const inTr = trOn.has(p.id) && list.some((m, j) => j !== i && !m.off && trOn.has(m.id));
+  const rec = list.map((m, j) => j).filter(j => j !== i && !list[j].off && (!inTr || trOn.has(list[j].id)));
+  $('#un-sum').innerHTML = 'Tylko ' + who + ' ma ' + (n === 1 ? 'tego duszka' : 'te <b>' + n + '</b> ' + plural(n, 'duszek', 'duszki', 'duszków')) + '. ' +
+    (rec.length ? 'Do meczu wnosi się jednego duszka, więc rozdanie ' + (n === 1 ? 'zajmie jeden mecz.' : 'zajmie <b>' + n + '</b> ' + plural(n, 'mecz', 'mecze', 'meczów') + ', najrzadsze najpierw.') : 'Kolekcje pozostałych osób się nie wczytały, więc nie ma jeszcze komu ich rozdać.');
+  const got = {}; rec.forEach(j => { got[j] = 0; });
+  const plan = !rec.length ? [] : items.map(x => { const r = rec.reduce((b, j) => got[j] < got[b] || (got[j] === got[b] && own[j] < own[b]) ? j : b, rec[0]); got[r]++; return Object.assign({r}, x); });
+  const line = (x, k) => '<li class="tr-m"><b>Mecz ' + (k + 1) + '</b><ul><li class="tr-t' + (p.id === 'me' || list[x.r].id === 'me' ? ' me' : '') + '">' + tile(x.f, x.v) +
+    '<span><b>' + esc(p.name) + '</b><span aria-hidden="true"> → </span><span class="vh"> oddaje, </span><b>' + esc(list[x.r].name) + '</b><span class="vh"> odbiera</span>' +
+    '<small>' + noTag(x.v) + esc(full(x.f, x.v)) + ', ' + RAR[x.f.r].toLowerCase() + (x.lvl === 5 ? ', opanowany' : '') + '</small></span></li></ul></li>';
+  const SHOW = 4;
+  $('#un-plan').innerHTML = plan.slice(0, SHOW).map(line).join('');
+  if (plan.length > SHOW) {
+    $('#un-more').hidden = false;
+    $('#un-more-s').textContent = 'Pokaż kolejne mecze (' + (plan.length - SHOW) + ')';
+    $('#un-plan2').innerHTML = plan.slice(SHOW).map((x, k) => line(x, k + SHOW)).join('');
+  }
+  if (!plan.length) return;
+  $('#un-ppl').innerHTML = rec.map(j => '<li><b>' + esc(list[j].name) + '</b>: dostaje ' + got[j] + '</li>').join('');
+  $('#un-note').textContent = (inTr ? 'Odbierają osoby zaznaczone w planie wymian, bo grają razem. ' : rec.length > 3 ? 'Odbierają wszyscy pozostali, a mecz mieści 4 osoby. Jeśli gracie w mniejszym składzie, zaznacz go w planie wymian razem z tą osobą. ' : '') +
+    'Każdy duszek idzie do osoby, która dostała dotąd najmniej. Odbiorca musi wyjść z meczu ekstrakcją, bo kto zginie, traci niesione duszki. W tych samych meczach reszta drużyny może się wymieniać według planu wyżej.' + (offNote ? ' ' + offNote : '');
+  $('#un-copy').hidden = false;
+  unText = p.name + ': duszki, których nie ma nikt inny w drużynie (' + n + '). Plan rozdania, jeden duszek na mecz:\n' + plan.map((x, k) => 'Mecz ' + (k + 1) + ': ' + p.name + ' → ' + list[x.r].name + ': #' + x.v.no + ' ' + full(x.f, x.v) + (x.lvl === 5 ? ' (opanowany)' : '')).join('\n');
+};
 const renderSquadTable = () => {
   const list = members(), cur = VIEW.who === 'friend' ? (VIEW.id ? 'f:' + VIEW.id : 'link') : VIEW.who;
   const dl = (st, k) => { const l = st.levels[k] || 0; return l >= 5 ? 5 : l >= 1 ? 1 : 0; };
@@ -3037,6 +3116,7 @@ const renderSquadTable = () => {
   const solo = list.length < 2;
   $('#sq-table').parentElement.hidden = solo;
   renderTrades(list);
+  renderSolo(list);
   if (solo) { $('#sq-table').innerHTML = ''; $('#sq-sum').textContent = 'W drużynie jest na razie ' + (list.length ? 'tylko jedna kolekcja' : 'pusto') + '. Wklej wyżej link od znajomego, a pojawi się tu tabela: kto ma które warianty i złote nagrody.'; return; }
   $('#sq-table').innerHTML = head + body + goldBody;
   $('#sq-sum').textContent = 'Razem w tym zestawieniu: ' + any + ' z 59 wariantów i ' + anyGold + ' z ' + GOLD_ITEMS.length + ' złotych nagród ma co najmniej jedna osoba.' + (list.length < 2 ? (isOwnerAcc() || !hasSite() ? ' Dodaj znajomego, żeby porównać.' : ' Dodaj znajomego albo zacznij własną kolekcję, żeby porównać.') : '');
@@ -3641,6 +3721,11 @@ $('#tr-mode').addEventListener('click', e => {
   trFair = fair; trSave(); renderSquadTable();
 });
 $('#tr-copy').addEventListener('click', async e => { flash(e.currentTarget, trText && await copyText(trText) ? 'Skopiowano' : 'Nie udało się skopiować'); });
+$('#un-who').addEventListener('click', e => {
+  const b = e.target.closest('button[data-unid]'); if (!b) return;
+  unWho = unWho === b.dataset.unid ? '' : b.dataset.unid; trSave(); renderSolo(members());
+});
+$('#un-copy').addEventListener('click', async e => { flash(e.currentTarget, unText && await copyText(unText) ? 'Skopiowano' : 'Nie udało się skopiować'); });
 $('#p-copy').addEventListener('click', async e => {
   const btn = e.currentTarget;
   flash(btn, await copyText(fileText()) ? 'Skopiowano, wklej w kolekcja.js' : 'Nie udało się skopiować');
