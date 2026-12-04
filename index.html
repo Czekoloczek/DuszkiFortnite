@@ -151,6 +151,8 @@ input::placeholder{color:var(--overlay)}
 .help[open]>summary::before{background:var(--text);color:var(--crust)}
 .help>p{margin:8px 0 0;max-width:80ch}
 .under .help[open]{flex-basis:100%}
+section > .help,#st-more > .help{margin:14px 0 0}
+.panel .help,.under .help{margin:0}
 .copy{border:0;background:none;padding:0;color:var(--other);font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .copy:hover{color:var(--text)}
 .pending{flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 14px;border-radius:14px;font-size:14px;color:var(--text);
@@ -1019,7 +1021,7 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
   </div>
   <div class="mast-list" id="mast-list"></div>
   <p class="mast-total" id="mast-total"></p>
-  <p class="fine">Do 5. poziomu trzeba 450, 600, 1&nbsp;100 i 2&nbsp;100 PD, razem 4&nbsp;250. Pojemnik daje 75 PD, powalenie 100, eliminacja 200, asysta 75, a w lobby z botami ćwierć tego. Złoty wariant daje potrójny bonus PD za eliminacje. Kalkulator liczy od początku ustawionego poziomu i zakłada, że rozwijasz jednego duszka naraz.</p>
+  <details class="help"><summary>Skąd te liczby</summary><p>Do 5. poziomu trzeba 450, 600, 1&nbsp;100 i 2&nbsp;100 PD, razem 4&nbsp;250. Pojemnik daje 75 PD, powalenie 100, eliminacja 200, asysta 75, a w lobby z botami ćwierć tego. Złoty wariant daje potrójny bonus PD za eliminacje. Kalkulator liczy od początku ustawionego poziomu i zakłada, że rozwijasz jednego duszka naraz.</p></details>
 </section>
 </div>
 
@@ -1032,12 +1034,11 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
     <div class="odds" id="odds"></div>
     <div class="routes" id="routes"></div>
   </div>
-  <p class="only-pl fine">Liczone z wag Royal Arena dla wersji 43.11 i pokazanej kolekcji. Rachunek pomija Pluskotka, Sir Oscara Drugiego, Mini Miku i Zee, bo nie ma ich w odczytanych pulach, oraz podbicie wariantów w Złotym Tygodniu, którego wartości Epic nie podał.</p>
-  <p class="only-en fine">Liczone z wag Royal Arena dla wersji 43.11 i pokazanej kolekcji. Rachunek pomija Squiplasha, Sir Oscara, Mini Miku i Zee, bo nie ma ich w odczytanych pulach, oraz podbicie wariantów w Złotym Tygodniu, którego wartości Epic nie podał.</p>
+  <details class="help"><summary>Skąd te liczby</summary><p class="only-pl">Liczone z wag Royal Arena dla wersji 43.11 i pokazanej kolekcji. Rachunek pomija Pluskotka, Sir Oscara Drugiego, Mini Miku i Zee, bo nie ma ich w odczytanych pulach, oraz podbicie wariantów w Złotym Tygodniu, którego wartości Epic nie podał.</p><p class="only-en">Liczone z wag Royal Arena dla wersji 43.11 i pokazanej kolekcji. Rachunek pomija Squiplasha, Sir Oscara, Mini Miku i Zee, bo nie ma ich w odczytanych pulach, oraz podbicie wariantów w Złotym Tygodniu, którego wartości Epic nie podał.</p></details>
 </section>
 <section id="mapa" class="live sub" aria-labelledby="h-mapa">
   <h2 id="h-mapa">Mapa łowów</h2>
-  <p class="lede">Bossowie z duszkami, skarbce, skrzynie duszków i punkty ekstrakcji na Crossbones Isle. W panelu warstw włączysz resztę: skrzynie, amunicję, pojazdy, leczenie i inne, razem prawie 3000 punktów. Liczba przy bossie to warianty, których brakuje w pokazanej kolekcji. Kliknij punkt, żeby zobaczyć, co to jest.</p>
+  <p class="lede">Bossowie z duszkami, skarbce, skrzynie duszków i punkty ekstrakcji na Crossbones Isle. Liczba przy bossie to warianty, których brakuje w pokazanej kolekcji. Kliknij punkt, żeby zobaczyć, co to jest.</p>
   <div class="map-grid">
     <div class="map" id="map" tabindex="0" role="group" aria-label="Mapa wyspy. Plus i minus przybliżają, zero pokazuje całą mapę, strzałki przesuwają przybliżoną mapę.">
       <div class="map-in" id="map-in">
@@ -1058,7 +1059,7 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
       <div class="layers" id="layers" role="group" aria-labelledby="lay-title"></div>
     </div>
   </div>
-  <p class="fine">Przybliżasz przyciskami, kółkiem myszy z Ctrl, dwoma palcami albo dwuklikiem, a przybliżoną mapę przesuwasz, przeciągając ją. Obraz wyspy i położenie lokacji z fortnite-api.com, punkty orientacyjne z interaktywnej mapy Fortnite Wiki. Bossowie, skarbce, punkty ekstrakcji, postacie i wszystkie warstwy z kropkami pochodzą z <a href="https://fortnite.gg/map">interaktywnej mapy fortnite.gg</a> dla wersji 43.11, przeniesione na ten obraz według położenia lokacji, więc mogą być przesunięte o kilkadziesiąt metrów. Kropki to miejsca, w których coś może się pojawić: nie w każdym meczu jest wszystko.</p>
+  <details class="help"><summary>Obsługa mapy i źródła</summary><p>W panelu warstw włączysz resztę: skrzynie, amunicję, pojazdy, leczenie i inne, razem prawie 3000 punktów. Kropki to miejsca, w których coś może się pojawić: nie w każdym meczu jest wszystko. Przybliżasz przyciskami, kółkiem myszy z Ctrl, dwoma palcami albo dwuklikiem, a przybliżoną mapę przesuwasz, przeciągając ją.</p><p>Obraz wyspy i położenie lokacji z fortnite-api.com, punkty orientacyjne z interaktywnej mapy Fortnite Wiki. Bossowie, skarbce, punkty ekstrakcji, postacie i wszystkie warstwy z kropkami pochodzą z <a href="https://fortnite.gg/map">interaktywnej mapy fortnite.gg</a> dla wersji 43.11, przeniesione na ten obraz według położenia lokacji, więc mogą być przesunięte o kilkadziesiąt metrów.</p></details>
 </section>
 <section id="zloto" class="sub" aria-labelledby="h-zloto">
   <h2 id="h-zloto">Złote dropy</h2>
@@ -1082,7 +1083,7 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
   </div>
   <h3 class="zl-h live">Szansa z jednej skrzyni</h3>
   <div class="tablewrap live"><table class="odds-t" id="odds-t"></table></div>
-  <p class="fine live">Szanse podał Epic Games, za Fortnite Wiki. W ostatnich Treasure Hours (5 grudnia, 17:20–19:20) Epic podbija Pirate Shop Access 10 razy, złote stroje 20 razy (10 razy z Treasure Hours i 2 razy ze Złotego Tygodnia) i auta ze złotą naklejką 10 razy. Pozostałe nagrody zostają bez zmian. Dla porównania w złotych Treasure Hours 28 listopada złoty strój miał 1 na 104 167. Od 19:20 skrzynie mają mocno podbite szanse na wszystkie nagrody, których nie masz, ale dokładnych wartości nie podano.</p>
+  <details class="help live"><summary>Skąd te szanse</summary><p>Szanse podał Epic Games, za Fortnite Wiki. W ostatnich Treasure Hours (5 grudnia, 17:20–19:20) Epic podbija Pirate Shop Access 10 razy, złote stroje 20 razy (10 razy z Treasure Hours i 2 razy ze Złotego Tygodnia) i auta ze złotą naklejką 10 razy. Pozostałe nagrody zostają bez zmian. Dla porównania w złotych Treasure Hours 28 listopada złoty strój miał 1 na 104 167. Od 19:20 skrzynie mają mocno podbite szanse na wszystkie nagrody, których nie masz, ale dokładnych wartości nie podano.</p></details>
   <div class="panel calc live">
     <div class="calc-in">
       <span class="calc-q"><label for="zl-n">Ile skrzyń otworzysz?</label><button type="button" class="linkbtn" id="zl-mine" title="Suma zwykłych, rzadkich i skrzyń duszków z liczników w zakładce Statystyki" hidden></button></span>
@@ -1122,7 +1123,7 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
 <div class="view" id="v-druzyna">
 <section id="druzyna" aria-labelledby="h-druzyna">
   <h2 id="h-druzyna">Drużyna</h2>
-  <p class="lede">Porównaj kolekcje ze znajomymi. Każdy może zaznaczyć swoje duszki jako własną kolekcję i wysłać link. Link do kolekcji z przeglądarki zawiera jej stan z chwili kopiowania, więc po zmianach trzeba wysłać nowy.</p>
+  <p class="lede">Porównaj kolekcje ze znajomymi i zaplanuj, kto komu oddaje duszki.</p>
   <div class="sq-grid">
     <div class="panel">
       <h3 id="sq-me-h">Udostępnij kolekcję</h3>
@@ -1150,14 +1151,14 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
   <p class="fine" id="sq-sum"></p>
   <div class="panel tr" id="tr">
     <div class="tr-h"><h3>Wymiany w drużynie</h3><button type="button" class="btn ghost" id="tr-copy">Kopiuj plan</button></div>
-    <p>Plan na kolejne mecze: kto komu oddaje którego duszka. Najrzadsze duszki idą jak najwcześniej, a gdy kilka osób ma tego samego, oddaje osoba, która ma go opanowanego, bo odzyska go za pół ceny.</p>
+    <p>Plan na kolejne mecze: kto komu oddaje którego duszka.</p>
+    <details class="help"><summary>Jak działa wymiana</summary><p>Najrzadsze duszki idą jak najwcześniej, a gdy kilka osób ma tego samego, oddaje osoba, która ma go opanowanego, bo odzyska go za pół ceny.</p><p>W grze (według Fortnite Wiki) do meczu każdy wnosi jednego duszka, tego założonego. Dawca upuszcza go, a odbiorca podnosi i ekstrahuje. Duszek trafia wtedy do kolekcji odbiorcy z poziomem, jaki miał, ale bez odznaki 1st Edition. Ekstrakcja na 5. poziomie od razu go opanowuje. Dawca traci duszka z ekwipunku i może go odzyskać w lobby za Pył duszków (opanowanego za pół ceny). W kolekcji dawcy zostaje jako odkryty. Niesione duszki zajmują miejsca w ekwipunku, najwyżej 5. Kto zginie albo wyjdzie z meczu, traci wszystkie, które niesie.</p></details>
     <fieldset class="tr-pick" id="tr-whof"><legend>Kogo wliczyć do planu<small>Zaznacz osoby, które grają razem w meczu: najwyżej 4, tyle mieści drużyna w Fortnite.</small></legend><div class="tr-who" id="tr-who"></div><p class="tr-who-n" id="tr-who-n"></p></fieldset>
     <div class="tr-mode" id="tr-mode" hidden><span class="tr-mode-l" id="tr-mode-l">Podział</span><div class="seg" role="group" aria-labelledby="tr-mode-l"><button type="button" data-trmode="fair" aria-pressed="true">Po równo</button><button type="button" data-trmode="fast" aria-pressed="false">Najszybciej</button></div><p class="tr-mode-n" id="tr-mode-n"></p></div>
     <p class="tr-sum" id="tr-sum" role="status"></p>
     <ul class="tr-ppl" id="tr-ppl"></ul>
     <ol class="tr-plan" id="tr-plan"></ol>
     <details class="tr-more" id="tr-more" hidden><summary id="tr-more-s"></summary><ol class="tr-plan" id="tr-plan2"></ol></details>
-    <p class="fine">Jak to działa w grze (według Fortnite Wiki): do meczu każdy wnosi jednego duszka, tego założonego. Dawca upuszcza go, a odbiorca podnosi i ekstrahuje. Duszek trafia wtedy do kolekcji odbiorcy z poziomem, jaki miał, ale bez odznaki 1st Edition. Ekstrakcja na 5. poziomie od razu go opanowuje. Dawca traci duszka z ekwipunku i może go odzyskać w lobby za Pył duszków (opanowanego za pół ceny). W kolekcji zostaje mu jako odkryty. Niesione duszki zajmują miejsca w ekwipunku, najwyżej 5. Kto zginie albo wyjdzie z meczu, traci wszystkie, które niesie.</p>
   </div>
   <div class="panel tr" id="un" hidden>
     <div class="tr-h"><h3>Duszki tylko u jednej osoby</h3><button type="button" class="btn ghost" id="un-copy" hidden>Kopiuj plan</button></div>
@@ -1175,7 +1176,7 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
 <div class="view" id="v-statystyki">
 <section id="statystyki" aria-labelledby="h-stat">
   <h2 id="h-stat">Statystyki skrzyń</h2>
-  <p class="lede live">Ile skrzyń jest otwartych i co statystycznie powinno z nich wypaść. Liczby są w grze: Zadania, zakładka Treasure Hunt. Gra liczy je tylko w tym sezonie i tylko do ostatniego etapu misji: zwykłe skrzynie do 1000, rzadkie i skrzynie duszków do 100.</p>
+  <p class="lede live">Ile skrzyń jest otwartych i co statystycznie powinno z nich wypaść. Liczby są w grze: Zadania, zakładka Treasure Hunt (zwykłe skrzynie liczy do 1000, rzadkie i skrzynie duszków do 100).</p>
   <p class="lede after-only">Ile skrzyń było otwartych w sezonie, według licznika z zakładki Treasure Hunt, i co statystycznie powinno z nich wypaść.</p>
   <div class="st-grid">
     <div class="panel">
@@ -1194,7 +1195,7 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
   <div id="st-more" hidden>
     <h3 class="zl-h">Co powinno z tego wypaść</h3>
     <div class="tablewrap"><table class="odds-t" id="st-exp"></table></div>
-    <p class="fine">Średnia to liczba skrzyń razy szansa z jednej skrzyni, przy zwykłych szansach: bez Złotego Tygodnia i Treasure Hours. Zakopanych skrzyń licznik w grze nie pokazuje. Nagrody ze skrzyń otwartych przez drużynę też trafiają do Ciebie, więc w kolekcji może być więcej, niż wychodzi z samych Twoich skrzyń. Gadżetów strona nie zaznacza.</p>
+    <details class="help"><summary>Skąd te liczby</summary><p>Średnia to liczba skrzyń razy szansa z jednej skrzyni, przy zwykłych szansach: bez Złotego Tygodnia i Treasure Hours. Zakopanych skrzyń licznik w grze nie pokazuje. Nagrody ze skrzyń otwartych przez drużynę też trafiają do Ciebie, więc w kolekcji może być więcej, niż wychodzi z samych Twoich skrzyń. Gadżetów strona nie zaznacza.</p></details>
   </div>
   <div id="st-team" hidden>
     <h3 class="zl-h">Skrzynie w drużynie</h3>
