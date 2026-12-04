@@ -2566,6 +2566,27 @@ const refreshLive = async uid => {
   upd(LINKVIEW); if (VIEW !== LINKVIEW) upd(VIEW.who === 'friend' ? VIEW : null);
   if (VIEW.who === 'friend' && VIEW.uid === uid) applyView(); else { renderWho(); renderSquadTable(); }
 };
+/* Kolekcje znajomych z kont strona czyta przy wejściu, a potem co minutę, gdy karta jest na wierzchu, i od razu po powrocie do karty
+   (najwyżej raz na 15 sekund). Zmiany u znajomego widać więc bez przeładowania strony. Rysuje ponownie tylko wtedy, gdy któraś
+   kolekcja się zmieniła, żeby nie gubić fokusu w tabeli. */
+const LIVE = {at:0, busy:false};
+const liveSig = uid => { const c = ACC.live[uid]; return c ? c.at + ':' + c.name : ''; };
+const refreshFriends = async () => {
+  if (!ACC.pb || document.hidden || LIVE.busy) return;
+  const ids = [...new Set(squad.filter(x => x.uid).map(x => x.uid).concat(LINKVIEW && LINKVIEW.live && LINKVIEW.uid ? [LINKVIEW.uid] : []))];
+  LIVE.at = Date.now();
+  if (!ids.length) return;
+  const was = ids.map(liveSig);
+  LIVE.busy = true;
+  try { await Promise.all(ids.map(u => fetchLive(u).catch(() => null))); } finally { LIVE.busy = false; }
+  const ch = ids.filter((u, i) => liveSig(u) !== was[i]);
+  if (!ch.length) return;
+  ch.forEach(uid => {
+    const v = ACC.live[uid], upd = o => { if (v && o && o.uid === uid) { Object.assign(o, {state:v.state, name:v.name || o.name, at:v.at}); o.loading = false; o.missing = false; } };
+    upd(LINKVIEW); if (VIEW !== LINKVIEW) upd(VIEW.who === 'friend' ? VIEW : null);
+  });
+  if (VIEW.who === 'friend' && VIEW.uid && ch.includes(VIEW.uid)) applyView(); else { renderWho(); renderSquadTable(); }
+};
 /* Dla odwiedzających: kolekcja strony z konta właściciela, tylko oznaczona, niepusta i nowsza niż kolekcja.js. */
 const loadOwnerRow = async () => {
   if (!ACC.pb || !KONF.owner) return;
@@ -2826,9 +2847,10 @@ const acctInit = async () => {
   if (KONF.owner) loadOwnerRow();
   if (LINKVIEW && LINKVIEW.live && LINKVIEW.loading) refreshLive(LINKVIEW.uid);
   squad.filter(x => x.uid).forEach(x => fetchLive(x.uid).then(() => { renderWho(); renderSquadTable(); }));
+  LIVE.at = Date.now(); setInterval(refreshFriends, 60000);
 };
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') { acctPull(); invCheck(false); }
+  if (document.visibilityState === 'visible') { acctPull(); invCheck(false); if (Date.now() - LIVE.at > 15000) refreshFriends(); }
   else if (ACC.saving && ACC.ready && !ACC.busy) { clearTimeout(ACC.timer); acctFlush(); }
 });
 window.addEventListener('pagehide', () => { if (ACC.saving && ACC.ready && !ACC.busy) { clearTimeout(ACC.timer); acctFlush(); } });
