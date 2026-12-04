@@ -4309,8 +4309,9 @@ const epicPoll = (run, ms) => {
   clearTimeout(EPIC.timer);
   EPIC.timer = setTimeout(async () => {
     if (run !== EPIC.run || EPIC.st !== 'wait' || EPIC.busy) return;
-    /* Ważności logowania pilnuje serwer kont. Strona kończy sama dopiero minutę później, gdyby serwer nie odpowiadał. */
-    if (Date.now() > EPIC.until + 60000) { epicFail('Strona logowania Epic wygasła. Zacznij jeszcze raz.'); return; }
+    /* Ważności logowania i gotowego wyniku pilnuje serwer kont: gdy minie, odpowiada błędem 410. Wynik czeka tam kilka minut od odczytu,
+       który może skończyć się już po terminie Epic, więc sama strona przestaje pytać dopiero kwadrans po tym terminie, gdyby serwer nigdy nie skończył. */
+    if (Date.now() > EPIC.until + 15 * 60000) { epicFail('Strona logowania Epic wygasła. Zacznij jeszcze raz.'); return; }
     EPIC.busy = true;
     const r = await epicApi('poll', {id:EPIC.id});
     EPIC.busy = false;

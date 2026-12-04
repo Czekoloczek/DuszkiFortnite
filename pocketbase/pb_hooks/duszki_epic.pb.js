@@ -10,3 +10,6 @@ routerAdd("POST", "/api/duszki/epic/start", (e) => require(`${__hooks}/duszki_ep
 
 // Czy osoba już potwierdziła w Epic; jeśli tak, odczyt duszków i zamknięcie sesji Epic.
 routerAdd("POST", "/api/duszki/epic/poll", (e) => require(`${__hooks}/duszki_epic.js`).poll(e));
+
+// Co minutę usuwa z pamięci wygasłe logowania i wyniki, także gdy nikt w tym czasie nie synchronizuje.
+cronAdd("duszki-epic-sweep", "* * * * *", () => require(`${__hooks}/duszki_epic.js`).sweep());
