@@ -126,6 +126,9 @@ h2{font:400 clamp(27px,3.4vw,36px)/1.05 var(--display);text-transform:uppercase;
 
 /* filtry */
 .controls{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-top:12px}
+/* Album: status i szukanie w pierwszym rzędzie, sezon, wariant, sortowanie i widok w drugim. Na telefonie drugi rząd chowa się pod przyciskiem „Filtry”. */
+.controls .extra{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;flex-basis:100%}
+.more-btn{display:none}
 .seg{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border-radius:999px;background:var(--mantle);box-shadow:inset 0 0 0 1px var(--surface0)}
 .seg button{border:0;background:none;color:var(--subtext);font-weight:600;font-size:13.5px;padding:7px 14px;border-radius:999px;cursor:pointer}
 .seg button:hover{color:var(--text)}
@@ -133,11 +136,21 @@ h2{font:400 clamp(27px,3.4vw,36px)/1.05 var(--display);text-transform:uppercase;
 .seg button:disabled{opacity:.6;cursor:default}
 input[type=search],select{font:500 14px var(--body);color:var(--text);background:var(--mantle);border:0;box-shadow:inset 0 0 0 1px var(--surface0);border-radius:999px;padding:9px 14px;min-width:0}
 input[type=search]{width:180px}
+#f-q{flex:1 1 180px;max-width:320px;width:auto}
 input::placeholder{color:var(--overlay)}
 .under{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0 0;font-size:13px;color:var(--overlay)}
 .under .sync[data-s="ok"]{color:var(--ok)}
 .under .sync[data-s="warn"]{color:var(--warn)}
 .under p{margin:0;flex-basis:100%;max-width:96ch}
+/* Objaśnienia pod „?”: krótki napis, a pełny opis po kliknięciu. */
+.help{color:var(--overlay);font-size:13px}
+.help>summary{display:inline-flex;align-items:center;gap:7px;list-style:none;cursor:pointer;color:var(--subtext);font-weight:600;border-radius:99px;padding:2px 10px 2px 2px;margin-left:-2px}
+.help>summary::-webkit-details-marker{display:none}
+.help>summary::before{content:"?";flex:none;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:color-mix(in srgb,var(--text) 14%,transparent);color:var(--text);font:700 12px/1 var(--body)}
+.help>summary:hover{color:var(--text)}
+.help[open]>summary::before{background:var(--text);color:var(--crust)}
+.help>p{margin:8px 0 0;max-width:80ch}
+.under .help[open]{flex-basis:100%}
 .copy{border:0;background:none;padding:0;color:var(--other);font-size:13px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .copy:hover{color:var(--text)}
 .pending{flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 14px;border-radius:14px;font-size:14px;color:var(--text);
@@ -820,13 +833,40 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
   .hero-in{padding:30px 16px 18px}
   .wrap{padding:26px 16px 48px;gap:40px}
   .odds,.routes{grid-template-columns:1fr}
-  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .solo{grid-column:span 1}
-  .set{padding:14px 12px}
-  input[type=search]{flex:1 1 140px;width:auto}
+  input[type=search],#f-q{flex:1 1 140px;max-width:none;width:auto}
   .seg{border-radius:18px}
   .controls .seg{width:100%}
   .controls .seg button{flex:1 1 auto;padding:8px 6px;font-size:13px;border-radius:14px}
+  /* Filtry albumu: na wierzchu status i szukanie, reszta po kliknięciu „Filtry”. */
+  .more-btn{display:inline-flex;align-items:center;gap:7px;flex:none;margin:0;font:600 14px var(--body);color:var(--text);background:var(--mantle);border:0;box-shadow:inset 0 0 0 1px var(--surface0);border-radius:999px;padding:9px 14px;cursor:pointer}
+  .more-btn svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+  .more-btn b{min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--mythic);color:var(--crust);font:700 11px/18px var(--body);text-align:center}
+  .more-btn[aria-expanded="true"]{background:var(--text);color:var(--crust);box-shadow:none}
+  .more-btn[aria-expanded="true"] b{background:var(--crust);color:var(--text)}
+  .controls .extra{display:none}
+  .controls.more-open .extra{display:flex}
+  .extra select{flex:1 1 140px}
+  /* Album na telefonie: cała rodzina (4 warianty) w jednym rzędzie, pod kartą wariant i szansa. Koszt jest w szczegółach duszka. */
+  .album{gap:12px;margin-top:16px}
+  .set{padding:12px 10px;gap:6px;border-radius:18px}
+  .set-h{gap:4px 8px}
+  .set-h h3{font-size:20px}
+  .set-h .no{font-size:13px}
+  .set-ab{font-size:12.5px}
+  .cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px;margin-top:4px}
+  .solo{grid-column:span 3;padding:0 2px;font-size:12.5px}
+  .card-open{gap:4px;border-radius:12px}
+  .card .tile{border-radius:12px}
+  .card .tile.noimg::before{font-size:20px}
+  .card[data-l="0"] .tile::before{inset:4px;border-radius:9px}
+  .card .no{top:4px;left:4px;padding:1px 4px;border-radius:5px;font-size:10.5px}
+  .card .st{top:3px;right:3px;width:24px;height:24px;font-size:13px}
+  .card .st::after{content:"";position:absolute;inset:-3px -3px -10px -10px}
+  .card .vl{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:0;padding:0 2px;font-size:12px;line-height:1.25}
+  .card .vl .vn{max-width:100%;overflow-wrap:anywhere}
+  .card .vl .ch{font-size:11.5px}
+  .card .vl .ch.long{flex-basis:auto}
+  .card .cs,.cs-note{display:none}
   .modal{padding:0;place-items:end center}
   .sheet{border-radius:24px 24px 0 0;padding:22px 16px;padding-bottom:calc(22px + env(safe-area-inset-bottom));max-height:94%}
 }
@@ -852,6 +892,7 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
 <symbol id="i-heart" viewBox="0 0 48 48"><path d="M24 40C11 31 6 24 6 17a9.5 9.5 0 0 1 18-4 9.5 9.5 0 0 1 18 4c0 7-5 14-18 23z"/></symbol>
 <symbol id="i-dl" viewBox="0 0 48 48"><path d="M24 7v24M14 22l10 10 10-10M8 34v5a2 2 0 0 0 2 2h28a2 2 0 0 0 2-2v-5"/></symbol>
 <symbol id="i-cards" viewBox="0 0 48 48"><rect x="17" y="6" width="25" height="32" rx="4"/><path d="M13 11.5 9.6 12.4a4 4 0 0 0-2.8 4.9l5.7 21.3a4 4 0 0 0 4.9 2.8l11.4-3"/><circle cx="29.5" cy="19" r="4.5"/><path d="M23 31c1.6-3.4 4-5 6.5-5s4.9 1.6 6.5 5"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 48 48"><path d="M7 14h19M38 14h3M7 24h5M24 24h17M7 34h17M36 34h5"/><circle cx="32" cy="14" r="5"/><circle cx="18" cy="24" r="5"/><circle cx="30" cy="34" r="5"/></symbol>
 <symbol id="i-info" viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M24 22v12"/><circle cx="24" cy="15" r="2.2" fill="currentColor" stroke="none"/></symbol>
 </defs></svg>
 
@@ -904,13 +945,7 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
 <nav class="subnav" aria-label="Kolekcja"><a href="#album" data-sub="album">Album</a><a href="#opanowanie" data-sub="opanowanie">Opanowanie</a></nav>
 <section id="album" class="sub" aria-labelledby="h-list">
   <h2 id="h-list">Album</h2>
-  <div class="controls">
-    <div class="seg" id="f-season" role="group" aria-label="Sezon">
-      <button type="button" data-v="ms">Mini-sezon</button>
-      <button type="button" data-v="s4">Sezon 4</button>
-      <button type="button" data-v="s3">Sezon 3</button>
-      <button type="button" data-v="all">Wszystkie</button>
-    </div>
+  <div class="controls" id="f-ctl">
     <div class="seg" id="f-status" role="group" aria-label="Status">
       <button type="button" data-v="all">Wszystkie</button>
       <button type="button" data-v="owned">Zebrane</button>
@@ -918,23 +953,32 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
       <button type="button" data-v="mastered">Opanowane</button>
     </div>
     <input type="search" id="f-q" placeholder="Szukaj duszka albo numeru" aria-label="Szukaj duszka po nazwie albo numerze">
-    <select id="f-variant" aria-label="Wariant">
-      <option value="all">Każdy wariant</option>
-      <option value="base">Bazowy</option>
-      <option value="fortune">Fortune</option>
-      <option value="cursed">Cursed</option>
-      <option value="gold">Gold</option>
-      <option value="other">Inne (archiwalne)</option>
-    </select>
-    <select id="f-sort" aria-label="Sortowanie">
-      <option value="dex">Numer, jak w grze</option>
-      <option value="rare">Najrzadsze najpierw</option>
-      <option value="missing">Najwięcej brakujących</option>
-      <option value="name">Nazwa A–Z</option>
-    </select>
-    <div class="seg" id="f-view" role="group" aria-label="Widok">
-      <button type="button" data-v="cards">Karty</button>
-      <button type="button" data-v="table">Tabela</button>
+    <button type="button" class="more-btn" id="f-more" aria-expanded="false" aria-controls="f-extra"><svg aria-hidden="true"><use href="#i-sliders"/></svg>Filtry<b id="f-more-n" aria-hidden="true" hidden></b></button>
+    <div class="extra" id="f-extra">
+      <div class="seg" id="f-season" role="group" aria-label="Sezon">
+        <button type="button" data-v="ms">Mini-sezon</button>
+        <button type="button" data-v="s4">Sezon 4</button>
+        <button type="button" data-v="s3">Sezon 3</button>
+        <button type="button" data-v="all">Wszystkie</button>
+      </div>
+      <select id="f-variant" aria-label="Wariant">
+        <option value="all">Każdy wariant</option>
+        <option value="base">Bazowy</option>
+        <option value="fortune">Fortune</option>
+        <option value="cursed">Cursed</option>
+        <option value="gold">Gold</option>
+        <option value="other">Inne (archiwalne)</option>
+      </select>
+      <select id="f-sort" aria-label="Sortowanie">
+        <option value="dex">Numer, jak w grze</option>
+        <option value="rare">Najrzadsze najpierw</option>
+        <option value="missing">Najwięcej brakujących</option>
+        <option value="name">Nazwa A–Z</option>
+      </select>
+      <div class="seg" id="f-view" role="group" aria-label="Widok">
+        <button type="button" data-v="cards">Karty</button>
+        <button type="button" data-v="table">Tabela</button>
+      </div>
     </div>
   </div>
   <div class="under">
@@ -942,6 +986,7 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
     <span class="sync" id="sync" role="status"></span>
     <span class="legend" aria-label="Statusy"><span><i class="l0">+</i>brak</span><span><i class="l1">✓</i>mam</span><span><i class="l5">★</i>opanowany</span></span>
     <button type="button" class="copy" id="copy">Kopiuj listę brakujących</button>
+    <details class="help"><summary>Jak czytać karty</summary><p>Kliknij kartę, żeby zobaczyć, skąd wypada duszek, z jaką szansą i ile kosztuje jego przywołanie. Kółko w rogu karty zmienia status: brak, mam, opanowany (w podglądzie cudzej kolekcji jest nieaktywne). Procent pod kartą to szansa z najlepszej skrzyni dla tego wyglądu<span class="cs-note">, a ✦ to koszt przywołania w Pyle Duszków</span>.</p></details>
     <div class="pending" id="pending" hidden>
       <p id="pending-t"></p>
       <div class="pending-a">
@@ -950,7 +995,6 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
         <button type="button" class="btn ghost" id="p-undo">Cofnij zmiany</button>
       </div>
     </div>
-    <p>Kliknij kartę, żeby zobaczyć, skąd wypada duszek i z jaką szansą. Kółko w rogu karty zmienia status (w podglądzie cudzej kolekcji jest nieaktywne). Procent to szansa z najlepszej skrzyni dla tego wyglądu, ✦ to koszt przywołania w Pyle Duszków.</p>
   </div>
   <div id="list"></div>
 </section>
@@ -1747,6 +1791,12 @@ const renderPlan = () => {
     (r.t.length ? '<div class="hits">' + r.t.map(x => hit(x)).join('') + '</div>' : '') + '</div></div>').join('');
 };
 
+/* Na telefonie sezon, wariant i sortowanie są pod przyciskiem „Filtry”; liczba na nim mówi, ile z nich jest zmienionych. */
+const moreSync = () => {
+  const n = (ui.season !== 'ms') + (ui.variant !== 'all') + (ui.sort !== 'dex'), b = $('#f-more-n');
+  b.hidden = !n; b.textContent = n || '';
+  $('#f-more').setAttribute('aria-label', n ? 'Filtry, zmienione: ' + n : 'Filtry');
+};
 const renderCount = () => {
   let total = 0, owned = 0;
   SEASONS.filter(s => ui.season === 'all' || s.id === ui.season).forEach(s => s.fams.forEach(f => f.vars.forEach(v => { total++; if (lv(v.key) >= 1) owned++; })));
@@ -1770,6 +1820,7 @@ const render = () => {
   $('#list').innerHTML = html;
   for (const [id, val] of [['f-season', ui.season], ['f-status', ui.status], ['f-view', ui.view]])
     document.querySelectorAll('#' + id + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === val));
+  moreSync();
   renderCount(); renderHero(); renderPlan(); renderMap(); renderGoldSprites(); renderMast(); renderSquadTable();
   if (openKey) renderModal();
 };
@@ -3781,6 +3832,10 @@ $('#f-variant').value = ui.variant;
 $('#f-variant').addEventListener('change', e => { ui.variant = e.target.value; saveUi(); render(); });
 $('#f-sort').value = ui.sort;
 $('#f-sort').addEventListener('change', e => { ui.sort = e.target.value; saveUi(); render(); });
+$('#f-more').addEventListener('click', () => {
+  const c = $('#f-ctl'), on = !c.classList.contains('more-open');
+  c.classList.toggle('more-open', on); $('#f-more').setAttribute('aria-expanded', on);
+});
 
 $('#copy').addEventListener('click', async e => {
   const btn = e.currentTarget;
