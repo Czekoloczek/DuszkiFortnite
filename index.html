@@ -3064,7 +3064,9 @@ const renderSolo = list => {
   const offNote = offs.length ? 'Nie wczytała się jeszcze kolekcja: ' + offs.join(', ') + '. Do tego czasu lista może pokazywać za dużo.' : '';
   const i = list.findIndex(m => m.id === unWho);
   $('#un-note').textContent = offNote;
-  if (i < 0) { $('#un-sum').textContent = 'Kliknij osobę, żeby zobaczyć duszki, które ma tylko ona, i plan ich rozdania.'; return; }
+  /* Same zera wyglądają jak błąd, więc gdy wszystkie kolekcje są wczytane i nikt nie ma takich duszków, panel mówi to wprost. */
+  const none = !offs.length && solo.every(x => !x.length);
+  if (i < 0) { $('#un-sum').textContent = none ? 'Każdego duszka w tej drużynie mają co najmniej dwie osoby, więc nic nie przepadnie, kiedy ktoś skończy z Fortnite.' : 'Kliknij osobę, żeby zobaczyć duszki, które ma tylko ona, i plan ich rozdania.'; return; }
   const p = list[i], items = solo[i], who = '<b>' + esc(p.name) + '</b>';
   if (!items) { $('#un-sum').innerHTML = who + ': kolekcja jeszcze się nie wczytała.'; return; }
   if (!own[i]) { $('#un-sum').innerHTML = who + ': w kolekcji nie ma jeszcze żadnego duszka.'; return; }
