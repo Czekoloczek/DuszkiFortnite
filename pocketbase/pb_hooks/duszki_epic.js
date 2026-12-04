@@ -6,13 +6,17 @@
  * Przebieg:
  *  1. start: serwer prosi Epic o logowanie urządzenia (klient Fortnite na Switcha, jedyny, który to umie) i dostaje adres
  *     strony potwierdzenia oraz kod urządzenia. Kod urządzenia zostaje na serwerze, przeglądarka dostaje tylko losowe id.
+ *     Strona wybiera, czy Epic ma wymagać logowania od nowa (PROMPTS niżej).
  *  2. Osoba loguje się na stronie Epic i potwierdza.
  *  3. poll: serwer odbiera token, wymienia go na token klienta PC (tylko ten przyjmuje usługa z duszkami), bierze token EOS
  *     i czyta inwentarz duszków („relics” w usłudze magpie). Z profilu gry (athena) bierze misje ze skrzyniami, bo z nich gra liczy
  *     skrzynie w zakładce Treasure Hunt, a ze statystyk liczbę meczów od początku mini-sezonu. Potem od razu zamyka obie sesje Epic.
+ *     Kod urządzenia działa tylko raz, więc wynik (albo błąd) czeka na stronę jeszcze przez KEEP: gdy odpowiedź nie dotrze
+ *     (np. telefon uśpi kartę), następne pytanie strony dostaje ten sam wynik zamiast „logowanie wygasło”.
  *
  * Tokeny Epic nigdy nie wychodzą z serwera i nie są nigdzie zapisywane. Przeglądarka dostaje tylko nazwę konta, listę duszków,
  * liczniki misji (ze skrzyniami w całości, pozostałe w skrócie), liczbę meczów i krótkie opisy błędów Epic (krok, kod HTTP, kod błędu).
+ * Ta sama odpowiedź leży do KEEP w pamięci serwera (nie w bazie) pod losowym id, które zna tylko strona.
  */
 
 const ACCOUNT = $os.getenv("DUSZKI_EPIC_ACCOUNT") || "https://account-public-service-prod.ol.epicgames.com";
@@ -36,6 +40,11 @@ const KEY = "duszki-epic:";      // + id: logowanie w toku (JSON)
 const INDEX = "duszki-epic-ids"; // JSON {id: koniec}: do sprzątania wygasłych
 const LIMIT = "duszki-epic-rl:"; // + IP: czasy ostatnich startów (JSON)
 const MAX_ACTIVE = 40;
+const KEEP = 10 * 60 * 1000;     // tyle wynik zużytego logowania czeka na stronę
+
+/* Logowanie na stronie Epic: "login" zawsze prosi o hasło (i o kod z e-maila, jeśli konto go wymaga), a "pass_through" bierze
+ * sesję Epic, która już jest w przeglądarce, i wtedy wystarczy potwierdzić. Strona wybiera; bez wyboru jest "login", jak wcześniej. */
+const PROMPTS = ["pass_through", "login"];
 
 const form = o => Object.keys(o).map(k => encodeURIComponent(k) + "=" + encodeURIComponent(o[k])).join("&");
 const readJSON = (s, dflt) => { try { const v = JSON.parse(s); return v == null ? dflt : v; } catch (err) { return dflt; } };
@@ -210,6 +219,12 @@ function sweep(addId, exp) {
   return Object.keys(out).length;
 }
 
+/* Nowy stan logowania o danym id; jego koniec trafia też do spisu do sprzątania. */
+function save(id, s) {
+  $app.store().set(KEY + id, JSON.stringify(s));
+  sweep(id, s.exp);
+}
+
 const send = (e, f) => e.json(f.status, {error: f.error, message: f.message, detail: f.detail});
 
 function info() {
@@ -217,19 +232,21 @@ function info() {
 }
 
 function start(e) {
+  let body = {};
+  try { body = e.requestInfo().body || {}; } catch (err) { body = {}; }
+  const prompt = PROMPTS.indexOf(String(body.prompt || "")) >= 0 ? String(body.prompt) : "login";
   try {
     if (!allow(e.realIP(), 20, 10 * 60 * 1000)) throw new Fail(429, "limit", "Za dużo prób synchronizacji. Spróbuj za kilka minut.");
     if (sweep() >= MAX_ACTIVE) throw new Fail(429, "busy", "Za dużo osób synchronizuje teraz kolekcję. Spróbuj za kilka minut.");
     const cc = token(SWITCH, {grant_type: "client_credentials"});
     if (cc.status !== 200 || !cc.data || !cc.data.access_token) throw epicFail("start logowania", cc);
-    const da = call("POST", ACCOUNT + "/account/api/oauth/deviceAuthorization", {"Authorization": "bearer " + cc.data.access_token, "Content-Type": FORM}, form({prompt: "login"}));
+    const da = call("POST", ACCOUNT + "/account/api/oauth/deviceAuthorization", {"Authorization": "bearer " + cc.data.access_token, "Content-Type": FORM}, form({prompt: prompt}));
     if (da.status !== 200 || !da.data || !da.data.device_code) throw epicFail("start logowania", da);
     const now = Date.now(), ttl = Math.max(60, Math.min(Number(da.data.expires_in) || 600, 1800));
     const every = Math.max(3, Math.min(Number(da.data.interval) || 10, 30)) * 1000;
-    const id = $security.randomString(32), exp = now + ttl * 1000;
-    $app.store().set(KEY + id, JSON.stringify({dc: da.data.device_code, exp: exp, every: every, next: now + every, busy: 0}));
-    sweep(id, exp);
-    return e.json(200, {id: id, url: da.data.verification_uri_complete || da.data.verification_uri || "", code: da.data.user_code || "", interval: every / 1000, expires: ttl});
+    const id = $security.randomString(32);
+    save(id, {dc: da.data.device_code, exp: now + ttl * 1000, every: every, next: now + every, busy: 0});
+    return e.json(200, {id: id, url: da.data.verification_uri_complete || da.data.verification_uri || "", code: da.data.user_code || "", interval: every / 1000, expires: ttl, prompt: prompt});
   } catch (f) {
     if (f instanceof Fail) return send(e, f);
     throw f;
@@ -243,11 +260,16 @@ function poll(e) {
   if (!/^[A-Za-z0-9]{32}$/.test(id)) return send(e, new Fail(400, "bad_request", "Nieprawidłowe zapytanie."));
   const store = $app.store(), key = KEY + id, s = readJSON(store.get(key), null), now = Date.now();
   if (!s || now > s.exp) { store.remove(key); return send(e, new Fail(410, "expired", "Logowanie w Epic wygasło. Zacznij jeszcze raz.")); }
+  /* Logowanie już się skończyło: ta sama odpowiedź jeszcze raz, bo poprzednia mogła nie dotrzeć do strony. */
+  if (s.done) return e.json(200, s.done);
+  if (s.fail) return send(e, new Fail(s.fail.status, s.fail.error, s.fail.message, s.fail.detail));
+  /* Kod urządzenia jest już zużyty i serwer jeszcze czyta kolekcję: strona czeka, a Epic nie dostaje drugi raz tego samego kodu. */
+  if (s.used) return e.json(200, {state: "pending"});
   /* Epic pozwala pytać nie częściej niż co kilka sekund; częstsze zapytania strony dostają od razu „czekam”. */
   if (now < s.next || (s.busy && now - s.busy < 60000)) return e.json(200, {state: "pending"});
   store.set(key, JSON.stringify(Object.assign({}, s, {next: now + s.every, busy: now})));
 
-  let sw = null, pc = null;
+  let sw = null, pc = null, used = false;
   try {
     const t = token(SWITCH, {grant_type: "device_code", device_code: s.dc});
     if (t.status !== 200 || !t.data || !t.data.access_token) {
@@ -261,15 +283,23 @@ function poll(e) {
       if (/denied|cancel|declin/.test(code)) throw new Fail(403, "denied", "Logowanie w Epic zostało odrzucone.");
       throw epicFail("logowanie", t);
     }
-    store.remove(key); // kod urządzenia jest już zużyty
+    /* Kod urządzenia jest już zużyty. Od teraz wynik albo błąd czeka na stronę przez KEEP. */
+    used = true;
+    save(id, {used: 1, exp: Date.now() + KEEP});
     sw = t.data;
     pc = exchangeTo(sw, PC);
     const eos = eosToken(pc);
     const acc = sw.account_id || pc.account_id, mods = pack(inventory(eos, acc)), diag = [];
     const q = chestQuests(pc, acc, diag), m = matches(pc, acc, diag);
-    return e.json(200, {state: "done", name: String(sw.displayName || pc.displayName || "").slice(0, 64), mods: mods,
-      quests: q ? q.list : null, qx: q ? q.other : null, matches: m, diag: diag.map(d => String(d).slice(0, 200))});
+    const out = {state: "done", name: String(sw.displayName || pc.displayName || "").slice(0, 64), mods: mods,
+      quests: q ? q.list : null, qx: q ? q.other : null, matches: m, diag: diag.map(d => String(d).slice(0, 200))};
+    save(id, {done: out, exp: Date.now() + KEEP});
+    return e.json(200, out);
   } catch (f) {
+    if (used) {
+      const g = f instanceof Fail ? f : new Fail(500, "server", "Serwer kont nie odczytał kolekcji. Spróbuj jeszcze raz.");
+      save(id, {fail: {status: g.status, error: g.error, message: g.message, detail: g.detail}, exp: Date.now() + KEEP});
+    }
     if (f instanceof Fail) return send(e, f);
     throw f;
   } finally {

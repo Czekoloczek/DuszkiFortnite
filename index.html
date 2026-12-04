@@ -1334,7 +1334,7 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
     <div class="tools"><button type="button" data-eclose="1" aria-label="Zamknij">×</button></div>
     <h2 id="epic-title">Pobierz z Fortnite</h2>
     <div id="epic-body"></div>
-    <p class="fine">To nieoficjalne: Epic nie udostępnia duszków publicznie, więc serwer kont tej strony korzysta z wewnętrznych usług gry, tak jak inne trackery duszków. Epic może to w każdej chwili zmienić albo zablokować. Serwer kont pobiera z Epic duszki, misje z profilu gry i liczbę meczów, a stronie przekazuje tylko nazwę konta, duszki i liczniki. Niczego z tego nie zapisuje (danych logowania też nie) i od razu zamyka sesję Epic.</p>
+    <p class="fine">To nieoficjalne: Epic nie udostępnia duszków publicznie, więc serwer kont tej strony korzysta z wewnętrznych usług gry, tak jak inne trackery duszków. Epic może to w każdej chwili zmienić albo zablokować. Serwer kont pobiera z Epic duszki, misje z profilu gry i liczbę meczów, a stronie przekazuje tylko nazwę konta, duszki i liczniki. Niczego z tego nie zapisuje w bazie (danych logowania też nie) i od razu zamyka sesję Epic. Odczytane dane trzyma tylko w pamięci, najwyżej 10 minut, na wypadek gdyby odpowiedź nie dotarła do strony.</p>
   </div>
 </div>
 <div class="modal" id="mut-modal" hidden>
@@ -1614,7 +1614,7 @@ let levels = ownerState.levels, gold = ownerState.gold, prog = ownerState.prog;
 const curState = () => VIEW.who === 'me' ? me : VIEW.who === 'friend' ? VIEW.state : ownerState;
 const editable = () => VIEW.who !== 'friend';
 /* Pobieranie kolekcji z konta Fortnite (niżej, przy oknie „Pobierz z Fortnite”). on: serwer kont ma tę funkcję. */
-const EPIC = {on:false, run:0, st:'', id:'', url:'', code:'', every:5, until:0, timer:0, net:0, mods:null, quests:null, qx:null, diag:null, matches:null, name:'', msg:'', detail:'', dump:'', from:null, done:''};
+const EPIC = {on:false, run:0, st:'', want:'pass_through', ap:'', resume:false, id:'', url:'', code:'', every:5, until:0, timer:0, net:0, mods:null, quests:null, qx:null, diag:null, matches:null, name:'', msg:'', detail:'', dump:'', from:null, done:''};
 const epicOk = () => EPIC.on && (VIEW.who === 'me' || (VIEW.who === 'owner' && isOwnerAcc()));
 
 const ui = {season:'ms', status:'all', variant:'all', sort:'dex', view:'cards', q:''};
@@ -3802,7 +3802,8 @@ document.addEventListener('click', e => {
   const t = e.target;
   if (t.closest('[data-eclose]')) { epicClose(); return; }
   if (t.closest('[data-eapply]')) { epicApply(); return; }
-  if (t.closest('[data-eretry]')) { epicStart(); return; }
+  if (t.closest('[data-eretry]')) { if (EPIC.resume && EPIC.id) epicResume(); else epicStart(); return; }
+  if (t.closest('[data-elogin]')) { epicStart('login'); return; }
   if (t.closest('[data-ecopy]')) { epicCopy(); return; }
   const eg = t.closest('[data-epic]');
   if (eg) { if (EPIC.on && !epicOk()) switchTo('me'); epicOpen(eg); return; }
@@ -4181,11 +4182,15 @@ const epicRender = () => {
   let h = '';
   if (EPIC.st === 'start') h = '<p class="epic-wait" role="status">Proszę Epic o stronę logowania…</p>';
   else if (EPIC.st === 'wait') h = '<p class="card-note">Strona odczyta z Twojego konta Fortnite duszki i liczniki skrzyń, a potem pokaże listę zmian. Kolekcja zmieni się dopiero, gdy ją zatwierdzisz.</p>' +
-    '<ol class="epic-steps"><li>Otwórz stronę Epic i zaloguj się na konto, na którym grasz.</li>' +
+    '<ol class="epic-steps"><li>' + (EPIC.ap === 'pass_through' ? 'Otwórz stronę Epic. Jeśli przeglądarka pamięta logowanie do Epic, wystarczy potwierdzić. Jeśli nie, zaloguj się na konto, na którym grasz.' : 'Otwórz stronę Epic i zaloguj się na konto, na którym grasz.') +
+    ' Jeśli Epic wyśle kod e-mailem, wpisz go od razu, bo szybko traci ważność.</li>' +
     '<li>' + (EPIC.code ? 'Sprawdź, czy Epic pokazuje kod <span class="epic-code">' + esc(EPIC.code) + '</span>, i potwierdź.' : 'Potwierdź logowanie.') + ' Strona Epic jest ważna przez ' + EPIC.mins + ' ' + plural(EPIC.mins, 'minutę', 'minuty', 'minut') + '.</li>' +
     '<li>Wróć na tę kartę. Lista zmian pojawi się sama.</li></ol>' +
     '<div class="pending-a"><a class="btn" href="' + esc(EPIC.url) + '" target="_blank" rel="noopener noreferrer">Otwórz stronę Epic</a><button type="button" class="btn ghost" data-eclose="1">Anuluj</button></div>' +
-    '<p class="epic-wait" role="status">Czekam na potwierdzenie w Epic…</p>';
+    '<p class="epic-wait" role="status">Czekam na potwierdzenie w Epic…</p>' +
+    /* Gdy strona Epic odrzuci kod, nowy kod zaczyna logowanie od początku. Przy sesji z przeglądarki drugi przycisk wymusza logowanie od nowa (inne konto). */
+    '<p class="fine">Epic pisze, że kod wygasł albo jest nieprawidłowy? <button type="button" class="linkbtn" data-eretry="1">Weź nowy kod</button></p>' +
+    (EPIC.ap === 'pass_through' ? '<p class="fine">Inne konto Epic? <button type="button" class="linkbtn" data-elogin="1">Zaloguj się od nowa</button></p>' : '');
   else if (EPIC.st === 'plan') {
     const n = P.add.length + P.mast.length + P.lvl.length + P.rem.length + P.sts.length;
     h = '<p class="card-note">Konto Epic: <b>' + esc(EPIC.name || 'bez nazwy') + '</b>. ' + (n ? 'Tak zmieni się kolekcja, gdy klikniesz „Zastosuj”.' : P.any ? 'Kolekcja na stronie zgadza się z kontem.' : 'Epic nie zwrócił żadnych duszków.') + '</p>' +
@@ -4245,17 +4250,20 @@ const epicCopy = async () => {
   const ok = await copyText(EPIC.st === 'plan' ? epicDump() : EPIC.dump), el = $('#epic-body .epic-copied');
   if (el) el.textContent = ok ? 'Skopiowano.' : 'Nie udało się skopiować. Zaznacz listy misji i skopiuj je ręcznie.';
 };
-const epicStart = async () => {
+/* want: jak logować na stronie Epic. "pass_through" bierze sesję Epic z przeglądarki (wystarczy potwierdzić), "login" zawsze prosi o hasło.
+   Bez argumentu zostaje poprzedni wybór. Starszy serwer kont nie zna wyboru, loguje zawsze od nowa i nie odsyła pola prompt. */
+const epicStart = async want => {
   clearTimeout(EPIC.timer);
   const run = ++EPIC.run;
-  Object.assign(EPIC, {st:'start', id:'', mods:null, quests:null, qx:null, diag:null, matches:null, detail:'', dump:'', net:0, busy:false});
+  if (want) EPIC.want = want;
+  Object.assign(EPIC, {st:'start', id:'', ap:'', resume:false, mods:null, quests:null, qx:null, diag:null, matches:null, detail:'', dump:'', net:0, busy:false});
   epicRender();
-  const r = await epicApi('start');
+  const r = await epicApi('start', {prompt:EPIC.want});
   if (run !== EPIC.run) return;
   if (!r.ok) { epicFail(r.message, r.detail); return; }
   if (typeof r.id !== 'string' || !/^https:\/\//.test(r.url || '')) { epicFail('Serwer kont zwrócił niepełną odpowiedź. Spróbuj jeszcze raz.'); return; }
   const ttl = Math.max(60, Number(r.expires) || 600);
-  Object.assign(EPIC, {st:'wait', id:r.id, url:r.url, code:String(r.code || ''), every:Math.max(3, Math.min(Number(r.interval) || 5, 30)), until:Date.now() + ttl * 1000, mins:Math.round(ttl / 60)});
+  Object.assign(EPIC, {st:'wait', id:r.id, ap:r.prompt === 'pass_through' ? 'pass_through' : 'login', url:r.url, code:String(r.code || ''), every:Math.max(3, Math.min(Number(r.interval) || 5, 30)), until:Date.now() + ttl * 1000, mins:Math.round(ttl / 60)});
   epicRender();
   epicPoll(run, EPIC.every * 1000);
 };
@@ -4264,7 +4272,8 @@ const epicPoll = (run, ms) => {
   clearTimeout(EPIC.timer);
   EPIC.timer = setTimeout(async () => {
     if (run !== EPIC.run || EPIC.st !== 'wait' || EPIC.busy) return;
-    if (Date.now() > EPIC.until) { epicFail('Strona logowania Epic wygasła. Zacznij jeszcze raz.'); return; }
+    /* Ważności logowania pilnuje serwer kont. Strona kończy sama dopiero minutę później, gdyby serwer nie odpowiadał. */
+    if (Date.now() > EPIC.until + 60000) { epicFail('Strona logowania Epic wygasła. Zacznij jeszcze raz.'); return; }
     EPIC.busy = true;
     const r = await epicApi('poll', {id:EPIC.id});
     EPIC.busy = false;
@@ -4275,23 +4284,31 @@ const epicPoll = (run, ms) => {
         qx:Array.isArray(r.qx) ? r.qx.filter(x => typeof x === 'string').slice(0, 400) : null, diag:Array.isArray(r.diag) ? r.diag.filter(x => typeof x === 'string').slice(0, 6) : null});
       epicRender(); return;
     }
-    if (!r.ok && !r.status && ++EPIC.net < 4) { epicPoll(run, EPIC.every * 1000); return; }
+    /* Bez połączenia (np. telefon uśpił kartę): schowana karta zapyta znowu po powrocie, widoczna próbuje jeszcze kilka razy.
+       Logowanie, które się już udało, czeka na serwerze, więc „Spróbuj jeszcze raz” wraca do czekania zamiast zaczynać od nowa. */
+    if (!r.ok && !r.status) {
+      if (document.hidden) return;
+      if (++EPIC.net < 4) { epicPoll(run, EPIC.every * 1000); return; }
+      EPIC.resume = true;
+    }
     epicFail(r.ok ? 'Serwer kont zwrócił nieznaną odpowiedź. Spróbuj jeszcze raz.' : r.message, r.ok ? '' : r.detail);
   }, ms);
 };
 /* Po powrocie z karty Epic od razu sprawdza, zamiast czekać na kolejne pytanie. */
 document.addEventListener('visibilitychange', () => { if (!document.hidden && EPIC.st === 'wait' && !EPIC.busy) epicPoll(EPIC.run, 300); });
+/* „Spróbuj jeszcze raz” po błędzie połączenia: dalej czeka na to samo logowanie. */
+const epicResume = () => { EPIC.resume = false; EPIC.net = 0; EPIC.st = 'wait'; EPIC.msg = ''; EPIC.detail = ''; epicRender(); epicPoll(EPIC.run, 0); };
 const epicOpen = from => {
   if (!epicOk() || !$('#epic-modal').hidden) return;
   EPIC.from = from || document.activeElement;
   $('#epic-modal').hidden = false; document.body.style.overflow = 'hidden'; setInert(true);
   $('#epic-sheet').focus();
-  epicStart();
+  epicStart('pass_through');
 };
 const epicClose = () => {
   if ($('#epic-modal').hidden) return;
   EPIC.run++; clearTimeout(EPIC.timer);
-  Object.assign(EPIC, {st:'', id:'', mods:null, quests:null, qx:null, diag:null, matches:null, detail:'', dump:'', busy:false});
+  Object.assign(EPIC, {st:'', id:'', ap:'', resume:false, mods:null, quests:null, qx:null, diag:null, matches:null, detail:'', dump:'', busy:false});
   $('#epic-modal').hidden = true; $('#epic-body').innerHTML = '';
   if (!openKey) { document.body.style.overflow = ''; setInert(false); }
   const back = EPIC.from && document.contains(EPIC.from) && !EPIC.from.closest('[hidden]') ? EPIC.from : !$('#epic-go').hidden ? $('#epic-go') : $('#who-sel');
