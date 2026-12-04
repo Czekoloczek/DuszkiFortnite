@@ -863,7 +863,10 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
   .card[data-l="0"] .tile::before{inset:4px;border-radius:9px}
   .card .no{top:4px;left:4px;padding:1px 4px;border-radius:5px;font-size:10.5px}
   .card .st{top:3px;right:3px;width:24px;height:24px;font-size:13px}
-  .card .st::after{content:"";position:absolute;inset:-3px -3px -10px -10px}
+  /* Większy cel dotyku wokół kółka, ale nigdy nad środkiem grafiki (ten otwiera szczegóły): w lewo i w dół rośnie z szerokością karty,
+     najwyżej o 10px, i zawsze kończy się ok. 8px przed środkiem. Na najwęższych ekranach tylko do krawędzi kafelka. */
+  .card{container-type:inline-size}
+  .card .st::after{content:"";position:absolute;inset:-3px -3px 0 0;inset:-3px -3px calc(-1 * clamp(0px, 50cqi - 35px, 10px)) calc(-1 * clamp(0px, 50cqi - 35px, 10px))}
   .card .vl{flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:0;padding:0 2px;font-size:12px;line-height:1.25}
   .card .vl .vn{max-width:100%;overflow-wrap:anywhere}
   .card .vl .ch{font-size:11.5px}
