@@ -555,8 +555,10 @@ main section[id]{scroll-margin-top:64px}
 .lang button:hover{color:var(--text)}
 html[data-lang="pl"] .lang [data-lang="pl"],html[data-lang="en"] .lang [data-lang="en"]{background:var(--text);color:var(--crust)}
 html[data-lang="en"] .only-pl,html[data-lang="pl"] .only-en,html:not([data-lang]) .only-en{display:none!important}
-/* Na telefonie pasek jest ciasny: widać tylko drugi język, a kliknięcie przełącza na niego. */
-@media (max-width:520px){html[data-lang="pl"] .lang [data-lang="pl"],html[data-lang="en"] .lang [data-lang="en"]{display:none} .lang button{padding:7px 9px}}
+/* Na telefonie pasek jest ciasny, więc przełącznik języka stoi w nagłówku strony, obok podpisu. */
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px 14px}
+.lang-hero{display:none}
+@media (max-width:520px){.topbar .lang{display:none} .lang-hero{display:flex}}
 @media (max-width:720px){.top-who select{max-width:31vw;padding:8px 6px 8px 31px} .top-who svg{left:9px}}
 .toc-in::-webkit-scrollbar{display:none}
 .toc a{flex:none;padding:7px 14px;border-radius:99px;color:var(--subtext);font-weight:600;font-size:14px;text-decoration:none}
@@ -813,7 +815,7 @@ html[data-lang="en"] .only-pl,html[data-lang="pl"] .only-en,html:not([data-lang]
   <canvas id="hero-cv" aria-hidden="true"></canvas>
   <div class="hero-in">
     <div class="hero-main">
-      <p class="eyebrow">Fortnite, mini-sezon Treasure Hunters</p>
+      <div class="hero-top"><p class="eyebrow">Fortnite, mini-sezon Treasure Hunters</p><div class="lang lang-hero" role="group" aria-label="Język nazw duszków / Language"><button type="button" data-lang="pl" lang="pl" title="Polskie nazwy duszków, jak w polskiej wersji gry">PL</button><button type="button" data-lang="en" lang="en" title="English sprite names, as in the English version of the game">EN</button></div></div>
       <div class="whobar"><label for="who-sel">Kolekcja</label><select id="who-sel"></select><button type="button" class="linkbtn" data-card="1">Karta do udostępnienia</button><p class="whonote" id="who-note" hidden></p></div>
       <h1>Duszkownik</h1>
       <div class="score">
@@ -4123,7 +4125,7 @@ const setLang = l => {
   langUi(); applyView(); renderMapInfo();
   if (EPIC.st === 'plan') epicRender();
 };
-document.querySelector('.lang').addEventListener('click', e => { const b = e.target.closest('button[data-lang]'); if (b) setLang(b.dataset.lang); });
+document.addEventListener('click', e => { const b = e.target.closest('.lang button[data-lang]'); if (b) setLang(b.dataset.lang); });
 langUi();
 applyView(); fitTables(); tick(); setInterval(tick, 30000);
 if (fromLink) mutOnLink();
