@@ -391,6 +391,20 @@ table{border-collapse:collapse;width:100%}
 .mrow .mm{font:400 24px/1 var(--display);color:var(--mythic);text-align:right;padding-top:.1em;white-space:nowrap}
 .mrow .mm small{display:block;margin:2px 0 0;font:600 11.5px var(--body);color:var(--subtext)}
 .mast-total{margin:12px 0 0;font-weight:600}
+.mrew-top{margin:-6px 0 18px;font-size:14.5px;color:var(--subtext);max-width:70ch}
+.mrew-top b{color:var(--text)}
+.mrew{margin-top:18px}
+.mrew h3:focus{outline:none}
+.mrew-l{list-style:none;margin:2px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.mrew-l li{display:flex;flex-direction:column;gap:3px;padding:8px 10px 9px;border-radius:14px;background:var(--base);border:1px solid var(--surface0);font-size:13.5px;line-height:1.3;min-width:0}
+.mrew-l li p{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0}
+.mrew-l li b{font:400 20px/1 var(--display);color:var(--subtext);padding-top:.1em}
+.mrew-l li small{display:block;margin-top:2px;font-size:12px;color:var(--subtext)}
+.mrew-l li i{font-style:normal;font-weight:700}
+.mrew-l li.on{border-color:var(--mythic)}
+.mrew-l li.on b,.mrew-l li.on i{color:var(--mythic)}
+.mrew-l li.next{border-color:var(--legendary);border-style:dashed}
+.mrew-l li.next em{font:600 11.5px var(--body);font-style:normal;color:var(--legendary)}
 /* drużyna */
 .sq-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
 .sq-wrap{margin-top:14px;padding-left:0}
@@ -1006,6 +1020,7 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
 <section id="opanowanie" class="live sub" aria-labelledby="h-opan">
   <h2 id="h-opan">Opanowanie</h2>
   <p class="lede">Ile PD brakuje duszkom z tej kolekcji do 5. poziomu i ile to mniej więcej meczów. Najpierw ustaw, jak zwykle grasz, a na liście niżej poziom każdego duszka.</p>
+  <p class="mrew-top" id="mrew-top"></p>
   <div class="panel">
     <div class="mast-f">
       <label class="fld"><span>Eliminacje na mecz</span><input type="number" id="mx-el" min="0" max="40" step="1" inputmode="numeric"></label>
@@ -1021,7 +1036,12 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
   </div>
   <div class="mast-list" id="mast-list"></div>
   <p class="mast-total" id="mast-total"></p>
-  <details class="help"><summary>Skąd te liczby</summary><p>Do 5. poziomu trzeba 450, 600, 1&nbsp;100 i 2&nbsp;100 PD, razem 4&nbsp;250. Pojemnik daje 75 PD, powalenie 100, eliminacja 200, asysta 75, a w lobby z botami ćwierć tego. Złoty wariant daje potrójny bonus PD za eliminacje. Kalkulator liczy od początku ustawionego poziomu i zakłada, że rozwijasz jednego duszka naraz.</p></details>
+  <div class="panel mrew" id="mrew">
+    <h3 id="h-mrew" tabindex="-1">Nagrody za opanowanie</h3>
+    <p>Próg to liczba opanowanych duszków z mini-sezonu. Nagrody są w lobby, na ekranie duszków, w zakładce z nagrodami.</p>
+    <ol class="mrew-l" id="mrew-l" aria-labelledby="h-mrew"></ol>
+  </div>
+  <details class="help"><summary>Skąd te liczby</summary><p>Do 5. poziomu trzeba 450, 600, 1&nbsp;100 i 2&nbsp;100 PD, razem 4&nbsp;250. Pojemnik daje 75 PD, powalenie 100, eliminacja 200, asysta 75, a w lobby z botami ćwierć tego. Złoty wariant daje potrójny bonus PD za eliminacje. Kalkulator liczy od początku ustawionego poziomu i zakłada, że rozwijasz jednego duszka naraz.</p><p>Nagrody za opanowanie i ich progi są z Fortnite Wiki (strona Sprites, mini-sezon Treasure Hunters). Strona liczy każdy wariant osobno, tak jak numery #1–#59 w kolekcji. PD z tych nagród idą na poziom sezonu, nie na poziom duszka.</p></details>
 </section>
 </div>
 
@@ -2462,6 +2482,29 @@ renderGoldAll(); renderDay();
 /* Opanowanie: PD do 5. poziomu i szacunek meczów. */
 const XP_STEPS = [450, 600, 1100, 2100];
 const xpLeft = l => XP_STEPS.slice(l - 1).reduce((a, b) => a + b, 0);
+/* Nagrody za opanowanie w mini-sezonie Treasure Hunters (Fortnite Wiki, Sprites, Sprites Mastery Rewards, C7MS): [próg, nagroda, rodzaj].
+   Próg to liczba opanowanych duszków. Złote fajerwerki to nazwa z polskich tekstów Epic, Pył duszków i Przenośny Ekstraktor
+   jak w reszcie strony, a przedmioty bez znanej polskiej nazwy zostają po angielsku, tak jak na wiki. */
+const MREW = [
+  [1, '3 Złote fajerwerki'], [2, '5&nbsp;000 Pyłu duszków'], [3, '40&nbsp;000 PD sezonu'], [4, '3 Przenośne Ekstraktory'],
+  [5, '5&nbsp;000 Pyłu duszków'], [6, '5&nbsp;× Extraction Accelerator'], [7, 'Sprite Mastery Strongbox', 'plecak'],
+  [8, '3 Przenośne Ekstraktory'], [9, '5&nbsp;000 Pyłu duszków'], [10, '2&nbsp;× Sprite Locator'], [11, '40&nbsp;000 PD sezonu'],
+  [12, 'Lucky Locator'], [13, '3 Złote fajerwerki'], [14, '5&nbsp;000 Pyłu duszków'], [15, '2&nbsp;× Sprite Locator'],
+  [16, '40&nbsp;000 PD sezonu'], [18, 'Silver Sprite Mastery Strongbox', 'plecak'], [20, '80&nbsp;000 PD sezonu'],
+  [25, '20&nbsp;000 Pyłu duszków'], [30, 'Lucky Locator'], [35, "Scorchin' Sprite Mastery Strongbox", 'plecak'],
+  [40, "Navigator's Nosedive", 'lotnia'],
+];
+const mastCount = () => { let m = 0; MSF.forEach(f => f.vars.forEach(v => { if (lv(v.key) >= 5) m++; })); return m; };
+const renderMrew = () => {
+  const m = mastCount(), all = MSF.reduce((a, f) => a + f.vars.length, 0), next = MREW.find(r => r[0] > m);
+  $('#mrew-top').innerHTML = 'Opanowane w tej kolekcji: <b>' + m + '</b> z ' + all + '. ' +
+    (next ? 'Następna nagroda za opanowanie: <b>' + next[1] + (next[2] ? ' (' + next[2] + ')' : '') + '</b> przy ' + next[0] + (next[0] === 1 ? ' opanowanym' : ' opanowanych') + ' (brakuje ' + (next[0] - m) + ').'
+      : 'Wszystkie progi nagród za opanowanie są osiągnięte.') +
+    ' <button type="button" class="linkbtn" data-mrew="1">Wszystkie nagrody</button>';
+  $('#mrew-l').innerHTML = MREW.map(r => { const on = r[0] <= m, nx = r === next;
+    return '<li' + (on ? ' class="on"' : nx ? ' class="next"' : '') + '><p><b>' + r[0] + '<span class="vh"> ' + plural(r[0], 'opanowany', 'opanowane', 'opanowanych') + ': </span></b>' + (on ? '<i aria-hidden="true">✓</i>' : nx ? '<em>następna<span class="vh">,</span></em>' : '') + '</p> ' +
+      '<span>' + r[1] + (r[2] ? ' <small>' + r[2] + '</small>' : '') + (on ? '<span class="vh">, próg osiągnięty</span>' : '') + '</span></li>'; }).join('');
+};
 const MX = {el:2, kn:2, as:1, co:10, bots:false, gw:true};
 try { const m = JSON.parse(localStorage.getItem(LS_MX) || '{}'); for (const k of Object.keys(MX)) if (m && typeof m[k] === typeof MX[k]) MX[k] = m[k]; } catch (e) {}
 const perMatch = goldVar => (MX.el * 200 * (goldVar ? 3 : 1) + MX.kn * 100 + MX.as * 75 + MX.co * 75) * (MX.bots ? 0.25 : 1) * (MX.gw && Date.now() < GOLD_END ? 2 : 1);
@@ -2479,11 +2522,17 @@ const renderMast = () => {
     : '<p class="empty">W tej kolekcji nie ma posiadanych, a jeszcze nieopanowanych duszków z mini-sezonu.</p>';
   const total = rows.reduce((s, r) => s + r.m, 0);
   $('#mast-total').textContent = !rows.length ? '' : isFinite(total) ? 'Razem około ' + total + ' ' + plural(total, 'meczu', 'meczów', 'meczów') + ' dla ' + rows.length + ' ' + plural(rows.length, 'duszka', 'duszków', 'duszków') + '.' : 'Ustaw, ile zwykle robisz w meczu.';
+  renderMrew();
 };
 const saveMx = () => { try { localStorage.setItem(LS_MX, JSON.stringify(MX)); } catch (e) {} };
 [['mx-el', 'el', 40], ['mx-kn', 'kn', 40], ['mx-as', 'as', 40], ['mx-co', 'co', 150]].forEach(([id, k, max]) => $('#' + id).addEventListener('input', e => { const n = Math.round(Number(e.target.value)); MX[k] = isFinite(n) ? Math.max(0, Math.min(max, n)) : 0; saveMx(); renderMast(); }));
 $('#mx-bots').addEventListener('change', e => { MX.bots = e.target.checked; saveMx(); renderMast(); });
 $('#mx-gw').addEventListener('change', e => { MX.gw = e.target.checked; saveMx(); renderMast(); });
+$('#mrew-top').addEventListener('click', e => {
+  if (!e.target.closest('button[data-mrew]')) return;
+  $('#mrew').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
+  $('#h-mrew').focus({preventScroll:true});
+});
 
 /* Linki do kolekcji: stan zakodowany w adresie strony (#k=...&n=nazwa). Wersja 1: 3 bity na duszka, wersja 2: tylko niezerowe wpisy. */
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
@@ -3929,7 +3978,7 @@ const renderSummary = () => {
   const best = owned[0];
   $('#sum-lede').textContent = 'Sezon Treasure Hunters skończył się 5 grudnia. Tak na koniec wygląda kolekcja: ' + viewName() + '.';
   const t = (n, of, label) => '<div><b>' + n + (of ? '<small> z ' + of + '</small>' : '') + '</b><span>' + label + '</span></div>';
-  $('#sum-grid').innerHTML = t(own, 59, 'zebranych wariantów') + t(mast, 0, plural(mast, 'opanowany', 'opanowane', 'opanowanych')) + t(gv, gvAll, 'złotych wariantów') + t(gi, GOLD_ITEMS.length, 'złotych nagród Treasure Hunt') + (ch ? t(num(ch), 0, plural(ch, 'otwarta skrzynia', 'otwarte skrzynie', 'otwartych skrzyń')) : '') +
+  $('#sum-grid').innerHTML = t(own, 59, 'zebranych wariantów') + t(mast, 0, plural(mast, 'opanowany', 'opanowane', 'opanowanych')) + t(MREW.filter(r => r[0] <= mast).length, MREW.length, 'nagród za opanowanie') + t(gv, gvAll, 'złotych wariantów') + t(gi, GOLD_ITEMS.length, 'złotych nagród Treasure Hunt') + (ch ? t(num(ch), 0, plural(ch, 'otwarta skrzynia', 'otwarte skrzynie', 'otwartych skrzyń')) : '') +
     (best ? '<div class="sum-best">' + tile(best.f, best.v) + '<div><span>Najrzadszy w kolekcji</span><strong>' + esc(full(best.f, best.v)) + '</strong><span>' + RAR[best.f.r] + (lv(best.v.key) >= 5 ? ', opanowany' : '') + '</span></div></div>' : '');
 };
 const syncPhase = () => {
