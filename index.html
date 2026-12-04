@@ -3281,7 +3281,7 @@ const renderSquad = () => {
     $('#share-link').textContent = 'Kopiuj link do tej kolekcji';
   } else {
     h.textContent = 'Kolekcja: ' + VIEW.name;
-    p.textContent = VIEW.live ? (VIEW.missing ? 'Tej kolekcji nie da się wczytać: właściciel jej nie udostępnia albo już jej nie ma.' : 'To kolekcja z konta Discord. Pokazuje stan z chwili otwarcia, a po odświeżeniu strony widać aktualny.') : 'To podgląd kolekcji z linku. Zmiany pojawią się tu dopiero wtedy, gdy dostaniesz nowy link.';
+    p.textContent = VIEW.live ? (VIEW.missing ? 'Tej kolekcji nie da się wczytać: właściciel jej nie udostępnia albo już jej nie ma.' : 'To kolekcja z konta Discord. Strona co minutę sprawdza, czy coś się w niej zmieniło, więc widzisz jej aktualny stan bez odświeżania.') : 'To podgląd kolekcji z linku. Zmiany pojawią się tu dopiero wtedy, gdy dostaniesz nowy link.';
     $('#share-link').textContent = 'Kopiuj link do tej kolekcji';
   }
   renderSquadTable();
