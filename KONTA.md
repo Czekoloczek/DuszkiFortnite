@@ -3,7 +3,7 @@
 Strona działa bez kont. Po ich włączeniu w pasku u góry strony, obok zakładek, pojawia się przycisk **Zaloguj przez Discord**. Po zalogowaniu jest tam awatar z nazwą, a pod nim menu z ustawieniami udostępniania i wylogowaniem.
 
 - Kolekcja zalogowanej osoby jest taka sama na każdym urządzeniu.
-- Kolekcja jest od razu udostępniona: link do niej (`#u=…`) pokazuje zawsze jej aktualny stan, a znajomi mogą dodać ją do drużyny, wpisując nick właściciela. Właściciel może to wyłączyć w sekcji **Drużyna**.
+- Kolekcja jest od razu udostępniona: link do niej (`#u=…`) pokazuje zawsze jej aktualny stan, a znajomi mogą dodać ją do drużyny, wpisując nick właściciela. Właściciel może to wyłączyć w zakładce **Drużyna**.
 
 Logowanie i bazę obsługuje [PocketBase](https://pocketbase.io) na Twoim serwerze: jeden program z bazą SQLite. Strona dalej stoi na GitHub Pages.
 
@@ -109,7 +109,7 @@ Przebieg:
 
    Resztę pliku, np. zmieniony port, zostaw bez zmian. PocketBase sam szuka tych plików w `/pb/pb_hooks`, obok `/pb/pb_data`.
 3. Uruchom `docker compose up -d`.
-4. Sprawdź działanie poleceniem `curl https://pb.pierdolnik.xyz/api/duszki/epic`. Powinno zwrócić `{"ok":true,…}`. Po odświeżeniu strony przycisk jest w pasku u góry strony i w sekcji „Statystyki”.
+4. Sprawdź działanie poleceniem `curl https://pb.pierdolnik.xyz/api/duszki/epic`. Powinno zwrócić `{"ok":true,…}`. Po odświeżeniu strony przycisk jest w pasku u góry strony i w zakładce „Statystyki”.
 5. Zalecane: ustaw prawdziwy adres IP odwiedzających. Bez tego serwer widzi wszystkich pod adresem reverse proxy, a limit 20 prób na 10 minut obejmuje wszystkich razem.
    1. W panelu otwórz **Settings → Application → IP proxy headers**.
    2. W polu **Trusted IP proxy headers** wpisz `X-Forwarded-For` i zapisz. Caddy wysyła ten nagłówek sam, a nginx po dodaniu `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`.
@@ -120,7 +120,7 @@ Wyłączenie: usuń oba pliki z `pb_hooks`. PocketBase sam się przeładuje, a p
 ## Dobrze wiedzieć
 
 - **Co jest w bazie:** przy koncie nazwa z Discorda, adres awatara i ID konta Discord, bez adresu e-mail i hasła. W tabeli `kolekcje` nazwa kolekcji, jej nick (ta sama nazwa małymi literami), stan, czas ostatniej zmiany, to, czy jest udostępniona, i to, czy można ją dodać po nicku. Listy wszystkich kolekcji nie da się pobrać: po nicku serwer zwraca tylko kolekcje o dokładnie takim nicku. W tabeli `zaproszenia` są pary kont: kto komu udostępnia swoją kolekcję i dodaje tę osobę do drużyny. Każde zaproszenie widzą tylko te dwie osoby. Wszystko widzisz tylko Ty w panelu.
-- **Widoczność:** nowa kolekcja jest udostępniona. Widzą ją osoby, które dostaną link `#u=…`, a znajomi mogą ją dodać do drużyny, wpisując w sekcji **Drużyna** nick, czyli nazwę w drużynie jej właściciela. Wielkość liter i spacje na początku i końcu nie mają znaczenia, reszta musi się zgadzać. Dwa przełączniki w sekcji **Drużyna** to zmieniają: „Pokazuj moją kolekcję osobom z linkiem” ukrywa całą kolekcję, a „Pozwól dodać mnie do drużyny po nicku” wyłącza samo dodawanie po nicku. Prywatnej kolekcji nikt nie znajdzie po nicku. Przy prywatnej kolekcji przycisk udostępniania daje migawkę (`#k=…`), która się nie aktualizuje.
+- **Widoczność:** nowa kolekcja jest udostępniona. Widzą ją osoby, które dostaną link `#u=…`, a znajomi mogą ją dodać do drużyny, wpisując w zakładce **Drużyna** nick, czyli nazwę w drużynie jej właściciela. Wielkość liter i spacje na początku i końcu nie mają znaczenia, reszta musi się zgadzać. Dwa przełączniki w zakładce **Drużyna** to zmieniają: „Pokazuj moją kolekcję osobom z linkiem” ukrywa całą kolekcję, a „Pozwól dodać mnie do drużyny po nicku” wyłącza samo dodawanie po nicku. Prywatnej kolekcji nikt nie znajdzie po nicku. Przy prywatnej kolekcji przycisk udostępniania daje migawkę (`#k=…`), która się nie aktualizuje.
 - **Wzajemne dodawanie:** kto otworzy cudzy link do kolekcji albo doda kogoś do drużyny, dostaje pytanie, czy udostępnić tej osobie swoją kolekcję. Gdy obie osoby mają konto, strona zapisuje zaproszenie, a przy następnym wejściu drugiej osoby sama dodaje do jej drużyny osobę, która ją zaprosiła, i o tym mówi. Wybór „Dodajmy się wzajemnie” udostępnia kolekcję, jeśli była prywatna (pytanie to zaznacza). Bez konta, przy linku `#k=…` albo na serwerze bez pliku `1764780000_zaproszenia.js` strona daje link do wysłania. Usunięcie osoby z drużyny usuwa zaproszenia między tymi dwiema osobami.
 - **Kilka urządzeń:** przy zapisie i po powrocie do karty strona łączy zmiany. Co zmieniono na tym urządzeniu, wygrywa tutaj, a resztę bierze z konta. Nazwa kolekcji łączy się tak samo.
 - **Nieudany zapis:** zmiany czekają w przeglądarce, a strona sama ponawia zapis przez około dwie minuty. Potem prosi, żeby coś zmienić albo odświeżyć stronę. Zapisane w przeglądarce zmiany trafią na konto przy następnym udanym zapisie.
