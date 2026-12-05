@@ -88,7 +88,7 @@ Przebieg:
 
 1. Serwer prosi Epic o logowanie urządzenia, a strona pokazuje link do strony Epic. Domyślnie Epic bierze sesję, która już jest w przeglądarce, i wtedy wystarczy potwierdzić. „Zaloguj się od nowa” w oknie pobierania wymusza logowanie hasłem.
 2. Osoba loguje się tam, jeśli trzeba, i potwierdza.
-3. Serwer odczytuje dane i przekazuje stronie tylko nazwę konta, duszki i liczniki. Ten wynik (albo błąd) trzyma tylko w pamięci, w bazie nic, żeby strona mogła zapytać jeszcze raz, gdy odpowiedź do niej nie dotrze. Wynik usuwa, gdy strona go odbierze, a wynik i błąd najpóźniej po 10 minutach.
+3. Serwer odczytuje dane i przekazuje stronie tylko nazwę konta, duszki i liczniki. Ten wynik (albo błąd) trzyma tylko w pamięci, w bazie nic, żeby strona mogła zapytać jeszcze raz, gdy odpowiedź do niej nie dotrze. Wynik usuwa, gdy strona go odbierze, a wynik i błąd najpóźniej po 10 minutach. Gdy naraz czeka więcej niż 50 wyników, najstarsze usuwa wcześniej, a strona dostaje wtedy komunikat, że wynik już nie czeka.
 4. Serwer od razu zamyka sesję Epic. Tokenów ani haseł nigdzie nie zapisuje.
 
 **To nieoficjalne.** Epic nie ma publicznego API do duszków. Serwer korzysta z tych samych wewnętrznych usług gry co inne trackery duszków i skrzyń. Regulamin Epic tego nie przewiduje, a Epic może to w każdej chwili zmienić albo zablokować. Wtedy przycisk pokaże błąd, a reszta strony działa dalej.
@@ -109,7 +109,8 @@ Przebieg:
 
    Resztę pliku, np. zmieniony port, zostaw bez zmian. PocketBase sam szuka tych plików w `/pb/pb_hooks`, obok `/pb/pb_data`.
 3. Uruchom `docker compose up -d`.
-4. Sprawdź działanie poleceniem `curl https://pb.pierdolnik.xyz/api/duszki/epic`. Powinno zwrócić `{"ok":true,…}`. Po odświeżeniu strony przycisk jest w pasku u góry strony i w zakładce „Statystyki”.
+4. Sprawdź działanie poleceniem `curl https://pb.pierdolnik.xyz/api/duszki/epic`. Odpowiedź powinna zawierać `"ok":true` i `"keep":true`. Po odświeżeniu strony przycisk jest w pasku u góry strony i w zakładce „Statystyki”.
+   - Bez `"keep":true` pobieranie działa, ale gdy odpowiedź z wynikiem nie dotrze do strony, trzeba zacząć od nowa. Zwykle to znak, że jeden z dwóch plików jest starszy. Pobierz wtedy oba jeszcze raz (krok 1).
 5. Zalecane: ustaw prawdziwy adres IP odwiedzających. Bez tego serwer widzi wszystkich pod adresem reverse proxy, a limit 20 prób na 10 minut obejmuje wszystkich razem.
    1. W panelu otwórz **Settings → Application → IP proxy headers**.
    2. W polu **Trusted IP proxy headers** wpisz `X-Forwarded-For` i zapisz. Caddy wysyła ten nagłówek sam, a nginx po dodaniu `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`.
