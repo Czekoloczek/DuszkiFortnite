@@ -62,7 +62,7 @@ Opcjonalne logowanie przez Discord: kolekcja na każdym urządzeniu. Domyślnie 
 - Skarbce: mapy i opisy z poradników [iGeeksBlog](https://www.igeeksblog.com/fortnite-treasure-hunters-vault-locations/) i [DigitalTQ](https://www.digitaltq.com/fortnite-treasure-hunters-vault-locations) (5 listopada), zdjęcia skarbców w [Fortnite Wiki](https://fortnite.weirdgloop.org/w/Vault_Key/Treasure_Hunters).
 - Licznik skrzyń: [Destructoid](https://www.destructoid.com/how-to-check-how-many-chests-youve-opened-in-fortnite-treasure-hunters/), progi misji z [fnchesttracker.com](https://fnchesttracker.com/help).
 - Pobieranie z Fortnite: odczyt duszków z konta Epic jak w [FortniteSpriteTracker](https://github.com/RTantrumR/FortniteSpriteTracker), nazwy kodowe części duszków z sezonu 3 za [sprite-ledger](https://github.com/awislocki/sprite-ledger), liczniki skrzyń z misji Treasure Hunt jak w [fnchesttracker.com](https://fnchesttracker.com/).
-- Kolory: paleta [Evergarden](https://github.com/everviolet/nvim), wariant Winter.
+- Wygląd: własny motyw „nocny skarbiec” w stylu menu gry, czcionki [Barlow i Barlow Condensed](https://fonts.google.com/specimen/Barlow) z Google Fonts (licencja SIL Open Font License).
 
 ## Licencja
 
