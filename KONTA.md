@@ -88,7 +88,7 @@ Przebieg:
 
 1. Serwer prosi Epic o logowanie urządzenia, a strona pokazuje link do strony Epic. Domyślnie Epic bierze sesję, która już jest w przeglądarce, i wtedy wystarczy potwierdzić. „Zaloguj się od nowa” w oknie pobierania wymusza logowanie hasłem.
 2. Osoba loguje się tam, jeśli trzeba, i potwierdza.
-3. Serwer odczytuje dane i przekazuje stronie tylko nazwę konta, duszki i liczniki. Ten wynik (albo błąd) trzyma w pamięci najwyżej 10 minut, w bazie nic, żeby strona mogła zapytać jeszcze raz, gdy odpowiedź do niej nie dotrze.
+3. Serwer odczytuje dane i przekazuje stronie tylko nazwę konta, duszki i liczniki. Ten wynik (albo błąd) trzyma tylko w pamięci, w bazie nic, żeby strona mogła zapytać jeszcze raz, gdy odpowiedź do niej nie dotrze. Wynik usuwa, gdy strona go odbierze, a wynik i błąd najpóźniej po 10 minutach.
 4. Serwer od razu zamyka sesję Epic. Tokenów ani haseł nigdzie nie zapisuje.
 
 **To nieoficjalne.** Epic nie ma publicznego API do duszków. Serwer korzysta z tych samych wewnętrznych usług gry co inne trackery duszków i skrzyń. Regulamin Epic tego nie przewiduje, a Epic może to w każdej chwili zmienić albo zablokować. Wtedy przycisk pokaże błąd, a reszta strony działa dalej.

@@ -1335,7 +1335,7 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
     <div class="tools"><button type="button" data-eclose="1" aria-label="Zamknij">×</button></div>
     <h2 id="epic-title">Pobierz z Fortnite</h2>
     <div id="epic-body"></div>
-    <p class="fine">To nieoficjalne: Epic nie udostępnia duszków publicznie, więc serwer kont tej strony korzysta z wewnętrznych usług gry, tak jak inne trackery duszków. Epic może to w każdej chwili zmienić albo zablokować. Serwer kont pobiera z Epic duszki, misje z profilu gry i liczbę meczów, a stronie przekazuje tylko nazwę konta, duszki i liczniki. Niczego z tego nie zapisuje w bazie (danych logowania też nie) i od razu zamyka sesję Epic. Odczytane dane trzyma tylko w pamięci, najwyżej 10 minut, na wypadek gdyby odpowiedź nie dotarła do strony.</p>
+    <p class="fine">To nieoficjalne: Epic nie udostępnia duszków publicznie, więc serwer kont tej strony korzysta z wewnętrznych usług gry, tak jak inne trackery duszków. Epic może to w każdej chwili zmienić albo zablokować. Serwer kont pobiera z Epic duszki, misje z profilu gry i liczbę meczów, a stronie przekazuje tylko nazwę konta, duszki i liczniki. Niczego z tego nie zapisuje w bazie (danych logowania też nie) i od razu zamyka sesję Epic. Odczytane dane trzyma tylko w pamięci, na wypadek gdyby odpowiedź nie dotarła do strony: usuwa je, gdy strona je odbierze, a najpóźniej po 10 minutach.</p>
   </div>
 </div>
 <div class="modal" id="mut-modal" hidden>
@@ -4323,6 +4323,8 @@ const epicPoll = (run, ms) => {
     if (r.ok && r.state === 'done' && r.mods && typeof r.mods === 'object') {
       Object.assign(EPIC, {st:'plan', name:String(r.name || ''), mods:r.mods, quests:Array.isArray(r.quests) ? r.quests : null, matches:typeof r.matches === 'number' && r.matches > 0 ? r.matches : null,
         qx:Array.isArray(r.qx) ? r.qx.filter(x => typeof x === 'string').slice(0, 400) : null, diag:Array.isArray(r.diag) ? r.diag.filter(x => typeof x === 'string').slice(0, 6) : null});
+      /* Wynik dotarł: serwer kont może go od razu usunąć z pamięci, zamiast trzymać go na wypadek zgubionej odpowiedzi. */
+      epicApi('poll', {id:EPIC.id, ack:1});
       epicRender(); return;
     }
     /* Bez połączenia albo bez odpowiedzi serwera kont (np. telefon uśpił kartę, proxy przerwało odpowiedź): schowana karta zapyta znowu
