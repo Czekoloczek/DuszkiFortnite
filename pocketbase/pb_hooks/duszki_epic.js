@@ -38,7 +38,7 @@ const MODULES = ["05b7e211-c684-4622-a9e2-10e6ede94d60", "828c9446-3eb8-497e-a28
 
 const FORM = "application/x-www-form-urlencoded";
 const KEY = "duszki-epic:";      // + id: stan logowania, a potem jego wynik albo błąd (JSON, z własnym terminem exp)
-const LIMIT = "duszki-epic-rl:"; // + IP: czasy ostatnich startów (JSON)
+const LIMIT = "duszki-epic-rl:"; // + IP + ":" + numer okna WINDOW: czasy startów z tego okna (JSON)
 const WINDOW = 10 * 60 * 1000;   // okno limitu startów na IP
 const MAX_ACTIVE = 40;           // logowań w toku naraz; gotowe wyniki się nie liczą, bo już nie pytają Epic
 const KEEP = 9 * 60 * 1000;      // tyle wynik zużytego logowania czeka na stronę; sprzątanie co minutę usuwa go najpóźniej minutę później
@@ -202,21 +202,28 @@ function pack(inv) {
   return out;
 }
 
-/* Najwyżej max startów na IP w oknie czasu. Za reverse proxy bez ustawionego „trusted proxy” wszyscy mają jedno IP, dlatego limit jest szczodry. */
-function allow(ip, max, windowMs) {
-  const store = $app.store(), key = LIMIT + ip, now = Date.now();
-  const list = readJSON(store.get(key), []).filter(t => now - t < windowMs);
-  if (list.length >= max) { store.set(key, JSON.stringify(list)); return false; }
-  list.push(now);
-  store.set(key, JSON.stringify(list));
-  return true;
+/* Najwyżej max startów na IP w ostatnich WINDOW. Za reverse proxy bez ustawionego „trusted proxy” wszyscy mają jedno IP, dlatego limit jest szczodry.
+ * Starty leżą osobno dla każdego okna WINDOW: liczą się te z bieżącego i poprzedniego okna, młodsze niż WINDOW. Do starszych okien nikt już
+ * nie zapisuje, więc sprzątanie usuwa je bez ryzyka, że skasuje świeży start. Start zapisuje się jednym krokiem (setFunc). */
+const times = v => { const x = readJSON(v, []); return Array.isArray(x) ? x : []; };
+function allow(ip, max) {
+  const store = $app.store(), now = Date.now(), w = Math.floor(now / WINDOW), base = LIMIT + ip + ":";
+  const before = times(store.get(base + (w - 1))).filter(t => now - t < WINDOW).length;
+  let ok = false;
+  store.setFunc(base + w, old => {
+    const list = times(old);
+    ok = before + list.length < max;
+    if (ok) list.push(now);
+    return JSON.stringify(list);
+  });
+  return ok;
 }
 
 /* Do kiedy stan logowania jest ważny: do swojego terminu, a gdy zapytanie właśnie pyta Epic o kod, także do końca tego pytania. */
 const until = s => s.busy ? Math.max(s.exp, s.busy + BUSY) : s.exp;
 
 /* Sprzątanie: przegląda wszystkie stany logowań w pamięci i usuwa te po terminie (także puste, po zakończonym logowaniu),
- * a z limitów startów te bez startu z ostatnich WINDOW. Każdy stan ma swój termin, więc żaden nie zostaje w pamięci dłużej,
+ * a z limitów startów okna starsze niż poprzednie. Każdy stan ma swój termin, więc żaden nie zostaje w pamięci dłużej,
  * nawet gdy kilka zapytań zmienia go naraz. Zwraca, ile logowań jest w toku (także tych, przy których serwer jeszcze czyta kolekcję). */
 function sweep() {
   const store = $app.store(), keys = store.keys(), now = Date.now();
@@ -227,7 +234,7 @@ function sweep() {
       const s = readJSON(store.get(k), null);
       if (!s || !(until(s) > now)) store.remove(k);
       else if (!(s.done || s.fail)) live++;
-    } else if (k.indexOf(LIMIT) === 0 && !readJSON(store.get(k), []).some(t => now - t < WINDOW)) {
+    } else if (k.indexOf(LIMIT) === 0 && !(Number(k.slice(k.lastIndexOf(":") + 1)) >= Math.floor(now / WINDOW) - 1)) {
       store.remove(k);
     }
   }
@@ -270,7 +277,7 @@ function start(e) {
   try { body = e.requestInfo().body || {}; } catch (err) { body = {}; }
   const prompt = PROMPTS.indexOf(String(body.prompt || "")) >= 0 ? String(body.prompt) : "login";
   try {
-    if (!allow(e.realIP(), 20, WINDOW)) throw new Fail(429, "limit", "Za dużo prób synchronizacji. Spróbuj za kilka minut.");
+    if (!allow(e.realIP(), 20)) throw new Fail(429, "limit", "Za dużo prób synchronizacji. Spróbuj za kilka minut.");
     if (sweep() >= MAX_ACTIVE) throw new Fail(429, "busy", "Za dużo osób synchronizuje teraz kolekcję. Spróbuj za kilka minut.");
     const cc = token(SWITCH, {grant_type: "client_credentials"});
     if (cc.status !== 200 || !cc.data || !cc.data.access_token) throw epicFail("start logowania", cc);
