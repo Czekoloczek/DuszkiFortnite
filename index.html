@@ -4267,10 +4267,11 @@ const epicApi = async (path, body) => {
   catch (e) { return {ok:false, status:0, net:true, message:'Nie udało się połączyć z serwerem kont. Sprawdź internet i spróbuj jeszcze raz.'}; }
   try { j = await r.json(); } catch (e) {}
   if (r.ok && j && typeof j === 'object') return Object.assign({}, j, {ok:true, status:r.status});
-  /* Bez własnej odpowiedzi serwera kont (JSON z polem error), np. gdy proxy przerwało odpowiedź albo zwróciło swój błąd 502 lub 504,
-     nie wiadomo, czy zapytanie doszło do serwera i czy nie czeka tam już wynik: net każe traktować to jak błąd sieci. */
-  const own = !!(j && typeof j === 'object' && j.error);
-  return {ok:false, status:r.status, net:!own, detail:own && typeof j.detail === 'string' ? j.detail.slice(0, 200) : '', message:own && typeof j.message === 'string' ? j.message
+  /* Błąd od serwera kont ma zawsze trzy pola tekstowe: error, message i detail. Bez takiej odpowiedzi, np. gdy proxy przerwało odpowiedź
+     albo zwróciło swój błąd 502 lub 504 (stronę HTML, czasem JSON z samym polem error), nie wiadomo, czy zapytanie doszło do serwera
+     i czy nie czeka tam już wynik: net każe traktować to jak błąd sieci (strona nie potwierdza wtedy odbioru i pyta dalej). */
+  const own = !!(j && typeof j === 'object' && typeof j.error === 'string' && typeof j.message === 'string' && typeof j.detail === 'string');
+  return {ok:false, status:r.status, net:!own, detail:own ? j.detail.slice(0, 200) : '', message:own ? j.message
     : r.status === 404 ? 'Serwer kont nie ma pobierania z Fortnite.' : 'Serwer kont zwrócił błąd (HTTP ' + r.status + '). Spróbuj za chwilę.'};
 };
 const epicFail = (msg, detail) => { EPIC.st = 'err'; EPIC.msg = msg; EPIC.detail = detail || ''; epicRender(); };
