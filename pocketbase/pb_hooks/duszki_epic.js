@@ -13,7 +13,7 @@
  *     skrzynie w zakładce Treasure Hunt, a ze statystyk liczbę meczów od początku mini-sezonu. Potem od razu zamyka obie sesje Epic.
  *     Kod urządzenia działa tylko raz, więc wynik (albo błąd) czeka na stronę jeszcze przez KEEP: gdy odpowiedź nie dotrze
  *     (np. telefon uśpi kartę), następne pytanie strony dostaje ten sam wynik zamiast „logowanie wygasło”. Gdy strona potwierdzi
- *     odbiór wyniku (poll z ack), wynik znika z pamięci od razu.
+ *     odbiór wyniku albo błędu (poll z ack), znika on z pamięci od razu.
  *     Wynik czeka tylko wtedy, gdy działa sprzątanie co minutę (zadanie z duszki_epic.pb.js). Bez niego, np. przy starym pliku
  *     duszki_epic.pb.js, serwer kończy logowanie zaraz po odpowiedzi, jak dawniej, i niczego nie trzyma.
  *  4. sweep (co minutę z duszki_epic.pb.js i przy każdym starcie): przegląda wszystkie stany w pamięci i usuwa te po terminie.
@@ -23,7 +23,8 @@
  * Tokeny Epic nigdy nie wychodzą z serwera i nie są nigdzie zapisywane. Przeglądarka dostaje tylko nazwę konta, listę duszków,
  * liczniki misji (ze skrzyniami w całości, pozostałe w skrócie), liczbę meczów i krótkie opisy błędów Epic (krok, kod HTTP, kod błędu).
  * Ta sama odpowiedź leży w pamięci serwera (nie w bazie) pod losowym id, które zna tylko strona: do potwierdzenia odbioru przez stronę,
- * a najdłużej KEEP i minutę do sprzątania, razem do 10 minut.
+ * a najdłużej KEEP i minutę do sprzątania, razem do 10 minut. Id (32 losowe znaki) jest jedynym kluczem do tej odpowiedzi, tak jak
+ * wcześniej do samego logowania: strona dostaje je tylko w odpowiedzi na start i wysyła tylko w treści zapytań POST, nie w adresie.
  */
 
 const ACCOUNT = $os.getenv("DUSZKI_EPIC_ACCOUNT") || "https://account-public-service-prod.ol.epicgames.com";
@@ -348,7 +349,7 @@ function poll(e) {
   const id = String(body.id || "");
   if (!/^[A-Za-z0-9]{32}$/.test(id)) return send(e, new Fail(400, "bad_request", "Nieprawidłowe zapytanie."));
   const store = $app.store(), s = readJSON(store.get(KEY + id), null);
-  /* Strona potwierdza, że dostała wynik: znika z pamięci od razu, zamiast czekać KEEP na wypadek zgubionej odpowiedzi. */
+  /* Strona potwierdza, że dostała wynik albo błąd: znika z pamięci od razu, zamiast czekać KEEP na wypadek zgubionej odpowiedzi. */
   if (body.ack) {
     if (s && (s.done || s.fail)) store.remove(KEY + id); // gotowy wynik i błąd już się nie zmieniają, więc można je usunąć bez blokady
     return e.json(200, {state: "gone"});

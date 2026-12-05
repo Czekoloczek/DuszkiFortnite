@@ -4335,6 +4335,9 @@ const epicPoll = (run, ms) => {
       if (++EPIC.net < 4) { epicPoll(run, EPIC.every * 1000); return; }
       EPIC.resume = true;
     }
+    /* Błąd po zużyciu kodu serwer kont też trzyma na wypadek zgubionej odpowiedzi. Jego odpowiedź dotarła, więc serwer może go od razu
+       usunąć (przy innych błędach potwierdzenie niczego nie zmienia). */
+    if (!r.ok && !r.net) epicApi('poll', {id:EPIC.id, ack:1});
     epicFail(r.ok ? 'Serwer kont zwrócił nieznaną odpowiedź. Spróbuj jeszcze raz.' : r.message, r.ok ? '' : r.detail);
   }, ms);
 };
