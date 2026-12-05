@@ -6,13 +6,25 @@
  * Przebieg:
  *  1. start: serwer prosi Epic o logowanie urządzenia (klient Fortnite na Switcha, jedyny, który to umie) i dostaje adres
  *     strony potwierdzenia oraz kod urządzenia. Kod urządzenia zostaje na serwerze, przeglądarka dostaje tylko losowe id.
+ *     Strona wybiera, czy Epic ma wymagać logowania od nowa (PROMPTS niżej).
  *  2. Osoba loguje się na stronie Epic i potwierdza.
  *  3. poll: serwer odbiera token, wymienia go na token klienta PC (tylko ten przyjmuje usługa z duszkami), bierze token EOS
  *     i czyta inwentarz duszków („relics” w usłudze magpie). Z profilu gry (athena) bierze misje ze skrzyniami, bo z nich gra liczy
  *     skrzynie w zakładce Treasure Hunt, a ze statystyk liczbę meczów od początku mini-sezonu. Potem od razu zamyka obie sesje Epic.
+ *     Kod urządzenia działa tylko raz, więc wynik (albo błąd) czeka na stronę jeszcze przez KEEP: gdy odpowiedź nie dotrze
+ *     (np. telefon uśpi kartę), następne pytanie strony dostaje ten sam wynik zamiast „logowanie wygasło”. Gdy strona potwierdzi
+ *     odbiór wyniku albo błędu (poll z ack), znika on z pamięci od razu.
+ *     Wynik czeka tylko wtedy, gdy działa sprzątanie co minutę (zadanie z duszki_epic.pb.js). Bez niego, np. przy starym pliku
+ *     duszki_epic.pb.js, serwer kończy logowanie zaraz po odpowiedzi, jak dawniej, i niczego nie trzyma.
+ *  4. sweep (co minutę z duszki_epic.pb.js i przy każdym starcie): przegląda wszystkie stany w pamięci i usuwa te po terminie.
+ *     Gdy wyników z danymi konta jest więcej niż MAX_KEPT, te, które wygasłyby najwcześniej, zamienia na krótki błąd 410
+ *     z wyjaśnieniem, a z błędów zostawia najwyżej MAX_FAILS.
  *
  * Tokeny Epic nigdy nie wychodzą z serwera i nie są nigdzie zapisywane. Przeglądarka dostaje tylko nazwę konta, listę duszków,
  * liczniki misji (ze skrzyniami w całości, pozostałe w skrócie), liczbę meczów i krótkie opisy błędów Epic (krok, kod HTTP, kod błędu).
+ * Ta sama odpowiedź leży w pamięci serwera (nie w bazie) pod losowym id, które zna tylko strona: do potwierdzenia odbioru przez stronę,
+ * a najdłużej KEEP i minutę do sprzątania, razem do 10 minut. Id (32 losowe znaki) jest jedynym kluczem do tej odpowiedzi, tak jak
+ * wcześniej do samego logowania: strona dostaje je tylko w odpowiedzi na start i wysyła tylko w treści zapytań POST, nie w adresie.
  */
 
 const ACCOUNT = $os.getenv("DUSZKI_EPIC_ACCOUNT") || "https://account-public-service-prod.ol.epicgames.com";
@@ -32,10 +44,20 @@ const PC = "ZWM2ODRiOGM2ODdmNDc5ZmFkZWEzY2IyYWQ4M2Y1YzY6ZTFmMzFjMjExZjI4NDEzMTg2
 const MODULES = ["05b7e211-c684-4622-a9e2-10e6ede94d60", "828c9446-3eb8-497e-a282-d95b92243c14", "70329e8f-f377-4a73-90cf-76b7ace87a07"];
 
 const FORM = "application/x-www-form-urlencoded";
-const KEY = "duszki-epic:";      // + id: logowanie w toku (JSON)
-const INDEX = "duszki-epic-ids"; // JSON {id: koniec}: do sprzątania wygasłych
-const LIMIT = "duszki-epic-rl:"; // + IP: czasy ostatnich startów (JSON)
-const MAX_ACTIVE = 40;
+const KEY = "duszki-epic:";      // + id: stan logowania, a potem jego wynik albo błąd (JSON, z własnym terminem exp)
+const LIMIT = "duszki-epic-rl:"; // + IP + ":" + numer okna WINDOW: czasy startów z tego okna (JSON)
+const WINDOW = 10 * 60 * 1000;   // okno limitu startów na IP
+const MAX_ACTIVE = 40;           // logowań w toku naraz; gotowe wyniki się nie liczą, bo już nie pytają Epic
+const MAX_KEPT = 50;             // gotowych wyników z danymi konta czekających naraz na stronę; nadmiar zamienia się w krótki błąd (CUT)
+const MAX_FAILS = 500;           // błędów czekających naraz na stronę (każdy to kilkaset bajtów); nadmiar sprzątanie usuwa
+const CRON = "duszki-epic-sweep"; // zadanie sprzątania z duszki_epic.pb.js (ta sama nazwa tam)
+const CUT = {status: 410, error: "evicted", message: "Wynik logowania został już usunięty z serwera, bo czekało tam naraz zbyt wiele wyników. Zacznij jeszcze raz.", detail: ""};
+const KEEP = 9 * 60 * 1000;      // tyle wynik zużytego logowania czeka na stronę; sprzątanie co minutę usuwa go najpóźniej minutę później
+const BUSY = 60 * 1000;          // tyle inne zapytania czekają na to, które właśnie pyta Epic o kod (samo pytanie trwa najwyżej 25 s)
+
+/* Logowanie na stronie Epic: "login" zawsze prosi o hasło (i o kod z e-maila, jeśli konto go wymaga), a "pass_through" bierze
+ * sesję Epic, która już jest w przeglądarce, i wtedy wystarczy potwierdzić. Strona wybiera; bez wyboru jest "login", jak wcześniej. */
+const PROMPTS = ["pass_through", "login"];
 
 const form = o => Object.keys(o).map(k => encodeURIComponent(k) + "=" + encodeURIComponent(o[k])).join("&");
 const readJSON = (s, dflt) => { try { const v = JSON.parse(s); return v == null ? dflt : v; } catch (err) { return dflt; } };
@@ -191,45 +213,130 @@ function pack(inv) {
   return out;
 }
 
-/* Najwyżej max startów na IP w oknie czasu. Za reverse proxy bez ustawionego „trusted proxy” wszyscy mają jedno IP, dlatego limit jest szczodry. */
-function allow(ip, max, windowMs) {
-  const store = $app.store(), key = LIMIT + ip, now = Date.now();
-  const list = readJSON(store.get(key), []).filter(t => now - t < windowMs);
-  if (list.length >= max) { store.set(key, JSON.stringify(list)); return false; }
-  list.push(now);
-  store.set(key, JSON.stringify(list));
-  return true;
+/* Najwyżej max startów na IP w ostatnich WINDOW. Za reverse proxy bez ustawionego „trusted proxy” wszyscy mają jedno IP, dlatego limit jest szczodry.
+ * Starty leżą osobno dla każdego okna WINDOW: liczą się te z bieżącego i poprzedniego okna, młodsze niż WINDOW. Do starszych okien nikt już
+ * nie zapisuje, więc sprzątanie usuwa je bez ryzyka, że skasuje świeży start. Start zapisuje się jednym krokiem (setFunc). */
+const times = v => { const x = readJSON(v, []); return Array.isArray(x) ? x : []; };
+function allow(ip, max) {
+  const store = $app.store(), now = Date.now(), w = Math.floor(now / WINDOW), base = LIMIT + ip + ":";
+  const before = times(store.get(base + (w - 1))).filter(t => now - t < WINDOW).length;
+  let ok = false;
+  store.setFunc(base + w, old => {
+    const list = times(old);
+    ok = before + list.length < max;
+    if (ok) list.push(now);
+    return JSON.stringify(list);
+  });
+  return ok;
 }
 
-/* Sprząta wygasłe logowania i zwraca, ile jest w toku. */
-function sweep(addId, exp) {
-  const store = $app.store(), now = Date.now(), idx = readJSON(store.get(INDEX), {}), out = {};
-  Object.keys(idx).forEach(id => { if (idx[id] > now && store.has(KEY + id)) out[id] = idx[id]; else store.remove(KEY + id); });
-  if (addId) out[addId] = exp;
-  store.set(INDEX, JSON.stringify(out));
-  return Object.keys(out).length;
+/* Do kiedy stan logowania jest ważny: do swojego terminu, a gdy zapytanie właśnie pyta Epic o kod, także do końca tego pytania.
+ * Ważny jest tylko przed tą chwilą, tak samo dla poll, claim i sprzątania. */
+const until = s => s.busy ? Math.max(s.exp, s.busy + BUSY) : s.exp;
+const alive = (s, now) => !!s && now < until(s);
+
+/* Sprzątanie: przegląda wszystkie stany logowań w pamięci i usuwa te po terminie, a z limitów startów okna starsze niż poprzednie.
+ * Każdy stan ma swój termin, więc żaden nie zostaje w pamięci dłużej, nawet gdy kilka zapytań zmienia go naraz. Wyników z danymi
+ * konta zostaje najwyżej MAX_KEPT: ponad tę liczbę te, które wygasłyby najwcześniej, zamienia na krótki błąd CUT (strona dowie się,
+ * dlaczego wyniku już nie ma), a błędów zostaje najwyżej MAX_FAILS.
+ * Zwraca, ile logowań jest w toku (także tych, przy których serwer jeszcze czyta kolekcję). */
+function sweep() {
+  const store = $app.store(), keys = store.keys(), now = Date.now(), done = [], fails = [];
+  let live = 0;
+  for (let i = 0; i < keys.length; i++) {
+    const k = String(keys[i]);
+    if (k.indexOf(KEY) === 0) {
+      /* Sprawdza i usuwa stan w jednym kroku (change), więc zapis innego zapytania nie wejdzie między sprawdzenie a usunięcie. */
+      let s = null;
+      change(k, old => { s = readJSON(old, null); return alive(s, now) ? old : null; });
+      if (!alive(s, now)) continue;
+      if (s.done) done.push([s.exp, k]);
+      else if (s.fail) fails.push([s.exp, k]);
+      else live++;
+    } else if (k.indexOf(LIMIT) === 0 && !(Number(k.slice(k.lastIndexOf(":") + 1)) >= Math.floor(now / WINDOW) - 1)) {
+      store.remove(k);
+    }
+  }
+  /* Najpierw te, które wygasną najpóźniej. Gotowy wynik i błąd zmienia już tylko potwierdzenie odbioru (usuwa je), więc wynik
+   * zamienia się na CUT (i liczy się do błędów) tylko wtedy, gdy wciąż jest wynikiem, a błąd można usunąć bez blokady. */
+  const late = (a, b) => b[0] - a[0];
+  done.sort(late).slice(MAX_KEPT).forEach(x => {
+    let cut = false;
+    change(x[1], old => { const t = readJSON(old, null); cut = !!t && !!t.done; return cut ? JSON.stringify({fail: CUT, exp: t.exp}) : old; });
+    if (cut) fails.push(x);
+  });
+  fails.sort(late).slice(MAX_FAILS).forEach(x => store.remove(x[1]));
+  return live;
+}
+
+const save = (id, s) => $app.store().set(KEY + id, JSON.stringify(s));
+
+/* Zmienia stan w jednym kroku, pod blokadą pamięci serwera (setFunc). setFunc zostawia klucz z pustą wartością, gdy funkcja zwróci null
+ * albo gdy klucza już nie było, więc pusty klucz zaraz potem usuwa. Do pustego stanu nikt już nic nie zapisze (claim, settle
+ * i sprzątanie zmieniają tylko istniejący stan, a start bierze nowe id), więc usunięcie po zdjęciu blokady niczego nie gubi.
+ * Funkcja w setFunc nie może sięgać do pamięci serwera, bo czekałaby na tę samą blokadę. */
+function change(k, fn) {
+  const store = $app.store();
+  store.setFunc(k, fn);
+  if (store.get(k) == null) store.remove(k);
+}
+
+/* Zajmuje logowanie dla tego zapytania, gdy to już pora zapytać Epic o kod, a nikt inny właśnie nie pyta. Zmiana idzie w jednym
+ * kroku (change), więc logowanie zajmuje naraz tylko jedno zapytanie. Zwraca zajęty stan albo null. */
+function claim(id) {
+  let got = null;
+  change(KEY + id, old => {
+    const s = readJSON(old, null), now = Date.now();
+    if (!alive(s, now) || s.done || s.fail || s.used || now < s.next || (s.busy && now - s.busy < BUSY)) return old;
+    got = Object.assign({}, s, {next: now + s.every, busy: now});
+    return JSON.stringify(got);
+  });
+  return got;
+}
+
+/* Zapisuje następny stan logowania, a z null kończy logowanie i usuwa je z pamięci. Tylko gdy logowanie jest wciąż ważne
+ * i należy do tego zapytania: jest przez nie zajęte (busy) albo czeka na jego wynik (own). Inaczej nic nie zmienia, więc spóźnione
+ * zapytanie nie zastąpi wyniku zapisanego przez inne, nie przedłuży wygasłego logowania ani nie przywróci usuniętego przez sprzątanie.
+ * Zwraca, czy zapisało. */
+function settle(id, mine, next) {
+  let ok = false;
+  if (!$app.store().has(KEY + id)) return false;
+  change(KEY + id, old => {
+    const s = readJSON(old, null);
+    ok = alive(s, Date.now()) && (s.busy === mine.busy || s.own === mine.busy);
+    return ok ? (next ? JSON.stringify(next) : null) : old;
+  });
+  return ok;
 }
 
 const send = (e, f) => e.json(f.status, {error: f.error, message: f.message, detail: f.detail});
 
+/* Czy działa sprzątanie co minutę. Bez niego (stary plik duszki_epic.pb.js) wynik nie czeka na stronę, bo nic by go nie usunęło. */
+function sweeping() {
+  try { return $app.cron().jobs().some(j => j.id() === CRON); } catch (err) { return false; }
+}
+
+/* keep: czy serwer trzyma wynik na wypadek zgubionej odpowiedzi (KONTA.md każe to sprawdzić po aktualizacji). */
 function info() {
-  return {ok: true, v: 1, modules: MODULES, chests: true};
+  return {ok: true, v: 1, modules: MODULES, chests: true, keep: sweeping()};
 }
 
 function start(e) {
+  let body = {};
+  try { body = e.requestInfo().body || {}; } catch (err) { body = {}; }
+  const prompt = PROMPTS.indexOf(String(body.prompt || "")) >= 0 ? String(body.prompt) : "login";
   try {
-    if (!allow(e.realIP(), 20, 10 * 60 * 1000)) throw new Fail(429, "limit", "Za dużo prób synchronizacji. Spróbuj za kilka minut.");
+    if (!allow(e.realIP(), 20)) throw new Fail(429, "limit", "Za dużo prób synchronizacji. Spróbuj za kilka minut.");
     if (sweep() >= MAX_ACTIVE) throw new Fail(429, "busy", "Za dużo osób synchronizuje teraz kolekcję. Spróbuj za kilka minut.");
     const cc = token(SWITCH, {grant_type: "client_credentials"});
     if (cc.status !== 200 || !cc.data || !cc.data.access_token) throw epicFail("start logowania", cc);
-    const da = call("POST", ACCOUNT + "/account/api/oauth/deviceAuthorization", {"Authorization": "bearer " + cc.data.access_token, "Content-Type": FORM}, form({prompt: "login"}));
+    const da = call("POST", ACCOUNT + "/account/api/oauth/deviceAuthorization", {"Authorization": "bearer " + cc.data.access_token, "Content-Type": FORM}, form({prompt: prompt}));
     if (da.status !== 200 || !da.data || !da.data.device_code) throw epicFail("start logowania", da);
     const now = Date.now(), ttl = Math.max(60, Math.min(Number(da.data.expires_in) || 600, 1800));
     const every = Math.max(3, Math.min(Number(da.data.interval) || 10, 30)) * 1000;
-    const id = $security.randomString(32), exp = now + ttl * 1000;
-    $app.store().set(KEY + id, JSON.stringify({dc: da.data.device_code, exp: exp, every: every, next: now + every, busy: 0}));
-    sweep(id, exp);
-    return e.json(200, {id: id, url: da.data.verification_uri_complete || da.data.verification_uri || "", code: da.data.user_code || "", interval: every / 1000, expires: ttl});
+    const id = $security.randomString(32);
+    save(id, {dc: da.data.device_code, exp: now + ttl * 1000, every: every, next: now + every, busy: 0});
+    return e.json(200, {id: id, url: da.data.verification_uri_complete || da.data.verification_uri || "", code: da.data.user_code || "", interval: every / 1000, expires: ttl, prompt: prompt});
   } catch (f) {
     if (f instanceof Fail) return send(e, f);
     throw f;
@@ -241,35 +348,59 @@ function poll(e) {
   try { body = e.requestInfo().body || {}; } catch (err) { body = {}; }
   const id = String(body.id || "");
   if (!/^[A-Za-z0-9]{32}$/.test(id)) return send(e, new Fail(400, "bad_request", "Nieprawidłowe zapytanie."));
-  const store = $app.store(), key = KEY + id, s = readJSON(store.get(key), null), now = Date.now();
-  if (!s || now > s.exp) { store.remove(key); return send(e, new Fail(410, "expired", "Logowanie w Epic wygasło. Zacznij jeszcze raz.")); }
-  /* Epic pozwala pytać nie częściej niż co kilka sekund; częstsze zapytania strony dostają od razu „czekam”. */
-  if (now < s.next || (s.busy && now - s.busy < 60000)) return e.json(200, {state: "pending"});
-  store.set(key, JSON.stringify(Object.assign({}, s, {next: now + s.every, busy: now})));
+  const store = $app.store(), s = readJSON(store.get(KEY + id), null);
+  /* Strona potwierdza, że dostała wynik albo błąd: znika z pamięci od razu, zamiast czekać KEEP na wypadek zgubionej odpowiedzi. */
+  if (body.ack) {
+    if (s && (s.done || s.fail)) store.remove(KEY + id); // gotowy wynik i błąd już się nie zmieniają, więc można je usunąć bez blokady
+    return e.json(200, {state: "gone"});
+  }
+  /* Po terminie 410, bez żadnego zapisu w pamięci: wygasły stan usuwa sprzątanie. Gdy inne zapytanie właśnie pyta Epic o ten kod,
+   * stan czeka na jego wynik albo błąd (niżej „czekam”). */
+  if (!alive(s, Date.now())) return send(e, new Fail(410, "expired", "Logowanie w Epic wygasło. Zacznij jeszcze raz."));
+  /* Logowanie już się skończyło: ta sama odpowiedź jeszcze raz, bo poprzednia mogła nie dotrzeć do strony. */
+  if (s.done) return e.json(200, s.done);
+  if (s.fail) return send(e, new Fail(s.fail.status, s.fail.error, s.fail.message, s.fail.detail));
+  /* Kod urządzenia jest już zużyty i serwer jeszcze czyta kolekcję: strona czeka, a Epic nie dostaje drugi raz tego samego kodu. */
+  if (s.used) return e.json(200, {state: "pending"});
+  /* Epic pozwala pytać nie częściej niż co kilka sekund, a o kod pyta naraz tylko jedno zapytanie. Pozostałe dostają od razu „czekam”. */
+  const mine = claim(id);
+  if (!mine) return e.json(200, {state: "pending"});
 
-  let sw = null, pc = null;
+  let sw = null, pc = null, used = false, saved = false;
   try {
-    const t = token(SWITCH, {grant_type: "device_code", device_code: s.dc});
+    const t = token(SWITCH, {grant_type: "device_code", device_code: mine.dc});
     if (t.status !== 200 || !t.data || !t.data.access_token) {
       const code = codeOf(t);
       if (/authorization_pending|slow_down/.test(code)) {
-        store.set(key, JSON.stringify(Object.assign({}, s, {next: Date.now() + s.every * (/slow_down/.test(code) ? 2 : 1), busy: 0})));
+        settle(id, mine, Object.assign({}, mine, {next: Date.now() + mine.every * (/slow_down/.test(code) ? 2 : 1), busy: 0}));
         return e.json(200, {state: "pending"});
       }
-      store.remove(key);
+      settle(id, mine, null);
       if (/expired|not_found|invalid_grant/.test(code)) throw new Fail(410, "expired", "Logowanie w Epic wygasło albo zostało anulowane. Zacznij jeszcze raz.");
       if (/denied|cancel|declin/.test(code)) throw new Fail(403, "denied", "Logowanie w Epic zostało odrzucone.");
       throw epicFail("logowanie", t);
     }
-    store.remove(key); // kod urządzenia jest już zużyty
+    /* Kod urządzenia jest już zużyty. Od teraz wynik albo błąd czeka na stronę przez KEEP (gdy działa sprzątanie), o ile logowanie
+     * wciąż należy do tego zapytania. Jeśli nie (np. wygasło albo sprzątanie już je usunęło), zapytanie kończy się 410, a sesje Epic
+     * i tak się zamykają (finally). */
     sw = t.data;
+    used = true;
+    if (!settle(id, mine, {used: 1, own: mine.busy, exp: Date.now() + KEEP})) throw new Fail(410, "expired", "Logowanie w Epic wygasło. Zacznij jeszcze raz.");
     pc = exchangeTo(sw, PC);
     const eos = eosToken(pc);
     const acc = sw.account_id || pc.account_id, mods = pack(inventory(eos, acc)), diag = [];
     const q = chestQuests(pc, acc, diag), m = matches(pc, acc, diag);
-    return e.json(200, {state: "done", name: String(sw.displayName || pc.displayName || "").slice(0, 64), mods: mods,
-      quests: q ? q.list : null, qx: q ? q.other : null, matches: m, diag: diag.map(d => String(d).slice(0, 200))});
+    const out = {state: "done", name: String(sw.displayName || pc.displayName || "").slice(0, 64), mods: mods,
+      quests: q ? q.list : null, qx: q ? q.other : null, matches: m, diag: diag.map(d => String(d).slice(0, 200))};
+    /* Bez sprzątania co minutę (stary duszki_epic.pb.js) wynik nie czeka na stronę: logowanie kończy się tu, jak dawniej. */
+    settle(id, mine, sweeping() ? {done: out, exp: Date.now() + KEEP} : null);
+    saved = true; // błąd przy wysyłaniu odpowiedzi nie może zastąpić zapisanego wyniku
+    return e.json(200, out);
   } catch (f) {
+    if (used && !saved) {
+      const g = f instanceof Fail ? f : new Fail(500, "server", "Serwer kont nie odczytał kolekcji. Spróbuj jeszcze raz.");
+      settle(id, mine, sweeping() ? {fail: {status: g.status, error: g.error, message: g.message, detail: g.detail}, exp: Date.now() + KEEP} : null);
+    }
     if (f instanceof Fail) return send(e, f);
     throw f;
   } finally {
@@ -278,4 +409,4 @@ function poll(e) {
   }
 }
 
-module.exports = {info: info, start: start, poll: poll, pack: pack, chestQuests: chestQuests, matches: matches};
+module.exports = {info: info, start: start, poll: poll, sweep: () => { sweep(); }, pack: pack, chestQuests: chestQuests, matches: matches};
