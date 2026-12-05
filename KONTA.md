@@ -86,8 +86,8 @@ Przycisk **Pobierz z Fortnite** odczytuje z konta Epic trzy rzeczy: duszki z alb
 
 Przebieg:
 
-1. Serwer prosi Epic o logowanie urządzenia, a strona pokazuje link do strony Epic. Domyślnie Epic bierze sesję, która już jest w przeglądarce, i wtedy wystarczy potwierdzić. „Zaloguj się od nowa” w oknie pobierania wymusza logowanie hasłem.
-2. Osoba loguje się tam, jeśli trzeba, i potwierdza.
+1. Serwer prosi Epic o logowanie urządzenia, a strona pokazuje link do strony Epic.
+2. Osoba loguje się tam i potwierdza.
 3. Serwer odczytuje dane i przekazuje stronie tylko nazwę konta, duszki i liczniki. Ten wynik (albo błąd) trzyma tylko w pamięci, w bazie nic, żeby strona mogła zapytać jeszcze raz, gdy odpowiedź do niej nie dotrze. Wynik i błąd usuwa, gdy strona je odbierze, a najpóźniej po 10 minutach. Gdy naraz czeka więcej niż 50 wyników, najstarsze usuwa wcześniej, a strona dostaje wtedy komunikat, że wynik już nie czeka.
 4. Serwer od razu zamyka sesję Epic. Tokenów ani haseł nigdzie nie zapisuje.
 
