@@ -6,7 +6,7 @@
  * Przebieg:
  *  1. start: serwer prosi Epic o logowanie urządzenia (klient Fortnite na Switcha, jedyny, który to umie) i dostaje adres
  *     strony potwierdzenia oraz kod urządzenia. Kod urządzenia zostaje na serwerze, przeglądarka dostaje tylko losowe id.
- *     Strona wybiera, czy Epic ma wymagać logowania od nowa (PROMPTS niżej).
+ *     Epic zawsze prosi tam o logowanie od nowa (PROMPT niżej).
  *  2. Osoba loguje się na stronie Epic i potwierdza.
  *  3. poll: serwer odbiera token, wymienia go na token klienta PC (tylko ten przyjmuje usługa z duszkami), bierze token EOS
  *     i czyta inwentarz duszków („relics” w usłudze magpie). Z profilu gry (athena) bierze misje ze skrzyniami, bo z nich gra liczy
@@ -55,9 +55,10 @@ const CUT = {status: 410, error: "evicted", message: "Wynik logowania został ju
 const KEEP = 9 * 60 * 1000;      // tyle wynik zużytego logowania czeka na stronę; sprzątanie co minutę usuwa go najpóźniej minutę później
 const BUSY = 60 * 1000;          // tyle inne zapytania czekają na to, które właśnie pyta Epic o kod (samo pytanie trwa najwyżej 25 s)
 
-/* Logowanie na stronie Epic: "login" zawsze prosi o hasło (i o kod z e-maila, jeśli konto go wymaga), a "pass_through" bierze
- * sesję Epic, która już jest w przeglądarce, i wtedy wystarczy potwierdzić. Strona wybiera; bez wyboru jest "login", jak wcześniej. */
-const PROMPTS = ["pass_through", "login"];
+/* Logowanie na stronie Epic zawsze od nowa: "login" prosi o hasło (i o kod z e-maila, jeśli konto go wymaga). Z "pass_through"
+ * (sesja Epic z przeglądarki) strona Epic po „Potwierdź” wraca do pola z kodem i znowu prosi o potwierdzenie, bez końca,
+ * więc serwer go nie używa, nawet gdy prosi o to starsza strona. */
+const PROMPT = "login";
 
 const form = o => Object.keys(o).map(k => encodeURIComponent(k) + "=" + encodeURIComponent(o[k])).join("&");
 const readJSON = (s, dflt) => { try { const v = JSON.parse(s); return v == null ? dflt : v; } catch (err) { return dflt; } };
@@ -322,21 +323,19 @@ function info() {
 }
 
 function start(e) {
-  let body = {};
-  try { body = e.requestInfo().body || {}; } catch (err) { body = {}; }
-  const prompt = PROMPTS.indexOf(String(body.prompt || "")) >= 0 ? String(body.prompt) : "login";
   try {
     if (!allow(e.realIP(), 20)) throw new Fail(429, "limit", "Za dużo prób synchronizacji. Spróbuj za kilka minut.");
     if (sweep() >= MAX_ACTIVE) throw new Fail(429, "busy", "Za dużo osób synchronizuje teraz kolekcję. Spróbuj za kilka minut.");
     const cc = token(SWITCH, {grant_type: "client_credentials"});
     if (cc.status !== 200 || !cc.data || !cc.data.access_token) throw epicFail("start logowania", cc);
-    const da = call("POST", ACCOUNT + "/account/api/oauth/deviceAuthorization", {"Authorization": "bearer " + cc.data.access_token, "Content-Type": FORM}, form({prompt: prompt}));
+    const da = call("POST", ACCOUNT + "/account/api/oauth/deviceAuthorization", {"Authorization": "bearer " + cc.data.access_token, "Content-Type": FORM}, form({prompt: PROMPT}));
     if (da.status !== 200 || !da.data || !da.data.device_code) throw epicFail("start logowania", da);
     const now = Date.now(), ttl = Math.max(60, Math.min(Number(da.data.expires_in) || 600, 1800));
     const every = Math.max(3, Math.min(Number(da.data.interval) || 10, 30)) * 1000;
     const id = $security.randomString(32);
     save(id, {dc: da.data.device_code, exp: now + ttl * 1000, every: every, next: now + every, busy: 0});
-    return e.json(200, {id: id, url: da.data.verification_uri_complete || da.data.verification_uri || "", code: da.data.user_code || "", interval: every / 1000, expires: ttl, prompt: prompt});
+    /* prompt: strony z poprzedniej wersji dobierają po nim opis kroków. */
+    return e.json(200, {id: id, url: da.data.verification_uri_complete || da.data.verification_uri || "", code: da.data.user_code || "", interval: every / 1000, expires: ttl, prompt: PROMPT});
   } catch (f) {
     if (f instanceof Fail) return send(e, f);
     throw f;
