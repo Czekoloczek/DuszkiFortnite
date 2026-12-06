@@ -1320,7 +1320,7 @@ html[data-sub="album"] #album,html[data-sub="kalendarz"] #kalendarz,html[data-su
     <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-crown"/></svg><div><h3>Bezkres i Bezkresne warianty</h3><p>Bezkres to gracz, który wygrał mecz i wskakuje do innego, trwającego meczu. Według opisu aktualizacji taki mecz się zmienia: otwierają się zamknięte skrzynie i skarbce, pojawia się lepszy łup i Bezkresne warianty duszków. Im wyższy poziom Bezkresu, tym lepsze nagrody.</p></div></div>
     <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-pin"/></svg><div><h3>Lokalizator Duszków</h3><p>Gadżet, który tworzy w pobliżu zakopaną skrzynię z losowym duszkiem.</p></div></div>
     <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-box"/></svg><div><h3>Mobilny ekstraktor</h3><p>Nowy gadżet: rzucony wzywa w dowolne miejsce skrzynię ekstrakcji, która ekstrahuje wszystkie niesione duszki, zanim odleci. Przenośny ekstraktor dalej ekstrahuje tylko założonego duszka.</p></div></div>
-    <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-cards"/></svg><div><h3>Powroty z poprzednich sezonów</h3><p>Duszki z sezonów 3 i 4 i z mini-sezonu wracają po kolei, każde na kilka tygodni, ze wszystkimi wariantami ze swojego sezonu. Opanowany wraca opanowany, a każdy wariant poza bazowym zdobywa PD o 10% szybciej. Kto i kiedy: <a href="#kalendarz">kalendarz duszków</a>.</p></div></div>
+    <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-cards"/></svg><div><h3>Powroty z poprzednich sezonów</h3><p>Duszki z sezonów 3 i 4 i z mini-sezonu wracają po kolei na kilka tygodni, ze wszystkimi wariantami ze swojego sezonu. Opanowanie z tamtych sezonów nie przepada, a każdy wariant poza bazowym zdobywa PD o 10% szybciej. Kto i kiedy: <a href="#kalendarz">kalendarz duszków</a>.</p></div></div>
     <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-swords"/></svg><div><h3>Wyeliminowany gracz i wymiany</h3><p>Wyeliminowany gracz upuszcza duszki, których nie zdążył wyekstrahować. Duszka można też upuścić dla kogoś z drużyny, tak jak w planie wymian w zakładce Drużyna.</p></div></div>
   </div>
   <div class="triple">
@@ -2125,7 +2125,7 @@ const render = () => {
     if (s.vault) html += '<p class="vault">' + esc(vaultTxt(s)) + '</p>';
     if (!items.length && !groups.length) html += '<p class="empty">Żaden duszek nie pasuje do filtrów.</p>';
     if (items.length) html += block(items);
-    if (groups.length) html += '<p class="fine back-i">Duszki z poprzednich sezonów są w meczach tylko przez kilka tygodni, za to ze wszystkimi wariantami ze swojego sezonu. Opanowany wraca opanowany, a każdy wariant poza bazowym zdobywa PD duszka o 10% szybciej. Cały plan jest w <a href="#kalendarz">kalendarzu</a>.</p>';
+    if (groups.length) html += '<p class="fine back-i">Duszki z poprzednich sezonów są w meczach tylko przez kilka tygodni, za to ze wszystkimi wariantami ze swojego sezonu. Opanowanie z tamtych sezonów nie przepada, a każdy wariant poza bazowym zdobywa PD duszka o 10% szybciej. Cały plan jest w <a href="#kalendarz">kalendarzu</a>.</p>';
     groups.forEach(([g, it]) => { html += '<h3 class="season-h back-h" id="' + g.id + '">' + esc(grpTitle(g)) + '</h3><p class="vault back-v">' + grpSub(g) + '</p>' + block(it); });
   });
   $('#list').innerHTML = html;
@@ -2190,8 +2190,8 @@ const modalHtml = (f, v) => {
     '<div class="links"><a href="' + wikiUrl(f) + '">Fortnite Wiki</a></div></div></div>';
   if (!isM) return h + '<p class="m-ab">Ten duszek jest wycofany z gry i nie da się go już zdobyć w meczach.</p>' + (editable() ? '<p class="m-fx">Status możesz mimo to oznaczyć, jeśli masz go w kolekcji z tamtego sezonu.</p>' : '') + '</div></div>';
   const c = costOf(f, v), st = f.starter && v.code === 'b', mv = f.r === 'mythic' && v.code !== 'b';
-  h += '<p class="m-ab">' + esc(f.ab) + '</p>' + (FX[v.code] ? '<p class="m-fx">' + (f.win ? 'W mini-sezonie: ' : '') + tx(FX[v.code]) + '</p>' : '') +
-    (f.win ? '<p class="m-fx">' + winTxt(f) + '</p>' + (v.code !== 'b' ? '<p class="m-fx">' + UNV + ' Efektu tego wariantu z mini-sezonu w nich nie ma.</p>' : '') + '<p class="m-fx">Szanse i koszty niżej są z mini-sezonu.</p>'
+  h += '<p class="m-ab">' + esc(f.ab) + '</p>' + (FX[v.code] ? '<p class="m-fx">' + (f.win ? 'Efekt z mini-sezonu: ' + lc1(tx(FX[v.code])) : tx(FX[v.code])) + '</p>' : '') +
+    (f.win ? '<p class="m-fx">' + winTxt(f) + '</p>' + (v.code !== 'b' ? '<p class="m-fx">Według plików gry 44.00 po powrocie tego efektu nie ma, za to jako przywrócony wariant zdobywa PD duszka o 10% szybciej.</p>' : '') + '<p class="m-fx">Szanse i koszty niżej są z mini-sezonu.</p>'
       : '<p class="m-fx">Wycofany od wersji 44.00: duszków z mini-sezonu nie da się już zdobyć w meczach. Szanse i koszty niżej są z tamtego sezonu.</p>') +
     '<h3>Szansa na drop</h3><div class="boxes">' + chanceBoxes(f, v) + '</div>' +
     '<h3>Koszt przywołania</h3><div class="boxes">' +
@@ -2205,10 +2205,11 @@ const modalHtml = (f, v) => {
 /* Okno duszka z poprzedniego sezonu: kiedy jest w meczach. UNV: premia przywróconego wariantu z plików gry 44.00. */
 const winTxt = f => {
   const n = Date.now(), w = f.win;
-  return n < w.from ? 'Wraca do meczów ' + whenPL(w.from) + ' i zostaje do ' + whenPL(w.to) + ', ze wszystkimi wariantami ze swojego sezonu. Opanowany wraca opanowany.'
-    : n < w.to ? 'Jest w meczach do ' + whenPL(w.to) + ' (zostało ' + leftSpan(w.to) + '), ze wszystkimi wariantami ze swojego sezonu. Opanowany wrócił opanowany.'
+  return n < w.from ? 'Wraca do meczów ' + whenPL(w.from) + ' i zostaje do ' + whenPL(w.to) + ', ze wszystkimi wariantami ze swojego sezonu. Opanowanie z ' + f.s.gen + ' nie przepada.'
+    : n < w.to ? 'Jest w meczach do ' + whenPL(w.to) + ' (zostało ' + leftSpan(w.to) + '), ze wszystkimi wariantami ze swojego sezonu. Opanowanie z ' + f.s.gen + ' nie przepada.'
     : 'Był w meczach od ' + dayPL(w.from) + ' do ' + dayPL(w.to) + '. Teraz znów jest wycofany.';
 };
+const lc1 = t => t.charAt(0).toLowerCase() + t.slice(1);
 const UNV = 'Jako przywrócony wariant zdobywa PD duszka o 10% szybciej (pliki gry 44.00).';
 const renderModal = () => { const e = INDEX.get(openKey); if (e) $('#m-body').innerHTML = modalHtml(e.f, e.v); };
 const setInert = on => document.querySelectorAll('body > .topbar, body > header, body > nav, body > main, body > footer, body > .toast').forEach(el => { el.inert = on; });
