@@ -2078,7 +2078,7 @@ const renderCal = () => {
       (m ? '<p>Brakuje <b>' + m + '</b> z ' + t + ' ich wariantów:</p>' + famChips(missF, true) + '<div class="pending-a"><button type="button" class="btn" data-calmiss="' + tgt.id + '">Pokaż brakujące w albumie</button></div>'
         : '<p>Wszystkie ich warianty są w tej kolekcji.</p>');
   }
-  if (next) h += '<p>' + (out.length ? 'Potem: ' : '') + capF(whenPL(next.from)) + ' wracają duszki z ' + next.s.gen + ': ' + esc(andList(next.wins[0].fams.map(nm))) + '.</p>';
+  if (next) h += '<p>' + (out.length ? 'Potem: ' : '') + capF(whenPL(next.from)) + ' wracają duszki z ' + next.s.gen + ': ' + esc(andList(next.wins[0].fams.map(nm))) + '.' + laterTxt(next) + '</p>';
   $('#cal-next').innerHTML = h || (n >= C8_END ? '<p>Rozdział 8, sezon 1 się skończył.</p>' : '<p>Teraz w meczach nie ma duszków z poprzednich sezonów.</p>');
   /* Oś czasu: wydarzenia z jednej chwili w jednym punkcie, najpierw odejścia (k 0 i mniej), potem start, powroty i zapowiedzi. */
   const ev = [], add = (t, k, html) => ev.push({t, k, html});
@@ -2185,13 +2185,13 @@ const modalHtml = (f, v) => {
     '<h3>Uwagi</h3><ul class="notes">' + li(['Skrzynie, rzadkie skrzynie i skrzynie duszków wiki podaje na razie tylko dla Noxa. Lokalizator Duszków tworzy w pobliżu zakopaną skrzynię z losowym duszkiem.']
       .concat(v.code === 'i' ? ['Według opisu aktualizacji Bezkresne warianty duszków pojawiają się w meczu, do którego wchodzi Bezkres, czyli gracz, który wygrał poprzedni mecz. Mecz się wtedy zmienia: otwierają się zamknięte skrzynie i skarbce.'] : [], f.notes || [])) + '</ul>' +
     '<div class="links"><a href="' + wikiUrl(f) + '">Fortnite Wiki</a></div></div></div>';
-  if (f.win && !isM) return h + '<p class="m-ab">' + esc(f.ab) + '</p><p class="m-fx">' + winTxt(f) + '</p>' + (v.code !== 'b' ? '<p class="m-fx">' + UNV + '</p>' : '') +
-    '<p class="m-fx">Szans na drop w tym sezonie nikt jeszcze nie opublikował.</p>' +
+  if (f.win && !isM) return h + '<p class="m-ab">' + esc(f.ab) + '</p><p class="m-fx">' + winTxt(f) + '</p>' + (Date.now() < f.win.to ? (v.code !== 'b' ? '<p class="m-fx">' + UNV + '</p>' : '') +
+    '<p class="m-fx">Szans na drop w tym sezonie nikt jeszcze nie opublikował.</p>' : '') +
     '<div class="links"><a href="' + wikiUrl(f) + '">Fortnite Wiki</a></div></div></div>';
   if (!isM) return h + '<p class="m-ab">Ten duszek jest wycofany z gry i nie da się go już zdobyć w meczach.</p>' + (editable() ? '<p class="m-fx">Status możesz mimo to oznaczyć, jeśli masz go w kolekcji z tamtego sezonu.</p>' : '') + '</div></div>';
   const c = costOf(f, v), st = f.starter && v.code === 'b', mv = f.r === 'mythic' && v.code !== 'b';
   h += '<p class="m-ab">' + esc(f.ab) + '</p>' + (FX[v.code] ? '<p class="m-fx">' + (f.win ? 'Efekt z mini-sezonu: ' + lc1(tx(FX[v.code])) : tx(FX[v.code])) + '</p>' : '') +
-    (f.win ? '<p class="m-fx">' + winTxt(f) + '</p>' + (v.code !== 'b' ? '<p class="m-fx">Według plików gry 44.00 po powrocie tego efektu nie ma, za to jako przywrócony wariant zdobywa PD duszka o 10% szybciej.</p>' : '') + '<p class="m-fx">Szanse i koszty niżej są z mini-sezonu.</p>'
+    (f.win ? '<p class="m-fx">' + winTxt(f) + '</p>' + (v.code !== 'b' && Date.now() < f.win.to ? '<p class="m-fx">Według plików gry 44.00 po powrocie tego efektu nie ma, za to jako przywrócony wariant zdobywa PD duszka o 10% szybciej.</p>' : '') + '<p class="m-fx">Szanse i koszty niżej są z mini-sezonu.</p>'
       : '<p class="m-fx">Wycofany od wersji 44.00: duszków z mini-sezonu nie da się już zdobyć w meczach. Szanse i koszty niżej są z tamtego sezonu.</p>') +
     '<h3>Szansa na drop</h3><div class="boxes">' + chanceBoxes(f, v) + '</div>' +
     '<h3>Koszt przywołania</h3><div class="boxes">' +
