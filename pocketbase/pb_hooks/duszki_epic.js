@@ -9,8 +9,9 @@
  *     Epic zawsze prosi tam o logowanie od nowa (PROMPT niżej).
  *  2. Osoba loguje się na stronie Epic i potwierdza.
  *  3. poll: serwer odbiera token, wymienia go na token klienta PC (tylko ten przyjmuje usługa z duszkami), bierze token EOS
- *     i czyta inwentarz duszków („relics” w usłudze magpie): znane moduły (MODULES), a drugim zapytaniem bez filtra także pozostałe,
- *     bo nowy sezon duszków to nowy moduł, którego id jeszcze tu nie ma. Z profilu gry (athena) bierze misje ze skrzyniami, bo z nich
+ *     i czyta inwentarz duszków („relics” w usłudze magpie): znane moduły (MODULES), a drugim zapytaniem także moduły, o które prosi
+ *     strona (mods w zapytaniu poll). Nowy sezon duszków to nowy moduł, więc wystarczy dopisać jego id na stronie, bez zmiany tego pliku.
+ *     Magpie odpowiada tylko na zapytania z filtrem modułów (bez filtra: 400 validation_failure). Z profilu gry (athena) bierze misje ze skrzyniami, bo z nich
  *     gra liczyła skrzynie w zakładce Treasure Hunt, a ze statystyk liczbę meczów mini-sezonu (od SEASON_START do SEASON_END).
  *     Potem od razu zamyka obie sesje Epic.
  *     Kod urządzenia działa tylko raz, więc wynik (albo błąd) czeka na stronę jeszcze przez KEEP: gdy odpowiedź nie dotrze
@@ -45,9 +46,12 @@ const DEPLOYMENT = "62a9473a2dca46b29ccf17577fcf42d7"; // Fortnite na żywo
 const SWITCH = "OThmN2U0MmMyZTNhNGY4NmE3NGViNDNmYmI0MWVkMzk6MGEyNDQ5YTItMDAxYS00NTFlLWFmZWMtM2U4MTI5MDFjNGQ3";
 const PC = "ZWM2ODRiOGM2ODdmNDc5ZmFkZWEzY2IyYWQ4M2Y1YzY6ZTFmMzFjMjExZjI4NDEzMTg2MjYyZDM3YTEzZmM4NGQ=";
 
-/* Moduły duszków w magpie: mini-sezon Treasure Hunters, sezon 4 (Override) i moduł „Sprite Garden” (prawdopodobnie sezon 3). */
-const MODULES = ["05b7e211-c684-4622-a9e2-10e6ede94d60", "828c9446-3eb8-497e-a282-d95b92243c14", "70329e8f-f377-4a73-90cf-76b7ace87a07"];
-const EXTRA_MAX = 8; // najwyżej tyle pozostałych modułów z drugiego zapytania (bez filtra) trafia do strony
+/* Moduły duszków w magpie (ModuleId nagród duszków w plikach gry): mini-sezon Treasure Hunters (Delilah), sezon 4 (Override, CosmicThunder),
+ * sezon 3 (OrangeRemote) i Rozdział 8, sezon 1 (TurtlePecan). */
+const MODULES = ["05b7e211-c684-4622-a9e2-10e6ede94d60", "828c9446-3eb8-497e-a282-d95b92243c14", "70329e8f-f377-4a73-90cf-76b7ace87a07",
+  "9cdd0076-97b9-428c-913a-acb19654245e"];
+const EXTRA_MAX = 8; // najwyżej tyle modułów spoza MODULES, o które prosi strona (mods w zapytaniu poll)
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 const FORM = "application/x-www-form-urlencoded";
 const KEY = "duszki-epic:";      // + id: stan logowania, a potem jego wynik albo błąd (JSON, z własnym terminem exp)
@@ -122,29 +126,35 @@ function eosToken(pc) {
   return r.data;
 }
 
-/* all: bez filtra modułów, czyli cały inwentarz (do wykrycia modułu nowego sezonu). */
-function inventory(eos, accountId, all) {
-  const flt = MODULES.map(m => m + ":*").join(",");
+/* Inwentarz z podanych modułów. Magpie odpowiada tylko na zapytania z filtrem modułów, bez niego zwraca 400 (validation_failure). */
+function inventory(eos, accountId, mods, step) {
+  const flt = mods.map(m => m + ":*").join(",");
   const url = MAGPIE + "/api/magpie/v2/deployment/" + DEPLOYMENT + "/domain/FN1/account/" + encodeURIComponent(accountId) +
-    "/workspace/default/linkMode/live/inventory?" + (all ? "" : "moduleFilters=" + encodeURIComponent(flt) + "&") + "includeMetadata=true";
+    "/workspace/default/linkMode/live/inventory?moduleFilters=" + encodeURIComponent(flt) + "&includeMetadata=true";
   const r = call("GET", url, {"Authorization": "Bearer " + eos.access_token}); // magpie chce „Bearer” wielką literą
-  if (r.status !== 200 || !r.data) throw epicFail(all ? "lista wszystkich modułów" : "lista duszków", r);
+  if (r.status !== 200 || !r.data) throw epicFail(step, r);
   return r.data.inventory || [];
 }
 
-/* Moduły spoza MODULES: drugie zapytanie, bez filtra. Które z nich mają duszki nowego sezonu, rozpoznaje strona po nazwach duszków.
- * Tylko na prośbę strony (extra w zapytaniu poll): starsza strona nie umie ich odczytać, więc dla niej to zapytanie nie idzie.
- * Ponad limit EXTRA_MAX pierwszeństwo mają moduły z metadanymi duszków (PD, opanowanie), potem te z większą liczbą wpisów.
- * Błąd tu nie przerywa pobierania: wtedy wraca pusto, a krótki opis trafia do diag. */
-function extraModules(eos, accountId, diag) {
-  let inv;
-  try { inv = inventory(eos, accountId, true); }
-  catch (err) { if (diag) diag.push("moduły: " + String((err && err.detail) || "błąd")); return {}; }
-  const all = pack(inv, true), out = {}, size = mod => Object.keys(all[mod].n).length, meta = mod => Object.keys(all[mod].m).length > 0 ? 1 : 0;
-  const mods = Object.keys(all).filter(mod => MODULES.indexOf(mod) < 0).sort((a, b) => meta(b) - meta(a) || size(b) - size(a));
-  mods.slice(0, EXTRA_MAX).forEach(mod => { out[mod] = all[mod]; });
-  if (mods.length > EXTRA_MAX && diag) diag.push("moduły: pominięto " + (mods.length - EXTRA_MAX) + " ponad limit " + EXTRA_MAX);
+/* Moduły spoza MODULES, o które prosi strona (mods w zapytaniu poll): tylko id w formacie UUID, bez powtórzeń, najwyżej EXTRA_MAX.
+ * Lista przechodzi przez JSON, bo PocketBase podaje tablicę z treści zapytania jako obiekt Go. */
+function wanted(list) {
+  const arr = readJSON(JSON.stringify(list === undefined ? null : list), []), out = [];
+  if (!Array.isArray(arr)) return out;
+  for (let i = 0; i < arr.length && i < 64 && out.length < EXTRA_MAX; i++) {
+    const m = typeof arr[i] === "string" ? arr[i].toLowerCase() : "";
+    if (UUID.test(m) && MODULES.indexOf(m) < 0 && out.indexOf(m) < 0) out.push(m);
+  }
   return out;
+}
+
+/* Drugie zapytanie, z filtrem, dla modułów od strony: nowy sezon duszków to nowy moduł, a strona zna jego id wcześniej niż ten plik.
+ * Osobno, bo moduł, którego magpie nie zna, mógłby zepsuć całe zapytanie. Błąd tu nie przerywa pobierania: wtedy wraca pusto,
+ * a krótki opis trafia do diag. ok: moduły, które serwer odczytał. */
+function extraModules(eos, accountId, want, diag) {
+  if (!want.length) return {mods: {}, ok: []};
+  try { return {mods: pack(inventory(eos, accountId, want, "moduły od strony"), want), ok: want}; }
+  catch (err) { if (diag) diag.push(String((err && err.detail) || "moduły od strony: błąd")); return {mods: {}, ok: []}; }
 }
 
 /* Misje z profilu gry (athena), w których jest mowa o skrzyniach: w nazwie misji, jej celów albo paczki misji (challenge bundle).
@@ -214,12 +224,12 @@ function kill(tok) {
 }
 
 /* Z odpowiedzi magpie tylko to, czego potrzebuje strona: {moduł: {n: {duszek: liczba}, m: {duszek: [opanowany 0/1, PD]}}}.
- * all: wszystkie moduły, nie tylko MODULES (id modułu tylko z liter, cyfr i myślników). */
-function pack(inv, all) {
+ * mods: moduły, o które pytało zapytanie; wpisy z innych modułów serwer pomija. */
+function pack(inv, mods) {
   const out = {};
   for (let i = 0; i < inv.length; i++) {
     const m = inv[i] || {}, mod = String(m.moduleId || "").split(":")[0];
-    if (all ? !/^[A-Za-z0-9-]{1,64}$/.test(mod) : MODULES.indexOf(mod) < 0) continue;
+    if (mods.indexOf(mod) < 0) continue;
     const o = out[mod] || (out[mod] = {n: {}, m: {}});
     const counts = m.counts || {}, meta = m.entitlementMetadata || {};
     Object.keys(counts).forEach(r => {
@@ -340,9 +350,10 @@ function sweeping() {
   try { return $app.cron().jobs().some(j => j.id() === CRON); } catch (err) { return false; }
 }
 
-/* keep: czy serwer trzyma wynik na wypadek zgubionej odpowiedzi (KONTA.md każe to sprawdzić po aktualizacji). */
+/* modules: moduły, które serwer czyta zawsze, mods: czyta też moduły, o które prosi strona, keep: czy trzyma wynik na wypadek
+ * zgubionej odpowiedzi. KONTA.md każe sprawdzić te pola po aktualizacji. */
 function info() {
-  return {ok: true, v: 1, modules: MODULES, chests: true, extra: true, keep: sweeping()};
+  return {ok: true, v: 1, modules: MODULES, mods: true, chests: true, keep: sweeping()};
 }
 
 function start(e) {
@@ -410,10 +421,12 @@ function poll(e) {
     if (!settle(id, mine, {used: 1, own: mine.busy, exp: Date.now() + KEEP})) throw new Fail(410, "expired", "Logowanie w Epic wygasło. Zacznij jeszcze raz.");
     pc = exchangeTo(sw, PC);
     const eos = eosToken(pc);
-    const acc = sw.account_id || pc.account_id, mods = pack(inventory(eos, acc)), diag = [];
-    if (body.extra) Object.assign(mods, extraModules(eos, acc, diag));
+    const acc = sw.account_id || pc.account_id, diag = [], mods = pack(inventory(eos, acc, MODULES, "lista duszków"), MODULES);
+    const ex = extraModules(eos, acc, wanted(body.mods), diag);
+    Object.assign(mods, ex.mods);
     const q = chestQuests(pc, acc, diag), m = matches(pc, acc, diag);
-    const out = {state: "done", name: String(sw.displayName || pc.displayName || "").slice(0, 64), mods: mods,
+    /* mq: moduły, które serwer odczytał. Po nim strona poznaje, czy serwer czytał moduł bieżącego sezonu (pusty moduł nie trafia do mods). */
+    const out = {state: "done", name: String(sw.displayName || pc.displayName || "").slice(0, 64), mods: mods, mq: MODULES.concat(ex.ok),
       quests: q ? q.list : null, qx: q ? q.other : null, matches: m, mend: SEASON_END, diag: diag.map(d => String(d).slice(0, 200))};
     /* Bez sprzątania co minutę (stary duszki_epic.pb.js) wynik nie czeka na stronę: logowanie kończy się tu, jak dawniej. */
     settle(id, mine, sweeping() ? {done: out, exp: Date.now() + KEEP} : null);
