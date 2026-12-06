@@ -63,8 +63,9 @@ Opcjonalne logowanie przez Discord: kolekcja na każdym urządzeniu. Domyślnie 
 
 ## Źródła
 
-- Rozdział 8: [Update v44.00](https://fortnite.weirdgloop.org/w/Update_v44.00) (opis aktualizacji: nowe duszki, warianty Bezkresny i Unvaulted, powroty z sezonu 3, gadżety, tor opanowania), [Infinite: Season 1](https://fortnite.weirdgloop.org/w/Infinite:_Season_1) (daty sezonu) i [Nox](https://fortnite.weirdgloop.org/w/Nox) w Fortnite Wiki. Numery, nazwy, rzadkości i grafiki nowych duszków też są z wiki. Polskie nazwy z polskich tekstów gry od Epic Games.
+- Rozdział 8: [Update v44.00](https://fortnite.weirdgloop.org/w/Update_v44.00) (opis aktualizacji: nowe duszki, warianty Bezkresny i Unvaulted, powroty z sezonu 3, gadżety, tor opanowania), [Infinite: Season 1](https://fortnite.weirdgloop.org/w/Infinite:_Season_1) (daty sezonu) i [Nox](https://fortnite.weirdgloop.org/w/Nox) w Fortnite Wiki. Numery, nazwy, rzadkości i grafiki nowych duszków też są z wiki (poza dwiema grafikami z FN Api, niżej). Polskie nazwy z polskich tekstów gry od Epic Games.
 - Kalendarz powrotów, nowe duszki i warianty w trakcie sezonu, premia przywróconych wariantów (+10% PD) i umiejętności duszków z sezonu 4: pliki gry 44.00 za [FN Api](https://fn-api.cc), zgodne z kalendarzem udostępniania duszków w grze.
+- Koszty przywołania i wagi duszków z Rozdziału 8 w pulach skrzyń i na mapie, szanse Bezkresnych wariantów na poziomach świata (1–10), liczby z opisów działania i grafiki Bezkresnego Burdiego i Noxa Out of Time: pliki gry 44.00 za [FN Api](https://fn-api.cc).
 - Wagi pul i szanse (mini-sezon): [Royal Arena](https://royal-arena.net/sprites), wersja gry 43.11.
 - Grafiki, numery z kolekcji w grze, koszty, źródła, terminy i nagrody za opanowanie: [Fortnite Wiki](https://fortnite.weirdgloop.org/w/Sprites).
 - Złote dropy: [Treasure Hunt](https://fortnite.weirdgloop.org/w/Treasure_Hunt) (szanse według Epic Games), [Power Hours](https://fortnite.weirdgloop.org/w/Power_Hours), [Treasure Hunters Weeks](https://fortnite.weirdgloop.org/w/Treasure_Hunters_Weeks).
