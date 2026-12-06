@@ -1,6 +1,6 @@
 # Duszkownik
 
-Album duszków (Sprites) z Fortnite z mini-sezonu Treasure Hunters: każdy zaznacza w nim swoją kolekcję, a do tego szanse na drop z plików gry, plan łowów na ostatnie dni sezonu, mapa wyspy ze wszystkimi warstwami z fortnite.gg, złote dropy z Treasure Hunt (szanse, nagrody tygodni, plan 5 grudnia) i statystyki skrzyń. Sezony 3 i 4 są w albumie jako archiwum.
+Album duszków (Sprites) z Fortnite, teraz z Rozdziału 8, sezonu 1: Infinite (od 5 grudnia 2026 do 3 marca 2027). Każdy zaznacza w nim swoją kolekcję: nowe duszki #70–#79 z wariantami Bezkresnymi i duszki z sezonu 3, które wracają do meczów (z datą powrotu). Mini-sezon Treasure Hunters oraz sezony 3 i 4 są w albumie jako archiwum. Z mini-sezonu zostały szanse na drop z plików gry, mapa wyspy ze wszystkimi warstwami z fortnite.gg, złote dropy z Treasure Hunt i statystyki skrzyń.
 
 Strona: **https://fortnite.pierdolnik.xyz/**
 
@@ -14,11 +14,11 @@ Przełącznik PL/EN w pasku u góry zmienia nazwy duszków i wariantów. PL poka
 
 ## Twoja kolekcja
 
-Strona nie pokazuje niczyjej kolekcji. Każdy odwiedzający zaznacza swoje duszki, złote nagrody i poziomy: kliknięcie kółka w rogu karty zmienia status duszka (brak, mam, opanowany). W karcie duszka z mini-sezonu ustawia się jego poziom, a przy opanowanym poziom egzemplarza, który ma się teraz: opanowanie zostaje na stałe, ale po śmierci albo wyjściu z meczu gra cofa założonego duszka do 1. poziomu (Fortnite Wiki). Bez ustawienia strona przyjmuje 5. poziom. Każdy duszek ma numer z kolekcji w grze (#1–#59, w rodzinie kolejno bazowy, Fortune, Cursed i Gold). Album domyślnie idzie po tych numerach i da się w nim szukać po numerze. Kolekcja zapisuje się w przeglądarce, a po zalogowaniu przez Discord na koncie. Duszki można też pobrać z konta Fortnite (niżej).
+Strona nie pokazuje niczyjej kolekcji. Każdy odwiedzający zaznacza swoje duszki, złote nagrody i poziomy: kliknięcie kółka w rogu karty zmienia status duszka (brak, mam, opanowany). W karcie duszka z mini-sezonu ustawia się jego poziom, a przy opanowanym poziom egzemplarza, który ma się teraz: opanowanie zostaje na stałe, ale po śmierci albo wyjściu z meczu gra cofa założonego duszka do 1. poziomu (Fortnite Wiki). Bez ustawienia strona przyjmuje 5. poziom. Każdy duszek ma numer z kolekcji w grze: #1–#59 w mini-sezonie (w rodzinie kolejno bazowy, Fortune, Cursed i Gold) i #70–#79 w Rozdziale 8, gdzie jeden numer ma cała rodzina (bazowy, Bezkresny, a Nox też Out of Time). Album domyślnie idzie po tych numerach i da się w nim szukać po numerze. Kolekcja zapisuje się w przeglądarce, a po zalogowaniu przez Discord na koncie. Duszki można też pobrać z konta Fortnite (niżej).
 
 ## Opanowanie
 
-W zakładce „Kolekcja” jest też część „Opanowanie”. Pokazuje, ile PD brakuje każdemu posiadanemu duszkowi do 5. poziomu i ile to mniej więcej meczów przy ustawionym stylu gry. Niżej są nagrody za opanowanie z mini-sezonu Treasure Hunters: 22 progi, od 1 do 40 opanowanych duszków (Złote fajerwerki, Pył duszków, PD sezonu, Przenośne Ekstraktory, plecaki Sprite Mastery Strongbox, lotnia Navigator's Nosedive i inne). Osiągnięte progi są zaznaczone, a następna nagroda jest też na górze. Strona liczy każdy wariant osobno, tak jak numery #1–#59. Po finale sezonu ta część znika, a podsumowanie sezonu pokazuje, ile progów kolekcja osiągnęła.
+W zakładce „Kolekcja” jest też część „Opanowanie”. Pokazuje, ile PD brakuje do 5. poziomu każdemu posiadanemu duszkowi, którego da się teraz zdobyć (Rozdział 8 i duszki, które wróciły z sezonu 3), i ile to mniej więcej meczów przy ustawionym stylu gry. Tor nagród za opanowanie jest w Rozdziale 8 nowy, a jego progów wiki jeszcze nie podaje, więc strona pokazuje tylko, ile duszków jest opanowanych. Nagrody z mini-sezonu Treasure Hunters (22 progi, od 1 do 40 opanowanych duszków) zostały w podsumowaniu mini-sezonu w zakładce „Statystyki”, razem z kartą mini-sezonu do udostępnienia.
 
 ## Statystyki skrzyń
 
@@ -26,7 +26,7 @@ Liczby z zakładki Treasure Hunt w zadaniach (zwykłe skrzynie, rzadkie i skrzyn
 
 ## Pobierz z Fortnite
 
-Przycisk „Pobierz z Fortnite” odczytuje z konta Epic duszki, liczniki skrzyń z misji Treasure Hunt i liczbę meczów w mini-sezonie. Najpierw pokazuje, co się zmieni. Przy opanowanych duszkach odczytuje też poziom egzemplarza z jego PD (od 4250 PD to 5. poziom) i pokazuje zmiany tego poziomu osobno. Logowanie odbywa się na stronie Epic, a serwer kont nie zapisuje ani tokenów, ani haseł. Epic za każdym razem prosi tam o zalogowanie, czasem też o kod z e-maila. Logowania zapamiętanego w przeglądarce strona nie używa, bo wtedy strona Epic po potwierdzeniu wraca do kodu i prosi o potwierdzenie bez końca. „Weź nowy kod” zaczyna od początku, gdy Epic napisze, że kod wygasł. Gdy odpowiedź serwera nie dotrze do strony (np. telefon uśpi kartę), strona pyta jeszcze raz i dostaje ten sam wynik, zamiast zaczynać od nowa. To nieoficjalne: Epic nie ma publicznego API do duszków, więc serwer korzysta z wewnętrznych usług gry, tak jak inne trackery. Epic może to w każdej chwili zmienić albo zablokować. Przycisk jest widoczny tylko wtedy, gdy serwer kont ma to włączone ([KONTA.md](KONTA.md), krok 8).
+Przycisk „Pobierz z Fortnite” odczytuje z konta Epic duszki, liczniki skrzyń z misji Treasure Hunt i liczbę meczów w mini-sezonie (do jego końca, 5 grudnia). Duszki z Rozdziału 8 Epic zapisuje w nowym miejscu, którego strona jeszcze nie zna z nazwy: serwer odczytuje więc też nieznane moduły kolekcji, a strona rozpoznaje w nich nowe duszki po nazwach kodowych. Najpierw pokazuje, co się zmieni. Przy opanowanych duszkach odczytuje też poziom egzemplarza z jego PD (od 4250 PD to 5. poziom) i pokazuje zmiany tego poziomu osobno. Logowanie odbywa się na stronie Epic, a serwer kont nie zapisuje ani tokenów, ani haseł. Epic za każdym razem prosi tam o zalogowanie, czasem też o kod z e-maila. Logowania zapamiętanego w przeglądarce strona nie używa, bo wtedy strona Epic po potwierdzeniu wraca do kodu i prosi o potwierdzenie bez końca. „Weź nowy kod” zaczyna od początku, gdy Epic napisze, że kod wygasł. Gdy odpowiedź serwera nie dotrze do strony (np. telefon uśpi kartę), strona pyta jeszcze raz i dostaje ten sam wynik, zamiast zaczynać od nowa. To nieoficjalne: Epic nie ma publicznego API do duszków, więc serwer korzysta z wewnętrznych usług gry, tak jak inne trackery. Epic może to w każdej chwili zmienić albo zablokować. Przycisk jest widoczny tylko wtedy, gdy serwer kont ma to włączone ([KONTA.md](KONTA.md), krok 8).
 
 ## Kolekcje znajomych
 
@@ -55,7 +55,8 @@ Opcjonalne logowanie przez Discord: kolekcja na każdym urządzeniu. Domyślnie 
 
 ## Źródła
 
-- Wagi pul i szanse: [Royal Arena](https://royal-arena.net/sprites), wersja gry 43.11.
+- Rozdział 8: [Update v44.00](https://fortnite.weirdgloop.org/w/Update_v44.00) (opis aktualizacji: nowe duszki, warianty Bezkresny i Unvaulted, powroty z sezonu 3, gadżety, tor opanowania), [Infinite: Season 1](https://fortnite.weirdgloop.org/w/Infinite:_Season_1) (daty sezonu) i [Nox](https://fortnite.weirdgloop.org/w/Nox) w Fortnite Wiki. Numery, nazwy, rzadkości i grafiki nowych duszków też są z wiki. Polskie nazwy z polskich tekstów gry od Epic Games.
+- Wagi pul i szanse (mini-sezon): [Royal Arena](https://royal-arena.net/sprites), wersja gry 43.11.
 - Grafiki, numery z kolekcji w grze, koszty, źródła, terminy i nagrody za opanowanie: [Fortnite Wiki](https://fortnite.weirdgloop.org/w/Sprites).
 - Złote dropy: [Treasure Hunt](https://fortnite.weirdgloop.org/w/Treasure_Hunt) (szanse według Epic Games), [Power Hours](https://fortnite.weirdgloop.org/w/Power_Hours), [Treasure Hunters Weeks](https://fortnite.weirdgloop.org/w/Treasure_Hunters_Weeks).
 - Mapa: obraz wyspy i współrzędne lokacji z [fortnite-api.com](https://fortnite-api.com/), bossowie, skarbce, punkty ekstrakcji, postacie i wszystkie warstwy z kropkami z [mapy fortnite.gg](https://fortnite.gg/map) (wersja 43.11), punkty orientacyjne z [interaktywnej mapy Fortnite Wiki](https://fortnite.weirdgloop.org/w/Crossbones_Isle/Maps).
