@@ -4330,8 +4330,9 @@ const epicNew = md => [...epicIds(md)].some(rid => !!epicKey(S_I1, rid));
 const epicSeason = (id, md) => EPIC_MODS[id] || (md && typeof md === 'object' && epicNew(md) ? S_I1 : null);
 /* Różnice między kontem Epic a pokazaną kolekcją; to: 1–4 poziom posiadanego, 5 opanowany, 0 brak. Mini-sezon i Rozdział 8
    synchronizują się w obie strony, także poziom egzemplarza. Duszki z sezonów 3 i 4 tylko przybywają albo awansują; te, które wracają
-   w Rozdziale 8, dostają też poziom egzemplarza (liczy się w wymianach), a gdy są w obu modułach, egzemplarz bierze się z modułu
-   Rozdziału 8. Odznaczać strona proponuje tylko duszki mini-sezonu: ten moduł jest odwzorowany w całości. */
+   w Rozdziale 8, dostają też poziom egzemplarza (liczy się w wymianach). Opanowanie bierze się z dowolnego modułu, a poziom
+   egzemplarza z modułu Rozdziału 8, jeśli duszek tam jest (to bieżący egzemplarz, także gdy opanowanie pochodzi z sezonu 3).
+   Odznaczać strona proponuje tylko duszki mini-sezonu: ten moduł jest odwzorowany w całości. */
 const epicPlan = (mods, quests, matches) => {
   const got = new Map(), unk = [], seen = new Set(), other = [];
   let dust = null;
@@ -4347,16 +4348,18 @@ const epicPlan = (mods, quests, matches) => {
       if (!(Number(n[rid]) > 0 || mastered)) continue;
       const k = epicKey(s, rid);
       if (!k) { unk.push(s.short + ': ' + rid); continue; }
-      const to = mastered ? 5 : 1 + XP_AT.filter(x => xp >= x).length, cp = mastered ? 1 + XP_CP.filter(x => xp >= x).length : 0, o = got.get(k), cur = s === S_I1;
-      if (!o || o.to < to) got.set(k, {to, cp, cur}); else if (o.to === to && (cur && !o.cur || cur === o.cur && cp > o.cp)) { o.cp = cp; o.cur = cur; }
+      /* cl: poziom egzemplarza z PD wpisu. cp: z opanowanego wpisu, cur: z wpisu w module Rozdziału 8 (ma pierwszeństwo). */
+      const to = mastered ? 5 : 1 + XP_AT.filter(x => xp >= x).length, cl = 1 + XP_CP.filter(x => xp >= x).length, cur = s === S_I1 ? cl : 0, o = got.get(k);
+      if (!o) got.set(k, {to, cp:mastered ? cl : 0, cur});
+      else { if (to > o.to) o.to = to; if (mastered && cl > o.cp) o.cp = cl; if (cur > o.cur) o.cur = cur; }
     }
   }
   const now = k => lv(k) === 5 ? 5 : lv(k) === 1 ? (prog[k] || 1) : 0;
   /* Poziom egzemplarza liczy się w mini-sezonie, w Rozdziale 8 i u duszków, które w nim wracają (w albumie i w wymianach).
      cpl: opanowane, którym zmienia się tylko on. */
   const add = [], mast = [], lvl = [], cpl = [], rem = [];
-  got.forEach(({to, cp}, k) => {
-    const from = now(k), ms = k[0] === 'm' || k[0] === 'i', cpOn = ms || !!INDEX.get(k).f.back;
+  got.forEach(({to, cp:cm, cur}, k) => {
+    const from = now(k), ms = k[0] === 'm' || k[0] === 'i', cpOn = ms || !!INDEX.get(k).f.back, cp = cur || cm;
     if (from === to) { if (cpOn && to === 5 && cp !== (prog[k] || 5)) cpl.push({k, from:prog[k] || 5, to:cp, only:true}); return; }
     if (!ms && to < from) return;
     (!from ? add : to === 5 ? mast : lvl).push({k, from, to, cp:cpOn ? cp : 0});
