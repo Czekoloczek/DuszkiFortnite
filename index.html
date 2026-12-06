@@ -413,6 +413,10 @@ table{border-collapse:collapse;width:100%}
 .box small{font-size:12.5px;color:var(--overlay)}
 .box.wide{grid-column:1/-1}
 .box.wide b{font-size:20px}
+.lvls{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.lvls li{background:var(--base);border-radius:10px;padding:8px 11px;display:flex;flex-direction:column;gap:1px}
+.lvls span{font-size:12.5px;color:var(--subtext)}
+.lvls b{font:800 19px/1.15 var(--display)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips span{background:var(--base);border-radius:6px;padding:5px 12px;font-size:13.5px}
 .notes{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--subtext)}
@@ -1084,7 +1088,7 @@ html[data-sub="album"] #album,html[data-sub="kalendarz"] #kalendarz,html[data-su
     <span class="sync" id="sync" role="status"></span>
     <span class="legend" aria-label="Statusy"><span><i class="l0">+</i>brak</span><span><i class="l1">✓</i>mam</span><span><i class="l5">★</i>opanowany</span></span>
     <button type="button" class="copy" id="copy">Kopiuj listę brakujących</button>
-    <details class="help"><summary>Jak czytać karty</summary><p>Kliknij kartę, żeby zobaczyć, co duszek robi i skąd wypada. Kółko w rogu karty zmienia status: brak, mam, opanowany (w podglądzie cudzej kolekcji jest nieaktywne). Szans i kosztów duszków z Rozdziału 8 jeszcze nikt nie opublikował. Na kartach mini-sezonu procent to szansa z najlepszej skrzyni dla tego wyglądu<span class="cs-note">, a ✦ to koszt przywołania w Pyle duszków</span>.</p></details>
+    <details class="help"><summary>Jak czytać karty</summary><p>Kliknij kartę, żeby zobaczyć, co duszek robi i skąd wypada. Kółko w rogu karty zmienia status: brak, mam, opanowany (w podglądzie cudzej kolekcji jest nieaktywne). Procent na karcie to szansa z najlepszej skrzyni dla tego wyglądu<span class="cs-note">, a ✦ to koszt przywołania w Pyle duszków</span>. W Rozdziale 8 procent to udział w puli nowych duszków ze skrzyni duszków, a przy Bezkresnym wariancie szansa w jego skrzyni na najniższym poziomie świata, na którym już wypada. Szczegóły są w oknie duszka.</p></details>
     <div class="pending" id="pending" hidden>
       <p id="pending-t"></p>
       <div class="pending-a">
@@ -1196,7 +1200,7 @@ html[data-sub="album"] #album,html[data-sub="kalendarz"] #kalendarz,html[data-su
   <div class="panel tr" id="tr">
     <div class="tr-h"><h3>Wymiany w drużynie</h3><button type="button" class="btn ghost" id="tr-copy">Kopiuj plan</button></div>
     <p>Plan na kolejne mecze: kto komu oddaje którego duszka.</p>
-    <details class="help"><summary>Jak działa wymiana</summary><p>Najrzadsze duszki idą jak najwcześniej. Gdy tego samego duszka ma kilka osób, a któraś z nich ma go na 5. poziomie, oddaje go ona: odbiorca od razu go opanuje, a dawca odzyska go za pół ceny. Poziom egzemplarza plan bierze z kolekcji: opanowany duszek jest na 5. poziomie, dopóki w karcie duszka nie ustawi się niższego. Po oddaniu dawca dalej ma go opanowanego, ale na 5. poziomie ma go już odbiorca.</p><p>W grze (według Fortnite Wiki) do meczu każdy wnosi jednego duszka, tego założonego. Dawca upuszcza go, a odbiorca podnosi i ekstrahuje. Duszek trafia wtedy do kolekcji odbiorcy z poziomem, jaki miał, ale bez odznaki 1st Edition. Ekstrakcja na 5. poziomie od razu go opanowuje. Dawca traci duszka z ekwipunku i może go odzyskać w lobby za Pył duszków (opanowanego za pół ceny). W kolekcji dawcy zostaje jako odkryty. Niesione duszki zajmują miejsca w ekwipunku, najwyżej 5. Kto zginie albo wyjdzie z meczu, traci wszystkie, które niesie.</p><p>Tryb „Na 5. poziomie” jest dla opanowania: oddają osoby, które mają duszka na 5. poziomie, a dostają te, które go jeszcze nie opanowały (także te, które go nie mają). Według Fortnite Wiki duszek zachowuje poziom po upuszczeniu, a każdy wyekstrahowany na 5. poziomie jest opanowany na stałe, więc odbiorca nie musi zbierać PD. Opanowanie zostaje na stałe, ale egzemplarz nie: po eliminacji albo wyjściu z meczu gra cofa założonego duszka do 1. poziomu. Taki duszek dalej jest opanowany, ale na 5. poziomie go nie odda. Poziom egzemplarza ustawia się w karcie duszka w albumie, a pobieranie kolekcji z Fortnite odczytuje go z PD duszka. Dopóki nikt go nie ustawi, plan zakłada 5. poziom. Wiki nie podaje, na jakim poziomie wraca duszek oddany komuś i przywołany w lobby, więc dalej na 5. poziomie podaje go już odbiorca, a nie dawca. Nie mówi też wprost, czy opanowanie przechodzi, gdy odbiorca ma już tego duszka na niższym poziomie: plan zakłada, że tak.</p></details>
+    <details class="help"><summary>Jak działa wymiana</summary><p>Najrzadsze duszki idą jak najwcześniej. Gdy tego samego duszka ma kilka osób, a któraś z nich ma go na 5. poziomie, oddaje go ona: odbiorca od razu go opanuje, a dawca odzyska go za pół ceny. Poziom egzemplarza plan bierze z kolekcji: opanowany duszek jest na 5. poziomie, dopóki w karcie duszka nie ustawi się niższego. Po oddaniu dawca dalej ma go opanowanego, ale na 5. poziomie ma go już odbiorca. Koszt odzyskania plan podaje tylko tam, gdzie go zna. Ceny wracających duszków i opanowanych z Rozdziału 8 nie są znane, więc gdy ktoś oddaje też takie, jego suma ma dopisek „co najmniej”.</p><p>W grze (według Fortnite Wiki) do meczu każdy wnosi jednego duszka, tego założonego. Dawca upuszcza go, a odbiorca podnosi i ekstrahuje. Duszek trafia wtedy do kolekcji odbiorcy z poziomem, jaki miał, ale bez odznaki 1st Edition. Ekstrakcja na 5. poziomie od razu go opanowuje. Dawca traci duszka z ekwipunku i może go odzyskać w lobby za Pył duszków (opanowanego za pół ceny). W kolekcji dawcy zostaje jako odkryty. Niesione duszki zajmują miejsca w ekwipunku, najwyżej 5. Kto zginie albo wyjdzie z meczu, traci wszystkie, które niesie.</p><p>Tryb „Na 5. poziomie” jest dla opanowania: oddają osoby, które mają duszka na 5. poziomie, a dostają te, które go jeszcze nie opanowały (także te, które go nie mają). Według Fortnite Wiki duszek zachowuje poziom po upuszczeniu, a każdy wyekstrahowany na 5. poziomie jest opanowany na stałe, więc odbiorca nie musi zbierać PD. Opanowanie zostaje na stałe, ale egzemplarz nie: po eliminacji albo wyjściu z meczu gra cofa założonego duszka do 1. poziomu. Taki duszek dalej jest opanowany, ale na 5. poziomie go nie odda. Poziom egzemplarza ustawia się w karcie duszka w albumie, a pobieranie kolekcji z Fortnite odczytuje go z PD duszka. Dopóki nikt go nie ustawi, plan zakłada 5. poziom. Wiki nie podaje, na jakim poziomie wraca duszek oddany komuś i przywołany w lobby, więc dalej na 5. poziomie podaje go już odbiorca, a nie dawca. Nie mówi też wprost, czy opanowanie przechodzi, gdy odbiorca ma już tego duszka na niższym poziomie: plan zakłada, że tak.</p></details>
     <fieldset class="tr-pick" id="tr-whof"><legend>Kogo wliczyć do planu<small>Zaznacz osoby, które grają razem w meczu: najwyżej 4, tyle mieści drużyna w Fortnite.</small></legend><div class="tr-who" id="tr-who"></div><p class="tr-who-n" id="tr-who-n"></p></fieldset>
     <div class="tr-mode" id="tr-goal" hidden><span class="tr-mode-l" id="tr-goal-l">Co wymieniać</span><div class="seg" role="group" aria-labelledby="tr-goal-l"><button type="button" data-trgoal="miss" aria-pressed="true">Brakujące duszki</button><button type="button" data-trgoal="mast" aria-pressed="false">Na 5. poziomie</button></div><p class="tr-mode-n" id="tr-goal-n"></p></div>
     <div class="tr-mode" id="tr-mode" hidden><span class="tr-mode-l" id="tr-mode-l">Podział</span><div class="seg" role="group" aria-labelledby="tr-mode-l"><button type="button" data-trmode="fair" aria-pressed="true">Po równo</button><button type="button" data-trmode="fast" aria-pressed="false">Najszybciej</button></div><p class="tr-mode-n" id="tr-mode-n"></p></div>
@@ -1325,8 +1329,8 @@ html[data-sub="album"] #album,html[data-sub="kalendarz"] #kalendarz,html[data-su
   <h2 id="h-how">Skąd biorą się duszki</h2>
   <p class="lede">Rozdział 8, sezon 1: Infinite trwa od 5 grudnia 2026 do 4 marca 2027. Na wyspie jest 10 nowych duszków (#70–#79), każdy w wersji bazowej i Bezkresnej, a z kolejnymi aktualizacjami dochodzą następne. Duszki z poprzednich sezonów wracają po kolei, każde na kilka tygodni.</p>
   <div class="key">
-    <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-chest"/></svg><div><h3>Skrzynie</h3><p>Zwykłe skrzynie, rzadkie skrzynie i skrzynie duszków. Na razie wiki podaje to tylko dla Noxa. Szans na nowe duszki nikt jeszcze nie opublikował, więc ich karty szans nie mają.</p></div></div>
-    <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-crown"/></svg><div><h3>Bezkres i Bezkresne warianty</h3><p>Bezkres to gracz, który wygrał mecz i wskakuje do innego, trwającego meczu. Według opisu aktualizacji taki mecz się zmienia: otwierają się zamknięte skrzynie i skarbce, pojawia się lepszy łup i Bezkresne warianty duszków. Im wyższy poziom Bezkresu, tym lepsze nagrody.</p></div></div>
+    <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-chest"/></svg><div><h3>Skrzynie i mapa</h3><p>Nowe duszki wypadają ze skrzyń duszków i ze zwykłych i rzadkich skrzyń, a według plików gry pojawiają się też na mapie. Pliki gry 44.00 podają ich wagi w tych pulach: w skrzyni duszków najczęściej trafiają się epickie, w zwykłych skrzyniach i na mapie rzadkie, a Fin prawie nigdy. Udział każdego duszka jest w jego oknie. Nox to duszek na start i w tych pulach go nie ma.</p></div></div>
+    <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-crown"/></svg><div><h3>Bezkres i Bezkresne warianty</h3><p>Bezkres to gracz, który wygrał mecz i wskakuje do innego, trwającego meczu. Według opisu aktualizacji taki mecz się zmienia: otwierają się zamknięte skrzynie i skarbce, pojawia się lepszy łup i Bezkresne warianty duszków. Im wyższy poziom Bezkresu, tym lepsze nagrody. W plikach gry taki mecz ma poziom świata od 1 do 10. Z kolejnymi poziomami dochodzą Bezkresne warianty następnych duszków (na 1. poziomie dwóch rzadkich, na 10. Fina), a wypadają ze skrzyni duszków, która zawsze daje jeden taki wariant. Szanse są w oknie każdego duszka.</p></div></div>
     <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-pin"/></svg><div><h3>Lokalizator Duszków</h3><p>Gadżet, który tworzy w pobliżu zakopaną skrzynię z losowym duszkiem.</p></div></div>
     <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-box"/></svg><div><h3>Mobilny ekstraktor</h3><p>Nowy gadżet: rzucony wzywa w dowolne miejsce skrzynię ekstrakcji, która ekstrahuje wszystkie niesione duszki, zanim odleci. Przenośny ekstraktor dalej ekstrahuje tylko założonego duszka.</p></div></div>
     <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-cards"/></svg><div><h3>Powroty z poprzednich sezonów</h3><p>Duszki z sezonów 3 i 4 i z mini-sezonu wracają po kolei na kilka tygodni, ze wszystkimi wariantami ze swojego sezonu. Opanowanie z tamtych sezonów nie przepada, a każdy wariant poza bazowym zdobywa PD o 10% szybciej. Kto i kiedy: <a href="#kalendarz">kalendarz duszków</a>.</p></div></div>
@@ -1360,11 +1364,12 @@ html[data-sub="album"] #album,html[data-sub="kalendarz"] #kalendarz,html[data-su
     <div>
       <h3>Czego nie udało się potwierdzić</h3>
       <ul>
-        <li><b>Szanse i koszty duszków z Rozdziału 8.</b> Nikt ich jeszcze nie opublikował. Royal Arena nie ma wag pul z plików 44.00, a wiki podaje koszt przywołania Noxa jako „???”. Karty tych duszków szans więc nie pokazują.</li>
+        <li><b>Jak często skrzynia daje nowego duszka.</b> Pliki gry 44.00 podają wagi nowych duszków w pulach skrzyń i na mapie, ale nie to, jak często skrzynia w ogóle losuje z tej puli. Dlatego okna duszków pokazują udział w puli, a nie szansę na jedną skrzynię. Nie wiadomo też, ile skrzyń z Bezkresnymi wariantami jest w meczu z Bezkresem ani jak poziom świata z plików gry ma się do poziomu Bezkresu.</li>
+        <li><b>Szanse wracających duszków.</b> Pliki gry 44.00 mają ich wagi w nowych pulach, ale nie mówią, które skrzynie z nich losują, więc okna tych duszków szans nie pokazują.</li>
+        <li><b>Bezkresny Nox i koszt po opanowaniu.</b> Bezkresny Nox jest w plikach gry z kosztem 2&nbsp;100, ale bez żadnej puli, więc nie wiadomo, skąd go zdobyć. W mini-sezonie opanowany duszek kosztował przy przywołaniu połowę. Dla Rozdziału 8 nie udało się tego potwierdzić, więc strona podaje tylko pełną cenę.</li>
         <li><b>Daty w kalendarzu.</b> Są z plików gry 44.00 i dla pierwszych tygodni zgadzają się z ekranem kalendarza w grze, ale Epic może je zmienić w kolejnej aktualizacji.</li>
         <li><b>Nowe duszki i warianty w trakcie sezonu.</b> Pliki gry zapowiadają 4 nowe duszki 17 grudnia, 3 8 stycznia, 2 21 stycznia i 1 18 lutego, a nowe warianty 24 grudnia, 14 stycznia i 11 lutego, ale bez nazw. W kalendarzu są jako zapowiedzi.</li>
         <li><b>Warianty z mini-sezonu po powrocie.</b> W plikach gry 44.00 warianty Fortuny, przeklęty i złoty duszków z mini-sezonu mają tylko premię przywróconego wariantu, bez dawnych efektów. Sprawdzić to będzie można od 4 lutego.</li>
-        <li><b>Brakujące grafiki.</b> Wiki nie ma jeszcze obrazków Bezkresnego Burdiego i Noxa Out of Time, więc w albumie mają w miejscu grafiki inicjały.</li>
         <li><b>Pobieranie z Fortnite w Rozdziale 8.</b> Moduł kolekcji tego sezonu i nazwy kodowe duszków są z plików gry, ale na prawdziwym koncie strona sprawdzi je dopiero przy pierwszym pobraniu. Jeśli coś się nie zgadza, przycisk „Kopiuj dane z konta” w oknie pobierania daje listę, którą można przesłać.</li>
         <li class="only-pl"><b>Koszt bazowych Półskórka, Paplugi i Ry'Beczki.</b> Strony tych duszków na Fortnite Wiki podają 1&nbsp;250, tabela zbiorcza tej samej wiki 100. W sezonach 3 i 4 trzy duszki startowe kosztowały 100, więc 100 jest możliwe. Masz Półskórka i Ry'Beczkę, cena jest widoczna w lobby.</li>
         <li class="only-en"><b>Koszt bazowych Halfpeel'd, Re-Pete i Barry O'Fish.</b> Strony tych duszków na Fortnite Wiki podają 1&nbsp;250, tabela zbiorcza tej samej wiki 100. W sezonach 3 i 4 trzy duszki startowe kosztowały 100, więc 100 jest możliwe. Masz Halfpeel'd i Barry'ego, cena jest widoczna w lobby.</li>
@@ -1389,7 +1394,7 @@ html[data-sub="album"] #album,html[data-sub="kalendarz"] #kalendarz,html[data-su
       <h3>Skąd są dane</h3>
       <ul>
         <li><a href="https://fortnite.weirdgloop.org/w/Update_v44.00">Fortnite Wiki, Update v44.00</a> (opis aktualizacji od Epic Games): nowe duszki i ich działanie, warianty Bezkresny i Unvaulted, powroty z sezonu 3, gadżety, tor opanowania i to, co dzieje się w meczu z Bezkresem.</li>
-        <li><a href="https://fortnite.weirdgloop.org/w/Infinite:_Season_1">Fortnite Wiki, Infinite: Season 1</a>: daty sezonu (wiki kończy go 3 marca, według czasu amerykańskiego). <a href="https://fortnite.weirdgloop.org/w/Nox">Nox</a>: numer #70, źródła, wariant Out of Time i to, że gra daje go przy pierwszym logowaniu. Numery #71–#79, nazwy, rzadkości i grafiki nowych duszków też są z wiki. Grafiki duszków należą do Epic Games.</li>
+        <li><a href="https://fortnite.weirdgloop.org/w/Infinite:_Season_1">Fortnite Wiki, Infinite: Season 1</a>: daty sezonu (wiki kończy go 3 marca, według czasu amerykańskiego). <a href="https://fortnite.weirdgloop.org/w/Nox">Nox</a>: numer #70, źródła, wariant Out of Time i to, że gra daje go przy pierwszym logowaniu. Numery #71–#79, nazwy, rzadkości i grafiki nowych duszków też są z wiki, poza grafikami Bezkresnego Burdiego i Noxa Out of Time (FN Api). Grafiki duszków należą do Epic Games.</li>
         <li>Pliki gry w polskiej wersji: teksty z wersji 43.11 (eksport export-service.dillyapis.com, oparty na CUE4Parse) i definicje duszków z wersji 44.00 (<a href="https://fn-api.cc/docs">fn-api.cc</a>). Z nich są polskie nazwy duszków i wszystkich wariantów z mini-sezonu oraz sezonów 3 i 4. Tekst z 43.11 jest użyty tylko wtedy, gdy jego angielskie brzmienie zgadza się z wersją 44.00.</li>
         <li>Polskie teksty gry z serwera treści Epic Games (stan z 6 grudnia): polskie nazwy duszków z Rozdziału 8, Bezkres, Lokacje Bezkresu, Bezkresny wariant, Duszkarium, przywrócone warianty, Lista życzeń, Mobilny i Przenośny ekstraktor, Lokalizator Duszków. Nox, Burdie i Fin mają po polsku te same nazwy.</li>
         <li class="only-pl"><a href="https://royal-arena.net/sprites">Royal Arena</a>: wagi pul z plików gry 43.11 z poprawką Epica, aktualizacja 28 listopada. Wariant Fortuny nazywa się tam Jeweled, a złoty LiquidGold. Epic sam szans nie publikuje.</li>
@@ -1405,7 +1410,7 @@ html[data-sub="album"] #album,html[data-sub="kalendarz"] #kalendarz,html[data-su
         <li>Skarbce: <a href="https://www.igeeksblog.com/fortnite-treasure-hunters-vault-locations/">iGeeksBlog</a> i <a href="https://www.digitaltq.com/fortnite-treasure-hunters-vault-locations">DigitalTQ</a> (opisy i mapy z 5 listopada), zdjęcia skarbców na stronach <a href="https://fortnite.weirdgloop.org/w/Lil%27_Uzi%27s_Stronghold">Lil' Uzi's Stronghold</a> i <a href="https://fortnite.weirdgloop.org/w/The_$.$._Rocky">The $.$. Rocky</a> w Fortnite Wiki, opis klucza na stronie <a href="https://fortnite.weirdgloop.org/w/Vault_Key/Treasure_Hunters">Vault Key</a>.</li>
         <li>Licznik skrzyń: <a href="https://www.destructoid.com/how-to-check-how-many-chests-youve-opened-in-fortnite-treasure-hunters/">Destructoid</a> (zakładka Treasure Hunt w zadaniach, osobno zwykłe, rzadkie i skrzynie duszków, do 1000 każdego rodzaju, tylko ten sezon).</li>
         <li><a href="https://fortnite.gg/sprites">fortnite.gg</a>: lista duszków. Dla mini-sezonu pokazuje tam 0%, koszt 0 i puste miejsce zdobycia.</li>
-        <li><a href="https://fn-api.cc">FN Api</a>: pliki gry w wersji 44.00 (stan z 6 grudnia). Stąd „Pobierz z Fortnite” zna moduł kolekcji Rozdziału 8 i nazwy kodowe wszystkich duszków w Epic (np. WinnerB to X-Ray). Z tych samych plików jest kalendarz duszków (kiedy wracają i odchodzą, zapowiedzi nowych duszków i wariantów), działanie powracających duszków z sezonu 4, premia przywróconych wariantów (PD o 10% szybciej) i to, że wariant Out of Time Noxa ma tę samą premię co Bezkresny. Pierwsze tygodnie kalendarza zgadzają się ze zrzutami ekranu Kalendarza udostępniania Duszka z gry.</li>
+        <li><a href="https://fn-api.cc">FN Api</a>: pliki gry w wersji 44.00 (stan z 6 grudnia). Stąd „Pobierz z Fortnite” zna moduł kolekcji Rozdziału 8 i nazwy kodowe wszystkich duszków w Epic (np. WinnerB to X-Ray). Z tych samych plików jest kalendarz duszków (kiedy wracają i odchodzą, zapowiedzi nowych duszków i wariantów), działanie powracających duszków z sezonu 4, premia przywróconych wariantów (PD o 10% szybciej) i to, że wariant Out of Time Noxa ma tę samą premię co Bezkresny. Z nich są też koszty przywołania duszków z Rozdziału 8, ich wagi w pulach skrzyń i na mapie, szanse Bezkresnych wariantów na poziomach świata, opisy działania z liczbami dla kolejnych poziomów oraz grafiki Bezkresnego Burdiego i Noxa Out of Time. Pierwsze tygodnie kalendarza zgadzają się ze zrzutami ekranu Kalendarza udostępniania Duszka z gry.</li>
       </ul>
     </div>
   </div>
@@ -1602,23 +1607,48 @@ const MS = [
 const S4 = [["Jonesy","rare","bgklrtq"],["Adventure","rare","bgklrtq"],["Bush","rare","bgklrtq"],["Sonic","epic","bgklrt"],["Tails","epic","bgklrt"],["Shadow","epic","bgklrt"],["8-Bit","rare","bgklrt"],["Jackrabbit","legendary","bgklrt"],["Crown","mythic","bgklrt"],["Killswitch","legendary","bgklrt"],["Klombo","mythic","bgklrtq"],["Mega Man","rare","b"],["Overshield","rare","bgklrt"],["Pond","epic","bgklrt"],["X-Ray","legendary","bgklrt"],["Onigiri","rare","bgklrt"],["Storm Scout","rare","bgklrt"],["Blinky","legendary","bgklrt"],["Dumpster Dive","epic","bgklrt"],["Birthday","rare","bgklrt"],["Crash Bandicoot","legendary","bgklrt"],["Morgana","epic","bgklrt"],["Spooky Dash","mythic","bgklrtq"],["The Deer","legendary","bgklrt"],["Vampire","legendary","bgklrt"],["Honey","epic","bgklrt"],["One Wish Willow","mythic","bgklrt"]];
 const S3 = [["John Wick","mythic","b"],["Batman","mythic","bugcxh"],["Water","rare","bgqcxmh"],["Earth","rare","bugqcxm"],["Fire","rare","bugqcxh"],["Duck","epic","bgcxm"],["Ghost","epic","bgcxh"],["Dream","legendary","bugcx"],["Demon","epic","bgcxm"],["Punk","legendary","bugcx"],["King","epic","bgcxh"],["Vini Jr.","mythic","b"],["Burnt Peanut","mythic","b"],["Zero Point","mythic","bugqcxmh"],["Fishy","rare","bugcx"],["Striker","epic","bgcxh"],["Aura","epic","bgcxm"],["Boss","legendary","bugcx"],["Grim","mythic","bugcxmh"],["Air","rare","bgcxh"],["Seven","legendary","bgcxh"],["Ironmouse","mythic","b"],["Pollo","mythic","b"],["Llama","legendary","bgcxm"],["Peeky Peely","legendary","bgcxh"]];
 /* Rozdział 8, sezon 1: Infinite (od 5 grudnia 2026, wersja 44.00). Dziesięć nowych duszków, każdy w wersji bazowej i Bezkresnej,
-   Nox także w wariancie Out of Time. Nazwy, rzadkości i grafiki: Fortnite Wiki, działanie: opis aktualizacji 44.00 (Bańkosłona, Bezkres:
-   nazwy z polskich tekstów Epic). no: numer w Duszkarium. Gra numeruje w nim rodziny, nie warianty, więc każdy wygląd ma numer rodziny.
+   Nox także w wariancie Out of Time. Nazwy, rzadkości i grafiki: Fortnite Wiki (grafiki Bezkresnego Burdiego i Noxa Out of Time: FN Api),
+   działanie: opis aktualizacji 44.00 i opisy z plików gry 44.00 (Bańkosłona, Bezkres: nazwy z polskich tekstów Epic). lv: liczby dla
+   poziomów 1–5 z plików gry 44.00. starter: duszek na start (Nox). no: numer w Duszkarium. Gra numeruje w nim rodziny, nie warianty,
+   więc każdy wygląd ma numer rodziny.
    Kolejności tej listy nie wolno zmieniać (linki #k=), nowe duszki dopisuje się na końcu. */
 const C8 = [
-  {n:'Nox', no:70, r:'legendary', v:'bio', ab:'Skraca wszystkie czasy odnowienia i ładowania, z każdym poziomem bardziej.',
-   notes:['Bazowego Noxa i wariant Out of Time gra daje przy pierwszym logowaniu w tym sezonie (Fortnite Wiki).', 'Grafiki wariantu Out of Time wiki jeszcze nie ma.']},
-  {n:'Specks', no:71, r:'rare', v:'bi', ab:'Duszki w ekwipunku dostają część PD duszków, które zdobywasz.'},
-  {n:'Stitchup', no:72, r:'rare', v:'bi', ab:'Wszystkie przedmioty lecznicze leczą więcej.'},
-  {n:'Fixem', no:73, r:'rare', v:'bi', ab:'Pojazdy, którymi jedziesz, mają więcej zdrowia i wolniej zużywają paliwo.'},
-  {n:'Burdie', no:74, r:'epic', v:'bi', ab:'Pobliscy członkowie drużyny dostają część leczenia z każdego przedmiotu leczniczego, którego użyjesz.',
-   notes:['Grafiki Bezkresnego wariantu wiki jeszcze nie ma.']},
-  {n:'Maddival', no:75, r:'epic', v:'bi', ab:'Kiedy pęknie Ci tarcza, tworzy Małą Bańkosłonę.'},
-  {n:'Durrry', no:76, r:'epic', v:'bi', ab:'Z przeszukiwanych pojemników może wypaść jedzenie, a jedzenie leczy więcej.'},
+  {n:'Nox', no:70, r:'legendary', v:'bio', starter:1, ab:'Skraca wszystkie czasy odnowienia i ładowania, z każdym poziomem bardziej.',
+   notes:['Bazowego Noxa i wariant Out of Time gra daje przy pierwszym logowaniu w tym sezonie (Fortnite Wiki).']},
+  {n:'Specks', no:71, r:'rare', v:'bi', ab:'Duszki w ekwipunku dostają część PD duszków, które zdobywasz.', lv:'Na poziomach 1–5 to 10, 20, 30, 40 i 50% PD.'},
+  {n:'Stitchup', no:72, r:'rare', v:'bi', ab:'Każde leczenie leczy więcej, a premia rośnie z każdym poziomem.', lv:'Na poziomach 1–5 premia to 5, 10, 15, 20 i 25%.'},
+  {n:'Fixem', no:73, r:'rare', v:'bi', ab:'Pojazdy, którymi jedziesz, mają więcej zdrowia i wolniej zużywają paliwo. Dodatkowe zdrowie rośnie z każdym poziomem.'},
+  {n:'Burdie', no:74, r:'epic', v:'bi', ab:'Pobliscy członkowie drużyny dostają część leczenia z każdego przedmiotu leczniczego, którego użyjesz.', lv:'Na poziomach 1–5 to 10, 20, 30, 40 i 50% leczenia.'},
+  {n:'Maddival', no:75, r:'epic', v:'bi', ab:'Kiedy pęknie Ci tarcza, tworzy Małą Bańkosłonę.', lv:'Na poziomach 1–5 bańka trwa 5, 10, 15, 20 i 25 s.'},
+  {n:'Durrry', no:76, r:'epic', v:'bi', ab:'Z przeszukiwanych pojemników może wypaść jedzenie, a jedzenie leczy więcej. Szansa na jedzenie rośnie z każdym poziomem.'},
   {n:'Cammo', no:77, r:'legendary', v:'bi', ab:'Każdy awans daje amunicję. Na maksymalnym poziomie amunicję daje każda eliminacja.'},
-  {n:'Dirk', no:78, r:'legendary', v:'bi', ab:'Po kilku sekundach kucania daje na jakiś czas niewidzialność.'},
-  {n:'Fin', no:79, r:'mythic', v:'bi', ab:'Na maksymalnym poziomie pozwala Bezkresowi nosić dwa przedmioty o klasie rzadkości Bezkresne. Kiedy eliminujesz innych Bezkresów, od razu wskakuje na maksymalny poziom, sam się ekstrahuje i daje broń o klasie rzadkości Bezkresne.'}
+  {n:'Dirk', no:78, r:'legendary', v:'bi', ab:'Po kilku sekundach kucania daje na jakiś czas niewidzialność.', lv:'Na poziomach 1–5 niewidzialność trwa 10, 15, 20, 25 i 30 s.'},
+  {n:'Fin', no:79, r:'mythic', v:'bi', ab:'Kiedy jesteś Bezkresem, a ten duszek ma maksymalny poziom, możesz nosić dwa przedmioty o klasie rzadkości Bezkresne. Eliminacja innego Bezkresu podnosi go do maksymalnego poziomu.'}
 ];
+/* Koszty i pule Rozdziału 8 z plików gry 44.00 (FN Api, definicje duszków). cost: koszt przywołania [bazowy, Bezkresny]. Nox bazowy jako
+   duszek na start kosztuje 100, jego warianty tyle co Bezkresny legendarny. Udział w pulach nowych duszków, w procentach:
+   sprite: skrzynia duszków, chest: zwykłe i rzadkie skrzynie (w obu pulach wagi razem 10 000, rzadki ma 1 166,6667 i 2 000),
+   roam: duszki na mapie (razem 100, rzadki 20). W tych pulach są tylko bazowe wersje nowych duszków, bez Noxa. */
+const C8D = {
+  rare:      {cost:[1250, 1500], sprite:11.67, chest:20, roam:20},
+  epic:      {cost:[1500, 1800], sprite:18.33, chest:12.33, roam:12},
+  legendary: {cost:[1750, 2100], sprite:5, chest:1.5, roam:2},
+  mythic:    {cost:[2000, 2400], sprite:0.0001, chest:0.00001, roam:0.00001}
+};
+/* Bezkresne warianty mają w zwykłych pulach wagę 0. Wypadają ze skrzyni duszków w meczu z Bezkresem (BrightCalm_SpriteChest_WL1–10),
+   która zawsze daje jeden Bezkresny wariant. Jej pula zależy od poziomu świata meczu (1–10). Szansa w procentach na poziomach 1–10,
+   0: na tym poziomie go nie ma. Bezkresny Nox nie jest w żadnej puli. */
+const INF = {
+  specks:   [50, 33.33, 26.67, 22.22, 19.16, 17.42, 15.98, 15.98, 15.98, 15.98],
+  stitchup: [50, 33.33, 26.67, 22.22, 19.16, 17.42, 15.98, 15.98, 15.98, 15.98],
+  fixem:    [0, 33.33, 26.67, 22.22, 19.16, 17.42, 15.98, 15.98, 15.98, 15.98],
+  burdie:   [0, 0, 20, 16.67, 14.37, 13.06, 11.98, 11.98, 11.98, 11.98],
+  durrry:   [0, 0, 0, 16.67, 14.37, 13.06, 11.98, 11.98, 11.98, 11.98],
+  maddival: [0, 0, 0, 0, 13.79, 12.54, 11.5, 11.5, 11.5, 11.5],
+  cammo:    [0, 0, 0, 0, 0, 9.09, 8.34, 8.34, 8.34, 8.34],
+  dirk:     [0, 0, 0, 0, 0, 0, 8.26, 8.26, 8.26, 8.26],
+  fin:      [0, 0, 0, 0, 0, 0, 0, 0, 0, 0.0001]
+};
 /* Kalendarz duszków z plików gry 44.00 (FN Api, flagi Ch8S1_Sprites_*): kiedy duszki z poprzednich sezonów są w meczach. Godziny w UTC.
    Wracają ze wszystkimi wariantami ze swojego sezonu i w tej samej kolekcji co wtedy, więc mają te same klucze. Opanowany wraca opanowany.
    Epic może te daty jeszcze zmienić. Pliki gry zaczynają sezon 5 grudnia o 20:00 UTC, ale serwery ruszyły dopiero 6 grudnia około 0:30 UTC.
@@ -1896,14 +1926,20 @@ const famLast = f => f.no + f.vars.length - 1;
 const famTag = f => { if (!f.no) return ''; const r = f.p === 'm' && f.vars.length > 1; return '<span class="no"><span aria-hidden="true">#' + f.no + (r ? '–' + famLast(f) : '') + '</span><span class="vh">' + (r ? 'numery od ' + f.no + ' do ' + famLast(f) : 'numer ' + f.no) + ', </span></span>'; };
 const finOf = (f, v) => v.sem === 'base' ? f.r : v.sem;
 const mono = n => n.replace(/\bDuszek\b/g, '').replace(/[^\p{L}\p{N} ]/gu, '').split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-/* Wygląd bez grafiki (wiki jeszcze jej nie ma): kafelek pokazuje inicjały, a gablota i karta biorą inny wygląd tego duszka. */
-const NOIMG = new Set(['i_burdie_i', 'i_nox_o']);
+/* Wygląd bez grafiki: kafelek pokazuje inicjały, a gablota i karta biorą inny wygląd tego duszka. Teraz grafikę mają wszystkie,
+   zbiór zostaje na nowe duszki, które pojawią się przed swoją grafiką. */
+const NOIMG = new Set();
 const tile = (f, v, cls) => {
   const s = f.p === 'm' || f.p === 'i' ? 400 : 256;
   return '<span class="tile' + (cls ? ' ' + cls : '') + (NOIMG.has(v.key) ? ' noimg' : '') + '" data-fin="' + finOf(f, v) + '" data-mono="' + esc(mono(nm(f))) + '">' + (NOIMG.has(v.key) ? '' : '<img src="img/' + v.key + '.webp" alt="" width="' + s + '" height="' + s + '"' + (f.p === 'i' ? '' : ' loading="lazy"') + '>') + '</span>';
 };
 const wikiUrl = f => 'https://fortnite.weirdgloop.org/w/' + (f.w || 'Special:Search?search=' + encodeURIComponent(f.p === 'i' ? f.n : f.n + ' Sprite') + '&go=Go');
 const costOf = (f, v) => v.code === 'b' ? TIER[f.r].cost[0] : TIER[f.r].cost[1];
+/* Rozdział 8: koszt i procent na karcie. Procent to udział w puli skrzyni duszków, a u Bezkresnego wariantu szansa w jego skrzyni
+   na najniższym poziomie świata, na którym już wypada (dalej maleje). Nox nie ma wag w żadnej puli. */
+const cost8 = (f, v) => f.starter && v.code === 'b' ? 100 : C8D[f.r].cost[v.code === 'b' ? 0 : 1];
+const head8 = (f, v) => f.key === 'nox' ? (v.code === 'b' ? 'na start' : 'brak danych') : pct(v.code === 'b' ? C8D[f.r].sprite : Math.max(...INF[f.key]));
+const from8 = f => INF[f.key].findIndex(x => x > 0) + 1;
 const headline = (f, c) => {
   const T = TIER[f.r];
   if (f.pool === 'std') return pct1(c === 'b' ? T.sprite.b : T.variant);
@@ -1945,8 +1981,10 @@ const stBtn = (f, v) => {
 };
 const card = (f, v) => {
   const l = lv(v.key);
-  const stats = f.p === 'm'
-    ? '<span class="vl"><span class="vn">' + vlab(v) + '</span><span class="ch' + (f.pool === 'none' || f.pool === 'sweet' ? ' long' : '') + '">' + headline(f, v.code) + '</span></span><span class="cs">✦ ' + num(costOf(f, v)) + (f.starter && v.code === 'b' ? ' albo 100' : '') + '</span>'
+  const stat = (h, long, cs) => '<span class="vl"><span class="vn">' + vlab(v) + '</span><span class="ch' + (long ? ' long' : '') + '">' + h + '</span></span><span class="cs">✦ ' + cs + '</span>';
+  const h8 = f.p === 'i' ? head8(f, v) : '';
+  const stats = f.p === 'm' ? stat(headline(f, v.code), f.pool === 'none' || f.pool === 'sweet', num(costOf(f, v)) + (f.starter && v.code === 'b' ? ' albo 100' : ''))
+    : f.p === 'i' ? stat(h8, h8.length > 6, num(cost8(f, v)))
     : '<span class="vl"><span class="vn">' + vlab(v) + '</span></span>';
   return '<div class="card" data-l="' + l + '"><button type="button" class="card-open" data-open="' + v.key + '" aria-label="' + esc(openLabel(f, v, l)) + '">' + (v.no ? '<span class="no" aria-hidden="true">#' + v.no + '</span>' : '') + tile(f, v) + stats + '</button>' + stBtn(f, v) + '</div>';
 };
@@ -1971,12 +2009,20 @@ const oddsCells = (f, c) => {
   if (f.pool === 'sweet') return '<td class="num">&lt;0,0001%</td>' + D + '<td class="num">&lt;0,0001%</td>';
   return '<td class="nodata" colspan="3">brak wag w odczytanych pulach</td>';
 };
+/* Rozdział 8 w tabeli: skrzynia duszków i zwykłe skrzynie to udział w puli, Bezkresny wariant ma szansę ze swojej skrzyni w kolumnie wariantu. */
+const cells8 = (f, v) => {
+  if (f.key === 'nox') return '<td class="nodata" colspan="3">' + (v.code === 'b' ? 'duszek na start, nie ma go w pulach' : v.code === 'i' ? 'nie ma go w żadnej puli, nie wiadomo, skąd jest' : 'nie ma go w pulach, wiki: gra daje go przy pierwszym logowaniu') + '</td>';
+  if (v.code === 'b') return N(C8D[f.r].sprite) + D + N(C8D[f.r].chest);
+  const a = INF[f.key], n = from8(f);
+  return D + '<td class="num">' + pct(a[n - 1]) + '<small>skrzynia w meczu z Bezkresem, ' + (n === 10 ? 'tylko na 10. poziomie' : 'od ' + n + '. poziomu') + ' świata</small></td>' + D;
+};
 const tableHtml = items => {
   const rows = items.map(([f, vs]) => vs.map(v => {
     const c = f.p === 'm' ? costOf(f, v) : 0;
     return '<tr data-r="' + f.r + '" data-l="' + lv(v.key) + '"><th scope="row"><span class="who">' + stBtn(f, v) + tile(f, v) + '<button type="button" class="tname" data-open="' + v.key + '">' + noTag(v) + esc(full(f, v)) + '</button></span></th><td class="rc">' + RAR[f.r] + '</td>' +
       (f.p === 'm' ? oddsCells(f, v.code) + '<td class="num">✦ ' + num(c) + (f.starter && v.code === 'b' ? ' albo 100' : '') + '<small>opanowany ' + num(c / 2) + '</small></td>'
-                   : '<td class="nodata" colspan="4">' + (f.p === 'i' ? 'nowy sezon: szanse i koszt jeszcze nieznane' : f.win ? backTxt(f) + ', szanse i koszt nieznane' : 'wycofany z gry') + '</td>') + '</tr>';
+       : f.p === 'i' ? cells8(f, v) + '<td class="num">✦ ' + num(cost8(f, v)) + '</td>'
+                   : '<td class="nodata" colspan="4">' + (f.win ? backTxt(f) + ', szanse i koszt nieznane' : 'wycofany z gry') + '</td>') + '</tr>';
   }).join('')).join('');
   return '<div class="tablewrap ' + (wrapMode.lt || '') + '"><table class="lt"><thead><tr><th scope="col">Duszek</th><th scope="col">Rzadkość</th><th scope="col">Skrzynia duszków</th><th scope="col">Skrzynia wariantu</th><th scope="col">Zwykłe skrzynie, udział</th><th scope="col">Koszt przywołania</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
 };
@@ -2186,6 +2232,12 @@ const patch = k => {
 
 /* Szczegóły duszka */
 const box = (label, value, sub, wide) => '<div class="box' + (wide ? ' wide' : '') + '"><span>' + label + '</span><b>' + value + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>';
+/* Szansa Bezkresnego wariantu na kolejnych poziomach świata. Poziomy z tą samą szansą idą razem („poziom 7–10”), tych bez niego nie ma. */
+const lvls = a => {
+  const runs = [];
+  a.forEach((x, i) => { if (!x) return; const r = runs[runs.length - 1]; if (r && r.x === x && r.to === i) r.to = i + 1; else runs.push({from:i + 1, to:i + 1, x}); });
+  return '<ul class="lvls">' + runs.map(r => '<li><span>poziom ' + r.from + (r.to > r.from ? '–' + r.to : '') + '</span><b>' + pct(r.x) + '</b></li>').join('') + '</ul>';
+};
 const chanceBoxes = (f, v) => {
   const T = TIER[f.r], c = v.code, share = 'udział wśród duszków z tych skrzyń';
   if (f.pool === 'std') {
@@ -2210,15 +2262,27 @@ const modalHtml = (f, v) => {
     (f.vars.length > 1 ? '<div class="m-vars">' + f.vars.map(o => '<button type="button" class="mv" data-open="' + o.key + '" data-l="' + lv(o.key) + '" aria-current="' + (o.key === v.key) + '" title="' + esc(full(f, o) + ': ' + STATE[lv(o.key)].toLowerCase()) + '">' + tile(f, o) + '<span>' + vlab(o) + '</span></button>').join('') + '</div>' : '') +
     '</div><div class="m-info"><p class="m-k" data-r="' + f.r + '">' + RAR[f.r] + (isI ? '' : ', ' + esc(f.s.name)) + '</p><h2 id="m-title">' + noTag(v) + esc(full(f, v)) + '</h2>';
   const li = a => a.map(x => '<li>' + esc(tx(x)) + '</li>').join('');
-  /* Rozdział 8: szans i kosztów jeszcze nikt nie opublikował, więc okno mówi to wprost zamiast pokazywać puste pola. */
-  if (isI) return h + '<p class="m-ab">' + esc(f.ab) + '</p>' + (FXI[v.code] ? '<p class="m-fx">' + esc(FXI[v.code]) + '</p>' : '') +
-    '<h3>Szansa na drop i koszt przywołania</h3><p class="m-fx">Jeszcze nieznane. Wag pul z plików gry 44.00 nikt nie opublikował, a wiki nie podaje kosztów.</p>' +
-    '<h3>Skąd wypada</h3><div class="chips">' + [CH, SC, 'Lokalizator Duszków'].map(s => '<span>' + esc(s) + '</span>').join('') + '</div>' +
-    '<h3>Uwagi</h3><ul class="notes">' + li(['Skrzynie, rzadkie skrzynie i skrzynie duszków wiki podaje na razie tylko dla Noxa. Lokalizator Duszków tworzy w pobliżu zakopaną skrzynię z losowym duszkiem.']
-      .concat(v.code === 'i' ? ['Według opisu aktualizacji Bezkresne warianty duszków pojawiają się w meczu, do którego wchodzi Bezkres, czyli gracz, który wygrał poprzedni mecz. Mecz się wtedy zmienia: otwierają się zamknięte skrzynie i skarbce.'] : [], f.notes || [])) + '</ul>' +
-    '<div class="links"><a href="' + wikiUrl(f) + '">Fortnite Wiki</a></div></div></div>';
+  /* Rozdział 8: udział w pulach i koszty z plików gry 44.00. Bezkresny wariant ma szansę ze swojej skrzyni na każdym poziomie świata. */
+  if (isI) {
+    const P = C8D[f.r], nox = f.key === 'nox', inf = !nox && v.code === 'i', n = inf ? from8(f) : 0, share = 'udział wśród nowych duszków z tych skrzyń';
+    const drop = nox ? '<p class="m-fx">' + (v.code === 'b' ? 'Według plików gry 44.00 to duszek na start: nie ma go w pulach skrzyń ani w puli duszków na mapie.' : v.code === 'i' ? 'Nie ma go w żadnej puli w plikach gry 44.00, więc nie wiadomo, skąd go zdobyć.' : 'Nie ma go w pulach skrzyń ani w puli duszków na mapie (pliki gry 44.00).') + '</p>'
+      : inf ? '<p class="m-fx">Wypada tylko w meczu z Bezkresem, ze skrzyni duszków, która zawsze daje jeden Bezkresny wariant. Jej pula zależy od poziomu świata meczu (od 1 do 10), a ten wariant jest w niej ' + (n === 10 ? 'tylko na 10. poziomie' : 'od ' + n + '. poziomu') + '. Szansa, że skrzynia da właśnie jego:</p>' + lvls(INF[f.key]) +
+        '<p class="m-fx">Ile takich skrzyń jest w meczu, pliki gry nie mówią.</p>'
+      : '<div class="boxes">' + box('Skrzynia duszków', pct(P.sprite), 'udział wśród nowych duszków z tej skrzyni') + box('Zwykłe i rzadkie skrzynie', pct(P.chest), share) + box('Na mapie', pct(P.roam), 'udział wśród duszków, które pojawiają się na mapie') + '</div>' +
+        '<p class="m-fx">Wagi z plików gry 44.00. Jak często skrzynia daje duszka z tej puli, pliki nie mówią, więc to udział, a nie szansa na jedną skrzynię.</p>';
+    const src = nox ? [] : inf ? ['Skrzynia duszków w meczu z Bezkresem'] : [SC, CH, 'Na mapie', 'Lokalizator Duszków'];
+    const notes = (nox ? [] : inf ? ['Według opisu aktualizacji Bezkresne warianty duszków pojawiają się w meczu, do którego wchodzi Bezkres, czyli gracz, który wygrał poprzedni mecz. Mecz się wtedy zmienia: otwierają się zamknięte skrzynie i skarbce.',
+        'Poziom świata to poziom meczu z Bezkresem w plikach gry: z kolejnymi poziomami dochodzą Bezkresne warianty następnych duszków, Bezkresne bronie, otwarte wieże i świątynie. Jak ma się do poziomu Bezkresu, pliki nie mówią.']
+      : ['Lokalizator Duszków tworzy w pobliżu zakopaną skrzynię z losowym duszkiem.']).concat(f.notes || []);
+    return h + '<p class="m-ab">' + esc(f.ab) + '</p>' + (f.lv ? '<p class="m-fx">' + esc(f.lv) + '</p>' : '') + (FXI[v.code] ? '<p class="m-fx">' + esc(FXI[v.code]) + '</p>' : '') +
+      '<h3>Szansa na drop</h3>' + drop +
+      '<h3>Koszt przywołania</h3><div class="boxes">' + box('Pełna cena', '✦ ' + num(cost8(f, v)), nox && v.code === 'b' ? 'Pył duszków, duszek na start' : 'Pył duszków') + '</div>' +
+      (src.length ? '<h3>Skąd wypada</h3><div class="chips">' + src.map(s => '<span>' + esc(s) + '</span>').join('') + '</div>' : '') +
+      (notes.length ? '<h3>Uwagi</h3><ul class="notes">' + li(notes) + '</ul>' : '') +
+      '<div class="links"><a href="' + wikiUrl(f) + '">Fortnite Wiki</a></div></div></div>';
+  }
   if (f.win && !isM) return h + '<p class="m-ab">' + esc(f.ab) + '</p><p class="m-fx">' + winTxt(f) + '</p>' + (Date.now() < f.win.to ? (v.code !== 'b' ? '<p class="m-fx">' + UNV + '</p>' : '') +
-    '<p class="m-fx">Szans na drop w tym sezonie nikt jeszcze nie opublikował.</p>' : '') +
+    '<p class="m-fx">Szans na drop w tym sezonie nie da się jeszcze podać: pliki gry 44.00 mają wagi wracających duszków w nowych pulach, ale nie mówią, które skrzynie z nich losują.</p>' : '') +
     '<div class="links"><a href="' + wikiUrl(f) + '">Fortnite Wiki</a></div></div></div>';
   if (!isM) return h + '<p class="m-ab">Ten duszek jest wycofany z gry i nie da się go już zdobyć w meczach.</p>' + (editable() ? '<p class="m-fx">Status możesz mimo to oznaczyć, jeśli masz go w kolekcji z tamtego sezonu.</p>' : '') + '</div></div>';
   const c = costOf(f, v), st = f.starter && v.code === 'b', mv = f.r === 'mythic' && v.code !== 'b';
@@ -3577,18 +3641,20 @@ const renderTrades = list => {
     (dm > 0 ? 'Wychodzi o ' + dm + ' ' + plural(dm, 'mecz', 'mecze', 'meczów') + ' dłużej niż w trybie Najszybciej.' : 'Wychodzi tyle samo meczów co w trybie Najszybciej.');
   else { const wt = plan.wait; $('#tr-mode-n').textContent = 'Jak najmniej meczów, ale najpierw dostają osoby, którym brakuje najwięcej. ' +
     (wt >= 2 ? 'Jedna z osób czeka tu nawet ' + wt + ' ' + plural(wt, 'mecz', 'mecze', 'meczów') + ' z rzędu bez żadnego duszka, choć ktoś w drużynie ma taki, ' + (mast ? 'którego ona jeszcze nie opanowała.' : 'którego jej brakuje.') : wt ? 'Czasem jedna z osób zostaje na mecz bez duszka, choć ktoś w drużynie ma taki, ' + (mast ? 'którego ona jeszcze nie opanowała.' : 'którego jej brakuje.') : 'Tutaj nikt nie czeka bez duszka.'); }
-  const gets = ps.map(() => 0), gives = ps.map(() => 0), dust = ps.map(() => 0);
-  /* Koszt odzyskania znamy tylko dla mini-sezonu. Duszki z Rozdziału 8 i wracające mają go nieznany: plan go wtedy nie pokazuje. */
-  const cost = c => { const k = c.x.f.p === 'm' ? costOf(c.x.f, c.x.v) : 0; return c.m5 ? k / 2 : k; };
+  const gets = ps.map(() => 0), gives = ps.map(() => 0), dust = ps.map(() => 0), unk = ps.map(() => 0);
+  /* Koszt odzyskania: mini-sezon (opanowany za pół ceny) i Rozdział 8 (pełna cena z plików gry 44.00; ceny opanowanego nie udało się
+     potwierdzić). Wracające duszki i opanowane z Rozdziału 8 mają go nieznany (0): przy wymianie plan go wtedy nie pokazuje, a suma
+     osoby, która oddaje też takie duszki (unk), to tylko dolna granica, więc ma dopisek „co najmniej”. */
+  const cost = c => { const f = c.x.f; if (f.p === 'm') { const k = costOf(f, c.x.v); return c.m5 ? k / 2 : k; } return f.p === 'i' && !c.m5 ? cost8(f, c.x.v) : 0; };
   let atFive = 0, fresh = 0, xp = 0;
-  plan.forEach(m => m.forEach(c => { gets[c.r]++; gives[c.g]++; dust[c.g] += cost(c); if (c.l5) atFive++; if (!c.rl) fresh++; xp += xpLeft(c.rl || 1); }));
+  plan.forEach(m => m.forEach(c => { const k = cost(c); gets[c.r]++; gives[c.g]++; dust[c.g] += k; if (!k) unk[c.g]++; if (c.l5) atFive++; if (!c.rl) fresh++; xp += xpLeft(c.rl || 1); }));
   const rarest = !trFair && plan.length > 3 ? ' Pierwsze mecze dają najrzadsze, więc warto zacząć od góry.' : '';
   $('#tr-sum').innerHTML = mast
     ? 'Wymiany na 5. poziomie dadzą drużynie <b>' + tot + '</b> ' + plural(tot, 'opanowanie', 'opanowania', 'opanowań') + ' w <b>' + plan.length + '</b> ' + plural(plan.length, 'meczu', 'meczach', 'meczach') +
       (fresh ? ', w tym <b>' + fresh + '</b> dla osób, które ' + (fresh === 1 ? 'tego duszka' : 'tych duszków') + ' jeszcze nie mają' : '') + '. To razem ' + num(xp) + ' PD, których nie trzeba zbierać.' + rarest
     : 'Wymiany dadzą drużynie <b>' + tot + '</b> ' + plural(tot, 'brakującego duszka', 'brakujące duszki', 'brakujących duszków') + ' w <b>' + plan.length + '</b> ' + plural(plan.length, 'meczu', 'meczach', 'meczach') + '.' +
       (atFive ? ' W tym <b>' + atFive + '</b> na 5. poziomie: ' + (atFive === 1 ? 'odbiorca od razu go opanuje.' : 'odbiorcy od razu je opanują.') : '') + rarest;
-  $('#tr-ppl').innerHTML = ps.map((p, i) => '<li><b>' + esc(p.name) + '</b>: ' + (mast ? 'opanuje ' : 'dostaje ') + gets[i] + ', oddaje ' + gives[i] + (dust[i] ? ', odzyskanie ✦ ' + num(dust[i]) : '') + '</li>').join('');
+  $('#tr-ppl').innerHTML = ps.map((p, i) => '<li><b>' + esc(p.name) + '</b>: ' + (mast ? 'opanuje ' : 'dostaje ') + gets[i] + ', oddaje ' + gives[i] + (dust[i] ? ', odzyskanie ' + (unk[i] ? 'co najmniej ' : '') + '✦ ' + num(dust[i]) : '') + '</li>').join('');
   const tLine = c => '<li class="tr-t' + (ps[c.g].id === 'me' || ps[c.r].id === 'me' ? ' me' : '') + '">' + tile(c.x.f, c.x.v) + '<span><b>' + esc(ps[c.g].name) + '</b><span aria-hidden="true"> → </span><span class="vh"> oddaje, </span><b>' + esc(ps[c.r].name) + '</b><span class="vh"> odbiera</span>' +
     '<small>' + noTag(c.x.v) + esc(full(c.x.f, c.x.v)) + ', ' + RAR[c.x.f.r].toLowerCase() + (mast ? ', ' + (c.rl ? 'odbiorca ma go na ' + c.rl + '. poziomie' : 'odbiorca go nie ma') : c.l5 ? ', na 5. poziomie: od razu opanowany' : '') + (cost(c) ? ', odzyskanie ✦ ' + num(cost(c)) : '') + '</small></span></li>';
   const mLine = (m, i) => '<li class="tr-m"><b>Mecz ' + (i + 1) + '</b><ul>' + m.map(tLine).join('') + '</ul></li>';
