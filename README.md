@@ -1,10 +1,10 @@
 # Duszkownik
 
-Album duszków (Sprites) z Fortnite, teraz z Rozdziału 8, sezonu 1: Infinite (od 5 grudnia 2026 do 3 marca 2027). Każdy zaznacza w nim swoją kolekcję: nowe duszki #70–#79 z wariantami Bezkresnymi i duszki z sezonu 3, które wracają do meczów (z datą powrotu). Mini-sezon Treasure Hunters oraz sezony 3 i 4 są w albumie jako archiwum. Z mini-sezonu zostały szanse na drop z plików gry, mapa wyspy ze wszystkimi warstwami z fortnite.gg, złote dropy z Treasure Hunt i statystyki skrzyń.
+Album duszków (Sprites) z Fortnite, teraz z Rozdziału 8, sezonu 1: Infinite (od 5 grudnia 2026 do 4 marca 2027). Każdy zaznacza w nim swoją kolekcję: nowe duszki #70–#79 z wariantami Bezkresnymi i duszki z poprzednich sezonów, które po kolei wracają do meczów na kilka tygodni (kalendarz powrotów). Mini-sezon Treasure Hunters oraz sezony 3 i 4 są w albumie jako archiwum. Z mini-sezonu zostały szanse na drop z plików gry, mapa wyspy ze wszystkimi warstwami z fortnite.gg, złote dropy z Treasure Hunt i statystyki skrzyń.
 
 Strona: **https://fortnite.pierdolnik.xyz/**
 
-Ma pięć zakładek: Kolekcja (album i opanowanie), Łowy (plan łowów, mapa, złote dropy), Drużyna, Statystyki i Info (skąd duszki, źródła). Na telefonie pasek zakładek jest na dole ekranu. Każda zakładka i jej część ma własny adres (np. `#mapa`, `#druzyna`), więc można wysłać link prosto do niej, a przycisk Wstecz wraca do poprzedniej zakładki w tym samym miejscu. Po końcu mini-sezonu zakładka „Łowy” nazywa się „Złoto” i zostają w niej złote dropy.
+Ma pięć zakładek: Kolekcja (album, kalendarz i opanowanie), Łowy (plan łowów, mapa, złote dropy), Drużyna, Statystyki i Info (skąd duszki, źródła). Na telefonie pasek zakładek jest na dole ekranu. Każda zakładka i jej część ma własny adres (np. `#mapa`, `#druzyna`), więc można wysłać link prosto do niej, a przycisk Wstecz wraca do poprzedniej zakładki w tym samym miejscu. Po końcu mini-sezonu zakładka „Łowy” nazywa się „Złoto” i zostają w niej złote dropy.
 
 Jest statyczna i działa z GitHub Pages bez budowania. Adres ustawia plik `CNAME`.
 
@@ -16,9 +16,13 @@ Przełącznik PL/EN w pasku u góry zmienia nazwy duszków i wariantów. PL poka
 
 Strona nie pokazuje niczyjej kolekcji. Każdy odwiedzający zaznacza swoje duszki, złote nagrody i poziomy: kliknięcie kółka w rogu karty zmienia status duszka (brak, mam, opanowany). W karcie duszka z mini-sezonu ustawia się jego poziom, a przy opanowanym poziom egzemplarza, który ma się teraz: opanowanie zostaje na stałe, ale po śmierci albo wyjściu z meczu gra cofa założonego duszka do 1. poziomu (Fortnite Wiki). Bez ustawienia strona przyjmuje 5. poziom. Każdy duszek ma numer z kolekcji w grze: #1–#59 w mini-sezonie (w rodzinie kolejno bazowy, Fortune, Cursed i Gold) i #70–#79 w Rozdziale 8, gdzie jeden numer ma cała rodzina (bazowy, Bezkresny, a Nox też Out of Time). Album domyślnie idzie po tych numerach i da się w nim szukać po numerze. Kolekcja zapisuje się w przeglądarce, a po zalogowaniu przez Discord na koncie. Duszki można też pobrać z konta Fortnite (niżej).
 
+## Kalendarz
+
+W zakładce „Kolekcja” jest część „Kalendarz” (`#kalendarz`). Duszki z sezonów 3 i 4 i z mini-sezonu wracają do meczów po kolei, każda grupa na kilka tygodni, ze wszystkimi wariantami ze swojego sezonu. Kalendarz pokazuje, co jest teraz w meczach i kiedy odchodzi, ilu wariantów z tej grupy brakuje w kolekcji (przycisk pokazuje je w albumie), co i kiedy wraca oraz kiedy dochodzą nowe duszki i warianty Rozdziału 8. Godziny są czasu polskiego. Daty są z plików gry 44.00 (za FN Api) i zgadzają się z kalendarzem udostępniania duszków w grze. Album w widoku Rozdziału 8 ma pod nowymi duszkami grupy powrotów z odliczaniem, a nagłówek strony mówi, kiedy odchodzi obecna grupa i ilu jej wariantów brakuje. Według plików gry przywrócone warianty (wszystkie poza bazowym) zdobywają PD duszka o 10% szybciej, a warianty z mini-sezonu wracają bez swoich efektów.
+
 ## Opanowanie
 
-W zakładce „Kolekcja” jest też część „Opanowanie”. Pokazuje, ile PD brakuje do 5. poziomu każdemu posiadanemu duszkowi, którego da się teraz zdobyć (Rozdział 8 i duszki, które wróciły z sezonu 3), i ile to mniej więcej meczów przy ustawionym stylu gry. Tor nagród za opanowanie jest w Rozdziale 8 nowy, a jego progów wiki jeszcze nie podaje, więc strona pokazuje tylko, ile duszków jest opanowanych. Nagrody z mini-sezonu Treasure Hunters (22 progi, od 1 do 40 opanowanych duszków) zostały w podsumowaniu mini-sezonu w zakładce „Statystyki”, razem z kartą mini-sezonu do udostępnienia.
+W zakładce „Kolekcja” jest też część „Opanowanie”. Pokazuje, ile PD brakuje do 5. poziomu każdemu posiadanemu duszkowi, którego da się teraz zdobyć (Rozdział 8 i duszki z poprzednich sezonów, które są teraz w meczach; ich warianty poza bazowym zdobywają PD o 10% szybciej), i ile to mniej więcej meczów przy ustawionym stylu gry. Tor nagród za opanowanie jest w Rozdziale 8 nowy, a jego progów wiki jeszcze nie podaje, więc strona pokazuje tylko, ile duszków jest opanowanych. Nagrody z mini-sezonu Treasure Hunters (22 progi, od 1 do 40 opanowanych duszków) zostały w podsumowaniu mini-sezonu w zakładce „Statystyki”, razem z kartą mini-sezonu do udostępnienia.
 
 ## Statystyki skrzyń
 
@@ -56,6 +60,7 @@ Opcjonalne logowanie przez Discord: kolekcja na każdym urządzeniu. Domyślnie 
 ## Źródła
 
 - Rozdział 8: [Update v44.00](https://fortnite.weirdgloop.org/w/Update_v44.00) (opis aktualizacji: nowe duszki, warianty Bezkresny i Unvaulted, powroty z sezonu 3, gadżety, tor opanowania), [Infinite: Season 1](https://fortnite.weirdgloop.org/w/Infinite:_Season_1) (daty sezonu) i [Nox](https://fortnite.weirdgloop.org/w/Nox) w Fortnite Wiki. Numery, nazwy, rzadkości i grafiki nowych duszków też są z wiki. Polskie nazwy z polskich tekstów gry od Epic Games.
+- Kalendarz powrotów, nowe duszki i warianty w trakcie sezonu, premia przywróconych wariantów (+10% PD) i umiejętności duszków z sezonu 4: pliki gry 44.00 za [FN Api](https://fn-api.cc), zgodne z kalendarzem udostępniania duszków w grze.
 - Wagi pul i szanse (mini-sezon): [Royal Arena](https://royal-arena.net/sprites), wersja gry 43.11.
 - Grafiki, numery z kolekcji w grze, koszty, źródła, terminy i nagrody za opanowanie: [Fortnite Wiki](https://fortnite.weirdgloop.org/w/Sprites).
 - Złote dropy: [Treasure Hunt](https://fortnite.weirdgloop.org/w/Treasure_Hunt) (szanse według Epic Games), [Power Hours](https://fortnite.weirdgloop.org/w/Power_Hours), [Treasure Hunters Weeks](https://fortnite.weirdgloop.org/w/Treasure_Hunters_Weeks).
