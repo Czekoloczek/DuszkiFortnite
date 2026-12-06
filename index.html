@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>/* Język przed pierwszym rysowaniem strony, żeby nie mignęła druga wersja. Domyślnie język przeglądarki. */(function(){var l;try{l=localStorage.getItem('duszki-jezyk')}catch(e){}document.documentElement.setAttribute('data-lang',l==='pl'||l==='en'?l:/^pl\b/i.test(navigator.language||'')?'pl':'en')})();</script>
+<script>/* Wygląd strony (A albo B) też przed pierwszym rysowaniem, żeby nie mignął drugi. Domyślnie A. */(function(){var t;try{t=localStorage.getItem('duszki-wyglad')}catch(e){}document.documentElement.setAttribute('data-theme',t==='b'?'b':'a')})();</script>
 <script>/* Zakładka też przed pierwszym rysowaniem: adres #sekcja wybiera widok (data-tab) i podzakładkę (data-sub), a CSS pokazuje tylko je.
    Ta sama mapa zakładek jest w skrypcie strony (TABS), a godziny to END i AFTER: plan znika o 19:20, a mapa po finale. Opanowanie po finale liczy duszki z Rozdziału 8.
    Po finale nie ma też zakładki Łowy: #lowy, #plan i #mapa otwierają archiwum mini-sezonu (zakładka Statystyki, wtedy „Archiwum”), a #podsumowanie i #zloto to jego części. */
 (function(){var h=location.hash.slice(1),T={kolekcja:['album','kalendarz','opanowanie'],lowy:['plan','mapa'],druzyna:['druzyna'],statystyki:['statystyki'],info:['jak','zrodla']},n=Date.now(),a=n>=Date.UTC(2026,11,5,20,0),off={plan:n>=Date.UTC(2026,11,5,18,20),mapa:a},t='kolekcja',s=h,k;for(k in T)if(k===h||T[k].indexOf(h)>=0)t=k;if(h==='podsumowanie'||h==='zloto'||a&&t==='lowy')t='statystyki';if(T[t].indexOf(s)<0||off[s])s=T[t].filter(function(x){return!off[x]})[0]||T[t][0];document.documentElement.setAttribute('data-tab',t);document.documentElement.setAttribute('data-sub',s)})();</script>
 <title>Duszkownik: album duszków z Fortnite</title>
 <meta name="description" content="Duszkownik: album duszków z Fortnite, Rozdział 8: Infinite. Twoja kolekcja z nowymi duszkami #70–#79 i ich Bezkresnymi wariantami, kalendarz duszków, które wracają z poprzednich sezonów, kalkulator opanowania, wymiany w drużynie i archiwum mini-sezonu Treasure Hunters.">
-<meta name="theme-color" content="#0b0a22">
+<meta name="theme-color" content="#0c0e15">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Duszkownik">
 <meta property="og:title" content="Duszkownik">
@@ -25,13 +26,14 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=Barlow:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Manrope:wght@500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
 <style>
 :root{
-  /* Motyw „Bezkres” (Rozdział 8): menu gry na nocnym niebie z pastelową zorzą, a akcenty opalizują od różu przez lawendę do błękitu,
+  /* Warstwa pod wyglądami A i B (opisane na końcu arkusza), które nadpisują te zmienne i wyłączają ozdoby. Dawniej był to
+     cały wygląd strony: motyw „Bezkres” (Rozdział 8), menu gry na nocnym niebie z pastelową zorzą, a akcenty opalizują od różu przez lawendę do błękitu,
      jak znak nieskończoności, który jest motywem sezonu. Pod napisami zakładek i przycisków leżą skośne płytki, wybrane jest jasne,
-     główne przyciski są opalizujące, a panele mają połysk na górnej krawędzi. Czcionki: Barlow Condensed w nagłówkach, liczbach
-     i przyciskach, Barlow w tekście. Własny wygląd strony, bez czcionek, logo i grafik gry.
+     główne przyciski są opalizujące, a panele mają połysk na górnej krawędzi. Jego czcionek (Barlow) strona już nie wczytuje:
+     A ma Manrope i Inter, a B Space Grotesk i Inter. Własny wygląd strony, bez czcionek, logo i grafik gry.
      Koncepcja: klaser z kartami kolekcjonerskimi. Na karcie jest prawdziwa grafika duszka, a wykończenie karty to wariant
      (bazowy w kolorze rzadkości, Fortune rubin, Cursed opal, Gold folia). Zebrane karty świecą, brakujące to puste kieszenie klasera.
      Kolory rzadkości i wariantów znaczą to samo co wcześniej. */
@@ -49,8 +51,8 @@
   --cta-a:#ffd3f3; --cta-b:#b9b4ff; --cta-c:#a3eeff; --cta-edge:#5844c4;
   --iri:linear-gradient(100deg,var(--cta-a),var(--cta-b) 48%,var(--cta-c));
   --panel:linear-gradient(180deg,color-mix(in srgb,var(--text) 3.5%,var(--mantle)),var(--mantle) 70%);
-  --display:"Barlow Condensed","Arial Narrow",sans-serif;
-  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --display:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 *{box-sizing:border-box}
 html{background:var(--crust)}
@@ -75,7 +77,6 @@ button{font:inherit}
   background:radial-gradient(40% 90% at 86% 12%,color-mix(in srgb,var(--accent3) 20%,transparent),transparent 70%),radial-gradient(52% 110% at 74% 46%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 70%),radial-gradient(45% 80% at 0% 100%,color-mix(in srgb,var(--accent2) 16%,transparent),transparent 70%),linear-gradient(180deg,var(--mantle),color-mix(in srgb,var(--mantle) 55%,var(--crust)))}
 /* Świecąca opalizująca krawędź pod nagłówkiem. */
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent 4%,var(--accent3) 30%,var(--accent) 50%,var(--accent2) 70%,transparent 96%);opacity:.8;pointer-events:none}
-.hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hero-in{position:relative;max-width:1240px;margin:0 auto;padding:40px 20px 34px;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:24px 36px;align-items:center}
 .hero-main{display:flex;flex-direction:column;gap:16px;min-width:0}
 .eyebrow{align-self:flex-start;margin:0 0 0 5px;padding:4px 12px;font:700 14px/1.2 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
@@ -983,6 +984,265 @@ html[data-sub="album"] #album,html[data-sub="kalendarz"] #kalendarz,html[data-su
 /* Panele jak okna menu gry: połysk na górnej krawędzi i cień pod spodem. */
 .meter,.route,.panel,.map-info,.layers,.sum-grid > div,.always figure,.mrow,.set,.wk{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--text) 7%,transparent),0 18px 36px -28px #000}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Wygląd strony: dwa ciemne wyglądy do wyboru, A (ciemny, jak aplikacja) i B (ciemny, spokojny). Pod nimi leży dawny motyw
+   „Bezkres” (zmienne i reguły wyżej), a warstwa wspólna wyłącza jego ozdoby. Wybór zapisuje przełącznik A/B w górnym pasku
+   (localStorage duszki-wyglad), a skrypt w <head> ustawia data-theme na <html> jeszcze przed pierwszym rysowaniem, domyślnie A.
+   Reguły wyglądów mają przedrostek :where(...), który nie zmienia ich wagi: wygrywają z regułami wyżej o tej samej wadze,
+   bo stoją za nimi, a z bardziej szczegółowymi (np. stany kart) przegrywają, jakby przedrostka nie było. */
+/* Wspólne dla A i B: bez skośnych płytek, kursywy, gwiazd, poświat i wielkich liter w nagłówkach. */
+body::before{display:none}
+.hero::after{display:none}
+.toc a::before,.subnav a::before,.seg button::before,.btn::before,.eyebrow::before,.rar::before,.lang button::before{transform:none}
+.btn:active::before{transform:translateY(1px)}
+section > h2::before{display:none}
+h1,h2,.season-h,.set-h h3,.card-sheet h2,.map-info h3,.zl-h{font-style:normal;text-transform:none}
+.meter h3,.route h3,.m-info h3,.cal-next h3,.panel h3,.key h3,.triple h3,.cols h3,.st-grid h3,.lay-h h3,.box b{text-transform:none;letter-spacing:0}
+.card .tile,.stage{transform:none}
+.card-open:hover .tile img{transform:scale(1.04)}
+.tile::after{display:none}
+.bar::after{display:none}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--text);filter:none}
+}
+h1{text-shadow:none}
+.shelf::before{display:none}
+.shelf button{animation:none}
+.meter,.route,.panel,.map-info,.layers,.sum-grid > div,.always figure,.mrow,.set,.wk{box-shadow:none}
+/* Telefon: w pasku u góry obok kolekcji, Pobierz z Fortnite i konta mieszczą się oba przełączniki (język i wygląd), gdy są węższe,
+   a na najwęższych ekranach także odstępy. Przyciski mają co najmniej 26 px szerokości, żeby dało się w nie trafić palcem. */
+@media (max-width:520px){.top-act .lang{padding:2px} .top-act .lang button{min-width:26px;padding:6px 6px}}
+@media (max-width:400px){.topbar-in,.top-act{gap:6px}}
+/* A. Ciemny, jak aplikacja: granatowo-grafitowe tło, uniesione karty z miękkim cieniem, przełączniki-pigułki, Manrope
+   w nagłówkach i Inter w tekście, jeden fioletowo-niebieski akcent i płytki podbarwione kolorem rzadkości. W nagłówku strony
+   delikatna zorza jako ukłon w stronę sezonu. */
+:root:where([data-theme="a"]){
+  color-scheme:dark;
+  --crust:#0c0e15; --mantle:#141724; --base:#1c2031; --surface0:#272c40; --surface1:#363c55;
+  --overlay:#80879f; --subtext:#adb3c9; --text:#eef0f8;
+  --rare:#5aa9ff; --epic:#b08cff; --legendary:#ff9f4a; --mythic:#ffd04a;
+  --fortune:#ff6f91; --cursed:#3fd8c2; --gold:#f2c94c; --other:#5ccfff;
+  --infinite:#f08bf0; --infinite2:#6fe3f5;
+  --ok:#4ade80; --warn:#fb923c;
+  --accent:#8d7fff; --accent2:#6fe3f5; --accent3:#f08bf0; --foil-a:#6b5520; --foil-b:#2a2110;
+  --sel:#2f3550; --ink:#ffffff;
+  --cta-a:#8d7fff; --cta-b:#8d7fff; --cta-c:#8d7fff; --cta-edge:transparent; --iri:#8d7fff;
+  --panel:#141724;
+  --display:"Manrope",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --sh:inset 0 1px 0 rgba(255,255,255,.05),0 14px 34px -18px rgba(0,0,0,.85);
+}
+:where([data-theme="a"]) body{font:400 15px/1.55 var(--body)}
+:where([data-theme="a"]) a{color:#aaa1ff}
+:where([data-theme="a"]) .topbar{background:rgba(12,14,21,.88);border-bottom:1px solid var(--surface0);box-shadow:none}
+:where([data-theme="a"]) .brand img{filter:none}
+:where([data-theme="a"]) .toc a{font:600 15px/1.2 var(--body);letter-spacing:0;text-transform:none;color:var(--subtext);padding:8px 14px}
+:where([data-theme="a"]) .toc a::before{border-radius:999px}
+:where([data-theme="a"]) .toc a:hover::before{background:var(--base)}
+:where([data-theme="a"]) .toc a[aria-current="page"]{color:#fff}
+:where([data-theme="a"]) .toc a[aria-current="page"]::before{background:color-mix(in srgb,var(--accent) 24%,var(--mantle));box-shadow:none}
+:where([data-theme="a"]) .lang{box-shadow:inset 0 0 0 1px var(--surface0);border-radius:999px;padding:3px}
+:where([data-theme="a"]) .lang button{font:600 13px/1 var(--body);letter-spacing:.02em;padding:6px 10px}
+:where([data-theme="a"]) .lang button::before{border-radius:999px}
+html:where([data-theme="a"])[data-lang="pl"] .lang [data-lang="pl"],html:where([data-theme="a"])[data-lang="en"] .lang [data-lang="en"],:where([data-theme="a"]) .look [data-look="a"]{color:var(--crust)}
+html:where([data-theme="a"])[data-lang="pl"] .lang [data-lang="pl"]::before,html:where([data-theme="a"])[data-lang="en"] .lang [data-lang="en"]::before,:where([data-theme="a"]) .look [data-look="a"]::before{background:var(--text)}
+:where([data-theme="a"]) .hero{border-bottom:1px solid var(--surface0);
+  background:radial-gradient(50% 110% at 88% 0%,rgba(240,139,240,.15),transparent 62%),radial-gradient(45% 100% at 66% 100%,rgba(111,227,245,.10),transparent 62%),radial-gradient(40% 90% at 100% 70%,rgba(141,127,255,.17),transparent 60%),var(--crust)}
+:where([data-theme="a"]) .eyebrow{margin:0;padding:5px 12px;font:600 13px/1.2 var(--body);letter-spacing:.01em;text-transform:none;color:#cfc9ff}
+:where([data-theme="a"]) .eyebrow::before{background:color-mix(in srgb,var(--accent) 20%,var(--mantle));border-radius:999px}
+:where([data-theme="a"]) h1{font:800 clamp(46px,6vw,76px)/1 var(--display);letter-spacing:-.04em;text-transform:none;color:var(--text)}
+:where([data-theme="a"]) .score b{font:800 clamp(42px,4.8vw,58px)/.9 var(--display);letter-spacing:-.04em}
+:where([data-theme="a"]) .score p{font-size:15px;font-weight:500}
+:where([data-theme="a"]) .bar{height:10px;border-radius:999px;background:var(--surface0);box-shadow:none}
+:where([data-theme="a"]) .b-own{background:var(--ok)} :where([data-theme="a"]) .b-mast{background:var(--mythic)}
+:where([data-theme="a"]) .split li{background:var(--mantle);box-shadow:inset 0 0 0 1px var(--surface0);border-radius:999px}
+:where([data-theme="a"]) .when p{border-radius:14px}
+:where([data-theme="a"]) .clock{background:var(--mantle);box-shadow:inset 0 0 0 1px var(--surface0),var(--sh)}
+:where([data-theme="a"]) .clock b{color:#c9c2ff}
+:where([data-theme="a"]) .whobar select,:where([data-theme="a"]) .top-who select{background:var(--base);box-shadow:inset 0 0 0 1px var(--surface1);border-radius:10px}
+:where([data-theme="a"]) .linkbtn{color:#aaa1ff}
+:where([data-theme="a"]) .shelf img{filter:drop-shadow(0 14px 16px rgba(0,0,0,.55))}
+:where([data-theme="a"]) h2{font:800 clamp(28px,3.2vw,36px)/1.1 var(--display);letter-spacing:-.03em}
+:where([data-theme="a"]) .season-h{font:800 26px/1.1 var(--display);letter-spacing:-.02em}
+:where([data-theme="a"]) .subnav{background:var(--mantle);box-shadow:inset 0 0 0 1px var(--surface0);border-radius:999px;padding:4px;gap:2px}
+:where([data-theme="a"]) .subnav a{font:600 15px/1.2 var(--body);letter-spacing:0;text-transform:none;padding:8px 18px}
+:where([data-theme="a"]) .subnav a::before{border-radius:999px}
+:where([data-theme="a"]) .subnav a:hover::before{background:transparent}
+:where([data-theme="a"]) .subnav a[aria-current="page"]{color:#fff}
+:where([data-theme="a"]) .subnav a[aria-current="page"]::before{background:var(--surface1);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+:where([data-theme="a"]) .seg{background:var(--mantle);box-shadow:inset 0 0 0 1px var(--surface0);border-radius:999px;padding:3px 4px}
+:where([data-theme="a"]) .seg button{font:600 14px/1.2 var(--body);letter-spacing:0;text-transform:none;padding:7px 14px}
+:where([data-theme="a"]) .seg button::before{border-radius:999px}
+:where([data-theme="a"]) .seg button:hover::before{background:transparent}
+:where([data-theme="a"]) .seg button[aria-pressed="true"]{color:#fff}
+:where([data-theme="a"]) .seg button[aria-pressed="true"]::before{background:var(--surface1);box-shadow:0 1px 3px rgba(0,0,0,.4)}
+:where([data-theme="a"]) input[type=search],:where([data-theme="a"]) select{font:500 14.5px var(--body);background:var(--base);box-shadow:inset 0 0 0 1px var(--surface1);border-radius:12px}
+:where([data-theme="a"]) .btn{color:#fff;font:600 14.5px/1.15 var(--body);letter-spacing:0;text-transform:none;padding:9px 16px}
+:where([data-theme="a"]) .btn::before{background:var(--accent);border-radius:10px;box-shadow:0 6px 18px -8px color-mix(in srgb,var(--accent) 70%,transparent)}
+:where([data-theme="a"]) .btn:hover{color:#fff}
+:where([data-theme="a"]) .btn:active::before{box-shadow:none}
+:where([data-theme="a"]) .btn.ghost{color:var(--text)}
+:where([data-theme="a"]) .btn.ghost::before{background:var(--base);box-shadow:inset 0 0 0 1px var(--surface1)}
+:where([data-theme="a"]) .copy{color:#aaa1ff}
+:where([data-theme="a"]) .set{background:var(--mantle);border:1px solid var(--surface0);border-top:1px solid var(--surface0);border-radius:18px;padding:18px;box-shadow:var(--sh)}
+:where([data-theme="a"]) .meter,:where([data-theme="a"]) .route,:where([data-theme="a"]) .panel,:where([data-theme="a"]) .map-info,:where([data-theme="a"]) .layers,:where([data-theme="a"]) .sum-grid > div,:where([data-theme="a"]) .always figure,:where([data-theme="a"]) .mrow,:where([data-theme="a"]) .wk{box-shadow:var(--sh)}
+:where([data-theme="a"]) .set-h h3{font:800 23px/1.1 var(--display);letter-spacing:-.02em}
+:where([data-theme="a"]) .rar{margin-left:2px;font:600 12px/1.25 var(--body);letter-spacing:.01em;text-transform:none;padding:3px 10px;color:color-mix(in srgb,var(--rc) 70%,#fff)}
+:where([data-theme="a"]) .rar::before{background:color-mix(in srgb,var(--rc) 18%,var(--mantle));box-shadow:none;border-radius:999px}
+:where([data-theme="a"]) .no{background:var(--base);color:var(--subtext);font:600 13px/1.2 var(--body);letter-spacing:0}
+:where([data-theme="a"]) .set-h .no{font-size:13.5px}
+:where([data-theme="a"]) .card .no{background:rgba(12,14,21,.78);color:var(--subtext);box-shadow:none;font-size:12px}
+:where([data-theme="a"]) .set-p{font:600 14px/1 var(--body);letter-spacing:0;color:var(--overlay)}
+:where([data-theme="a"]) .set-ab{font-size:14px}
+:where([data-theme="a"]) .tile{border-radius:14px;background:radial-gradient(75% 65% at 50% 40%,color-mix(in srgb,var(--c) 34%,var(--base)),color-mix(in srgb,var(--c) 12%,var(--base)) 78%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 26%,transparent)}
+:where([data-theme="a"]) .tile[data-fin="infinite"]{background:linear-gradient(135deg,color-mix(in srgb,var(--infinite) 30%,var(--base)),color-mix(in srgb,var(--infinite2) 26%,var(--base)))}
+:where([data-theme="a"]) .tile[data-fin="fortune"]{background:radial-gradient(75% 65% at 50% 40%,color-mix(in srgb,var(--fortune) 32%,var(--base)),color-mix(in srgb,var(--fortune) 12%,var(--base)) 78%)}
+:where([data-theme="a"]) .tile[data-fin="cursed"]{background:linear-gradient(160deg,color-mix(in srgb,var(--cursed) 28%,var(--base)),color-mix(in srgb,var(--epic) 22%,var(--base)))}
+:where([data-theme="a"]) .tile[data-fin="gold"]{background:linear-gradient(135deg,#5a4614,#9c7a1c 55%,#5a4614)}
+:where([data-theme="a"]) .tile img{filter:drop-shadow(0 8px 8px rgba(0,0,0,.4))}
+:where([data-theme="a"]) .card[data-l="1"] .tile{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 70%,transparent)}
+:where([data-theme="a"]) .card[data-l="5"] .tile{box-shadow:inset 0 0 0 2px var(--mythic),0 0 0 3px color-mix(in srgb,var(--mythic) 20%,transparent)}
+:where([data-theme="a"]) .card[data-l="0"] .tile{filter:grayscale(1);background:var(--base);box-shadow:none}
+:where([data-theme="a"]) .card[data-l="0"] .tile img{opacity:.28}
+:where([data-theme="a"]) .card[data-l="0"] .tile::before{border-color:var(--surface1)}
+:where([data-theme="a"]) .card[data-l="0"] .card-open:hover .tile{filter:none}
+:where([data-theme="a"]) .vl{font-weight:600}
+:where([data-theme="a"]) .st{background:var(--mantle);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.4),inset 0 0 0 1px var(--surface1)}
+:where([data-theme="a"]) .st:hover{background:var(--base);box-shadow:inset 0 0 0 1.5px var(--text)}
+:where([data-theme="a"]) .st[data-l="1"]{background:var(--ok);color:#06210f;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+:where([data-theme="a"]) .st[data-l="5"]{background:var(--mythic);color:#2a2000;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+:where([data-theme="a"]) .modal-bg{background:rgba(4,5,9,.66);backdrop-filter:blur(4px)}
+:where([data-theme="a"]) .sheet{background:var(--mantle);border-radius:22px;box-shadow:0 0 0 1px var(--surface0),0 30px 80px -24px #000}
+:where([data-theme="a"]) .tools button{background:var(--base);border-radius:10px}
+:where([data-theme="a"]) .tools button:hover{background:var(--surface0)}
+:where([data-theme="a"]) .stage{border-radius:18px}
+:where([data-theme="a"]) .m-k{font:700 12.5px/1.2 var(--body);letter-spacing:.06em}
+:where([data-theme="a"]) .m-info h2{font-size:clamp(30px,3.6vw,40px)}
+:where([data-theme="a"]) .m-info h3{font:700 16px/1.2 var(--display);letter-spacing:-.01em}
+:where([data-theme="a"]) .chips span{background:var(--base);border-radius:999px}
+:where([data-theme="a"]) .mv[aria-current="true"]{background:var(--base)}
+@media (max-width:860px){
+  :where([data-theme="a"]) .tabbar{background:rgba(12,14,21,.95);border-top:1px solid var(--surface0);box-shadow:none}
+  :where([data-theme="a"]) .tabbar a{font:600 11.5px/1.2 var(--body);letter-spacing:0;text-transform:none}
+  :where([data-theme="a"]) .tabbar a[aria-current="page"]{color:#fff}
+  :where([data-theme="a"]) .tabbar a[aria-current="page"] svg{background:color-mix(in srgb,var(--accent) 26%,var(--mantle));color:#fff;box-shadow:none;border-radius:999px}
+}
+@media (max-width:520px){
+  :where([data-theme="a"]) .set{padding:14px 12px;border-radius:16px}
+  :where([data-theme="a"]) .set-h h3{font-size:20px}
+  :where([data-theme="a"]) .subnav a{font-size:14.5px;padding:8px 8px}
+  :where([data-theme="a"]) .controls .seg button{font-size:13.5px}
+  :where([data-theme="a"]) .more-btn{font:600 14px var(--body);letter-spacing:0;text-transform:none;background:var(--base);box-shadow:inset 0 0 0 1px var(--surface1);border-radius:999px}
+  :where([data-theme="a"]) .card .vl{font-size:12px}
+  :where([data-theme="a"]) .sheet{border-radius:22px 22px 0 0}
+}
+/* B. Ciemny, spokojny: neutralny grafit, płaskie panele z cienką ramką, bez gwiazd i poświat, Space Grotesk w nagłówkach
+   i Inter w tekście, jeden chłodny akcent, zakładki podkreślone linią. */
+:root:where([data-theme="b"]){
+  color-scheme:dark;
+  --crust:#0e1014; --mantle:#15181e; --base:#1c2028; --surface0:#262b35; --surface1:#353b48;
+  --overlay:#7a8191; --subtext:#a8aebb; --text:#eceef2;
+  --rare:#5aa8f5; --epic:#a98bf5; --legendary:#f39a4c; --mythic:#f2c94c;
+  --fortune:#ef6f8a; --cursed:#54d1bd; --gold:#e8c15a; --other:#6cc4ec;
+  --infinite:#e98be0; --infinite2:#79dbe9;
+  --ok:#5fcf8f; --warn:#f0a05a;
+  --accent:#8fa8ff; --accent2:#79dbe9; --accent3:#e98be0; --foil-a:#6b5520; --foil-b:#2a2110;
+  --sel:#eceef2; --ink:#0e1014;
+  --cta-a:#8fa8ff; --cta-b:#8fa8ff; --cta-c:#8fa8ff; --cta-edge:transparent; --iri:#8fa8ff;
+  --panel:#15181e;
+  --display:"Space Grotesk",system-ui,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+:where([data-theme="b"]) body{font:400 15px/1.55 var(--body)}
+:where([data-theme="b"]) a{color:var(--accent)}
+:where([data-theme="b"]) .topbar{background:rgba(14,16,20,.92);border-bottom:1px solid var(--surface0);box-shadow:none}
+:where([data-theme="b"]) .brand img{filter:none}
+:where([data-theme="b"]) .toc-in{gap:22px;padding:0 8px}
+:where([data-theme="b"]) .toc a{font:500 15px/1.2 var(--body);letter-spacing:0;text-transform:none;color:var(--subtext);padding:11px 1px}
+:where([data-theme="b"]) .toc a::before{display:none}
+:where([data-theme="b"]) .toc a[aria-current="page"]{color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
+:where([data-theme="b"]) .lang{box-shadow:inset 0 0 0 1px var(--surface0);border-radius:8px;padding:3px}
+:where([data-theme="b"]) .lang button{font:500 13px/1 var(--body);letter-spacing:.02em;padding:6px 9px}
+html:where([data-theme="b"])[data-lang="pl"] .lang [data-lang="pl"],html:where([data-theme="b"])[data-lang="en"] .lang [data-lang="en"],:where([data-theme="b"]) .look [data-look="b"]{color:var(--text)}
+html:where([data-theme="b"])[data-lang="pl"] .lang [data-lang="pl"]::before,html:where([data-theme="b"])[data-lang="en"] .lang [data-lang="en"]::before,:where([data-theme="b"]) .look [data-look="b"]::before{background:var(--surface0)}
+:where([data-theme="b"]) .hero{background:var(--crust);border-bottom:1px solid var(--surface0)}
+:where([data-theme="b"]) .eyebrow{margin:0;padding:0;font:500 13px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--subtext)}
+:where([data-theme="b"]) .eyebrow::before{display:none}
+:where([data-theme="b"]) h1{font:700 clamp(44px,5.6vw,70px)/1 var(--display);letter-spacing:-.035em;color:var(--text)}
+:where([data-theme="b"]) .score b{font:600 clamp(40px,4.6vw,56px)/.9 var(--display);letter-spacing:-.04em}
+:where([data-theme="b"]) .score p{font-size:15px;font-weight:500}
+:where([data-theme="b"]) .bar{height:8px;border-radius:999px;background:var(--surface0);box-shadow:none}
+:where([data-theme="b"]) .b-own{background:var(--ok)} :where([data-theme="b"]) .b-mast{background:var(--mythic)}
+:where([data-theme="b"]) .split li{background:transparent;box-shadow:inset 0 0 0 1px var(--surface0);border-radius:999px}
+:where([data-theme="b"]) .clock{background:var(--mantle);box-shadow:inset 0 0 0 1px var(--surface0)}
+:where([data-theme="b"]) .clock b{color:var(--text)}
+:where([data-theme="b"]) .whobar select,:where([data-theme="b"]) .top-who select{background:var(--mantle);box-shadow:inset 0 0 0 1px var(--surface1)}
+:where([data-theme="b"]) .linkbtn{color:var(--accent)}
+:where([data-theme="b"]) .shelf img{filter:drop-shadow(0 12px 14px rgba(0,0,0,.5))}
+:where([data-theme="b"]) h2{font:600 clamp(26px,3vw,32px)/1.15 var(--display);letter-spacing:-.025em}
+:where([data-theme="b"]) .season-h{font:600 24px/1.15 var(--display);letter-spacing:-.02em}
+:where([data-theme="b"]) .subnav{align-self:stretch;background:none;box-shadow:inset 0 -1px 0 var(--surface0);border-radius:0;padding:0;gap:24px}
+:where([data-theme="b"]) .subnav a{font:500 15px/1.2 var(--body);letter-spacing:0;text-transform:none;padding:10px 1px}
+:where([data-theme="b"]) .subnav a::before{display:none}
+:where([data-theme="b"]) .subnav a[aria-current="page"]{color:var(--text);box-shadow:inset 0 -2px 0 var(--accent)}
+:where([data-theme="b"]) .seg{background:var(--mantle);box-shadow:inset 0 0 0 1px var(--surface0);border-radius:8px;padding:3px}
+:where([data-theme="b"]) .seg button{font:500 14px/1.2 var(--body);letter-spacing:0;text-transform:none;padding:6px 12px}
+:where([data-theme="b"]) .seg button::before{border-radius:6px}
+:where([data-theme="b"]) .seg button:hover::before{background:transparent}
+:where([data-theme="b"]) .seg button[aria-pressed="true"]{color:var(--text)}
+:where([data-theme="b"]) .seg button[aria-pressed="true"]::before{background:var(--surface0);box-shadow:none}
+:where([data-theme="b"]) input[type=search],:where([data-theme="b"]) select{font:500 14.5px var(--body);background:var(--mantle);box-shadow:inset 0 0 0 1px var(--surface0);border-radius:8px}
+:where([data-theme="b"]) .btn{color:var(--ink);font:600 14px/1.15 var(--body);letter-spacing:0;text-transform:none;padding:9px 15px}
+:where([data-theme="b"]) .btn::before{background:var(--accent);border-radius:8px;box-shadow:none}
+:where([data-theme="b"]) .btn:hover{color:var(--ink)}
+:where([data-theme="b"]) .btn:active::before{box-shadow:none}
+:where([data-theme="b"]) .btn.ghost{color:var(--text)}
+:where([data-theme="b"]) .btn.ghost::before{background:transparent;box-shadow:inset 0 0 0 1px var(--surface1)}
+:where([data-theme="b"]) .copy{color:var(--accent)}
+:where([data-theme="b"]) .set{background:var(--mantle);border:1px solid var(--surface0);border-top:1px solid var(--surface0);border-radius:12px;padding:18px}
+:where([data-theme="b"]) .set-h h3{font:600 22px/1.1 var(--display);letter-spacing:-.02em}
+:where([data-theme="b"]) .rar{margin-left:2px;font:500 11.5px/1.25 var(--body);letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;color:var(--rc)}
+:where([data-theme="b"]) .rar::before{background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rc) 50%,transparent);border-radius:999px}
+:where([data-theme="b"]) .no{background:var(--base);color:var(--subtext);font:500 12.5px/1.2 var(--body);letter-spacing:0}
+:where([data-theme="b"]) .set-h .no{font-size:13px}
+:where([data-theme="b"]) .card .no{background:rgba(14,16,20,.8);box-shadow:none;font-size:11.5px;color:var(--subtext)}
+:where([data-theme="b"]) .set-p{font:500 14px/1 var(--body);letter-spacing:0;color:var(--overlay)}
+:where([data-theme="b"]) .tile{border-radius:10px;background:linear-gradient(180deg,var(--base) 30%,color-mix(in srgb,var(--c) 16%,var(--base)));box-shadow:inset 0 0 0 1px var(--surface0)}
+:where([data-theme="b"]) .tile[data-fin="infinite"]{background:linear-gradient(160deg,color-mix(in srgb,var(--infinite) 14%,var(--base)),color-mix(in srgb,var(--infinite2) 14%,var(--base)))}
+:where([data-theme="b"]) .tile[data-fin="fortune"]{background:linear-gradient(180deg,var(--base) 30%,color-mix(in srgb,var(--fortune) 18%,var(--base)))}
+:where([data-theme="b"]) .tile[data-fin="cursed"]{background:linear-gradient(160deg,color-mix(in srgb,var(--cursed) 14%,var(--base)),color-mix(in srgb,var(--epic) 12%,var(--base)))}
+:where([data-theme="b"]) .tile[data-fin="gold"]{background:linear-gradient(160deg,color-mix(in srgb,var(--gold) 26%,var(--base)),color-mix(in srgb,var(--gold) 8%,var(--base)))}
+:where([data-theme="b"]) .tile img{filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
+:where([data-theme="b"]) .card[data-l="1"] .tile{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 65%,transparent)}
+:where([data-theme="b"]) .card[data-l="5"] .tile{box-shadow:inset 0 0 0 1.5px var(--mythic)}
+:where([data-theme="b"]) .card[data-l="0"] .tile{filter:grayscale(1);background:var(--base);box-shadow:none}
+:where([data-theme="b"]) .card[data-l="0"] .tile img{opacity:.3}
+:where([data-theme="b"]) .card[data-l="0"] .tile::before{border:1px dashed var(--surface1)}
+:where([data-theme="b"]) .card[data-l="0"] .card-open:hover .tile{filter:none}
+:where([data-theme="b"]) .vl{font-weight:500}
+:where([data-theme="b"]) .st{background:rgba(14,16,20,.8);box-shadow:inset 0 0 0 1px var(--surface1)}
+:where([data-theme="b"]) .st[data-l="1"]{box-shadow:none}
+:where([data-theme="b"]) .st[data-l="5"]{box-shadow:none}
+:where([data-theme="b"]) .modal-bg{background:rgba(5,6,8,.72);backdrop-filter:blur(3px)}
+:where([data-theme="b"]) .sheet{background:var(--mantle);border-radius:16px;box-shadow:0 0 0 1px var(--surface0),0 30px 80px -20px #000}
+:where([data-theme="b"]) .tools button{background:var(--base)}
+:where([data-theme="b"]) .m-k{font:500 12.5px/1.2 var(--body);letter-spacing:.08em}
+:where([data-theme="b"]) .m-info h2{font-size:clamp(28px,3.4vw,38px)}
+:where([data-theme="b"]) .m-info h3{font:600 15.5px/1.2 var(--display);letter-spacing:-.01em}
+:where([data-theme="b"]) .chips span{background:var(--base);border-radius:6px}
+@media (max-width:860px){
+  :where([data-theme="b"]) .tabbar{background:rgba(14,16,20,.96);border-top:1px solid var(--surface0);box-shadow:none}
+  :where([data-theme="b"]) .tabbar a{font:500 11.5px/1.2 var(--body);letter-spacing:0;text-transform:none}
+  :where([data-theme="b"]) .tabbar a[aria-current="page"] svg{background:var(--surface0);color:var(--text);box-shadow:none;border-radius:999px}
+}
+@media (max-width:520px){
+  :where([data-theme="b"]) .set{padding:14px 12px}
+  :where([data-theme="b"]) .set-h h3{font-size:19px}
+  :where([data-theme="b"]) .subnav{gap:0}
+  :where([data-theme="b"]) .subnav a{font-size:14.5px;padding:10px 6px}
+  :where([data-theme="b"]) .controls .seg button{font-size:13.5px}
+  :where([data-theme="b"]) .more-btn{font:500 14px var(--body);letter-spacing:0;text-transform:none;background:var(--mantle);box-shadow:inset 0 0 0 1px var(--surface0)}
+  :where([data-theme="b"]) .sheet{border-radius:16px 16px 0 0}
+}
 </style>
 </head>
 <body>
@@ -1011,12 +1271,12 @@ html[data-sub="album"] #album,html[data-sub="kalendarz"] #kalendarz,html[data-su
     <div class="top-who" id="top-who" hidden><svg aria-hidden="true"><use href="#i-ppl"/></svg><select id="who-top" aria-label="Kolekcja" title="Czyją kolekcję widzisz"></select></div>
     <button type="button" class="btn top-epic" id="epic-go" data-epic="1" aria-label="Pobierz z Fortnite" title="Pobierz swoją kolekcję z konta Fortnite" hidden><svg aria-hidden="true"><use href="#i-dl"/></svg><span>Pobierz z Fortnite</span></button>
     <div class="lang" role="group" aria-label="Język nazw duszków / Language"><button type="button" data-lang="pl" lang="pl" title="Polskie nazwy duszków, jak w polskiej wersji gry">PL</button><button type="button" data-lang="en" lang="en" title="English sprite names, as in the English version of the game">EN</button></div>
+    <div class="lang look" role="group" aria-label="Wygląd strony"><button type="button" data-look="a" aria-label="Wygląd A, ciemny jak aplikacja" title="Wygląd A: ciemny, jak aplikacja">A</button><button type="button" data-look="b" aria-label="Wygląd B, ciemny i spokojny" title="Wygląd B: ciemny, spokojny">B</button></div>
     <div class="acct" id="acct" hidden></div>
   </div>
 </div></div>
 
 <header class="hero">
-  <canvas id="hero-cv" aria-hidden="true"></canvas>
   <div class="hero-in">
     <div class="hero-main">
       <p class="eyebrow">Fortnite, Rozdział 8: Infinite</p>
@@ -4439,8 +4699,8 @@ const loadImg = src => new Promise(res => { const im = new Image(); im.onload = 
 const makeCard = async ms => {
   const fams = ms ? MSF : CURF;
   const W = 1200, H = 630, c = document.createElement('canvas'); c.width = W; c.height = H;
-  const g = c.getContext('2d'), col = n => cssVar(n) || '#ffffff';
-  try { await Promise.all(['italic 800 92px "Barlow Condensed"', '800 80px "Barlow Condensed"', '700 20px Barlow', '600 24px Barlow'].map(f => document.fonts.load(f))); } catch (e) {}
+  const g = c.getContext('2d'), col = n => cssVar(n) || '#ffffff', FD = cssVar('display') || 'sans-serif', FB = cssVar('body') || 'sans-serif';
+  try { await Promise.all(['800 92px ' + FD, '700 20px ' + FB, '600 24px ' + FB].map(f => document.fonts.load(f))); } catch (e) {}
   g.fillStyle = col('crust'); g.fillRect(0, 0, W, H);
   /* Tło: karta mini-sezonu zostaje przy dawnych warstwicach, karta Rozdziału 8 dostaje zorzę, iskry i znak nieskończoności jak nagłówek. */
   const glow = (x, y, r, name, a) => { const gr = g.createRadialGradient(x, y, 10, x, y, r); gr.addColorStop(0, tint(name, a)); gr.addColorStop(1, tint(name, 0)); g.fillStyle = gr; g.fillRect(0, 0, W, H); };
@@ -4465,20 +4725,21 @@ const makeCard = async ms => {
   fams.forEach(f => f.vars.forEach(v => { const l = lv(v.key); all++; if (v.code === sp) gvAll++; if (l >= 1) { own++; if (v.code === sp) gv++; } if (l >= 5) mast++; }));
   const gi = GOLD_ITEMS.filter(x => gold[x.k]).length, X = 64;
   g.textBaseline = 'alphabetic';
-  g.fillStyle = col(ms ? 'mythic' : 'cta-a'); g.font = '700 20px Barlow, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '2px';
+  g.fillStyle = col(ms ? 'mythic' : 'cta-a'); g.font = '700 20px ' + FB; if ('letterSpacing' in g) g.letterSpacing = '2px';
   g.fillText(ms ? 'FORTNITE · TREASURE HUNTERS' : 'FORTNITE · ROZDZIAŁ 8', X, 82); if ('letterSpacing' in g) g.letterSpacing = '0px';
   const title = (txt, size, y, color) => {
-    let s = size; g.font = 'italic 800 ' + s + 'px "Barlow Condensed", "Arial Narrow", sans-serif';
-    while (g.measureText(txt).width > 600 && s > 30) { s -= 4; g.font = 'italic 800 ' + s + 'px "Barlow Condensed", "Arial Narrow", sans-serif'; }
-    g.fillStyle = mixHex(col(ms ? 'accent' : 'cta-edge'), col('crust'), .35); g.fillText(txt, X, y + s * .05);
+    let s = size; g.font = '800 ' + s + 'px ' + FD;
+    while (g.measureText(txt).width > 600 && s > 30) { s -= 4; g.font = '800 ' + s + 'px ' + FD; }
+    const edge = col(ms ? 'accent' : 'cta-edge');
+    if (/^#[0-9a-f]{6}$/i.test(edge)) { g.fillStyle = mixHex(edge, col('crust'), .35); g.fillText(txt, X, y + s * .05); }
     g.fillStyle = typeof color === 'function' ? color(g.measureText(txt).width, s) : color; g.fillText(txt, X, y);
   };
   /* Napis DUSZKI na karcie Rozdziału 8 ma ten sam opalizujący gradient co nagłówek strony. */
   const iri = (w, s) => { const gr = g.createLinearGradient(X, 178 - s, X + w, 178); gr.addColorStop(0, col('cta-a')); gr.addColorStop(.48, col('cta-b')); gr.addColorStop(1, col('cta-c')); return gr; };
   title('DUSZKI', 104, 178, ms ? col('mythic') : iri);
   title(viewName().toUpperCase(), 64, 250, col('text'));
-  const big = (n, color, x, y) => { g.font = '800 84px "Barlow Condensed", "Arial Narrow", sans-serif'; g.fillStyle = color; g.fillText(String(n), x, y); return x + g.measureText(String(n)).width; };
-  const small = (txt, x, y, color) => { g.font = '600 24px Barlow, sans-serif'; g.fillStyle = color || col('subtext'); g.fillText(txt, x, y); return x + g.measureText(txt).width; };
+  const big = (n, color, x, y) => { g.font = '800 84px ' + FD; g.fillStyle = color; g.fillText(String(n), x, y); return x + g.measureText(String(n)).width; };
+  const small = (txt, x, y, color) => { g.font = '600 24px ' + FB; g.fillStyle = color || col('subtext'); g.fillText(txt, x, y); return x + g.measureText(txt).width; };
   let x = big(own, col('ok'), X, 352); x = small('z ' + all + ' zebranych', x + 14, 344);
   x = big(mast, col('mythic'), x + 40, 352); small(plural(mast, 'opanowany', 'opanowane', 'opanowanych'), x + 14, 344);
   if (ms) { x = small('Złote warianty ', X, 400); x = small(gv + ' z ' + gvAll, x, 400, col('gold')); x = small('   Złote nagrody ', x, 400); small(gi + ' z ' + GOLD_ITEMS.length, x, 400, col('gold')); }
@@ -4507,7 +4768,7 @@ const makeCard = async ms => {
   order.forEach((bi, si) => { const im = imgs[bi]; if (!im) return; const [dx, s] = slots[si]; g.drawImage(im, cx + dx - s / 2, cy + 120 - s, s, s); });
   const centre = imgs[0]; if (centre) { const s = 250; g.drawImage(centre, cx - s / 2, cy + 120 - s, s, s); }
   g.restore();
-  if (!best.length) { g.font = '600 24px Barlow, sans-serif'; g.fillStyle = col('subtext'); g.textAlign = 'center'; g.fillText('Jeszcze bez duszków', cx, cy); g.textAlign = 'left'; }
+  if (!best.length) { g.font = '600 24px ' + FB; g.fillStyle = col('subtext'); g.textAlign = 'center'; g.fillText('Jeszcze bez duszków', cx, cy); g.textAlign = 'left'; }
   return c;
 };
 let cardUrl = null, cardBlob = null, cardFrom = null, cardRun = 0;
@@ -4916,14 +5177,13 @@ const tick = () => {
   el.innerHTML = 'Do przedpokazu finału zostało <b>' + left + '</b> (5 grudnia, 19:20). Według Game Rant tego dnia duszki tego sezonu znikają.';
 };
 
-/* Tło nagłówka na canvasie: pastelowe morze chmur u dołu, iskry i znak nieskończoności za gablotą. */
+/* Kolor ze zmiennej CSS bieżącego wyglądu (#rrggbb) z przezroczystością: dla karty do udostępnienia. */
 const tint = (name, a) => {
   const h = getComputedStyle(document.documentElement).getPropertyValue('--' + name).trim().replace('#', ''), v = parseInt(h, 16);
   return 'rgba(' + (v >> 16 & 255) + ',' + (v >> 8 & 255) + ',' + (v & 255) + ',' + a + ')';
 };
-let heroOld = false;
 /* Znak nieskończoności (lemniskata Bernoulliego) z kilku cienkich pętli, w opalizującym gradiencie od różu przez lawendę do błękitu,
-   z rozbłyskiem w środku. Rysuje go nagłówek strony (za gablotą) i karta do udostępnienia z Rozdziału 8. */
+   z rozbłyskiem w środku. Rysuje go karta do udostępnienia z Rozdziału 8. */
 const drawInfinity = (g, cx, cy, A, alpha) => {
   const gr = g.createLinearGradient(cx - A, cy, cx + A, cy);
   gr.addColorStop(0, tint('accent3', 1)); gr.addColorStop(.36, tint('accent', 1)); gr.addColorStop(.66, tint('accent2', 1)); gr.addColorStop(1, tint('accent3', 1));
@@ -4954,26 +5214,6 @@ const drawSparks = (g, W, H, alpha) => {
     g.fillStyle = col; g.fill();
   });
 };
-const drawHero = () => {
-  const cv = $('#hero-cv'), box = cv.parentNode.getBoundingClientRect(), sh = $('#shelf').getBoundingClientRect();
-  heroOld = !box.width; if (heroOld) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.max(320, box.width), H = Math.max(200, box.height);
-  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-  /* Morze chmur u dołu nagłówka: kilka miękkich, pastelowych fal. */
-  for (let i = 0; i < 6; i++) {
-    const y0 = H * (.62 + i * .07);
-    g.beginPath(); g.moveTo(0, H);
-    for (let x = 0; x <= W; x += 10) g.lineTo(x, y0 + Math.sin(x * .0055 + i * 1.7) * 16 + Math.sin(x * .016 + i * .6) * 6);
-    g.lineTo(W, H); g.closePath();
-    g.fillStyle = tint(['accent3', 'accent', 'accent2'][i % 3], .035 + .008 * i); g.fill();
-  }
-  drawSparks(g, W, H, 1);
-  const cx = sh.left - box.left + sh.width / 2, cy = sh.top - box.top + sh.height * .5, A = Math.min(sh.width * .66, 360);
-  drawInfinity(g, cx, cy, A, W < 860 ? .7 : 1);
-};
-let rz = 0;
-window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawHero, 120); });
 
 /* Długie tabele: mieszczą się w szerokości (.flat) czy trzeba je przewijać w bok (.scrollx). Sprawdza po każdej zmianie treści i rozmiaru.
    Tabela albumu powstaje od nowa przy każdym rysowaniu, więc od razu dostaje ostatni tryb i strona nie skacze. */
@@ -5032,7 +5272,6 @@ const showTab = (tab, want) => {
     n.querySelectorAll('a[data-sub]').forEach(a => { const ok = subOk(a.dataset.sub); a.hidden = !ok; if (ok) k++; if (a.dataset.sub === sub) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     n.hidden = k < 2;
   });
-  if (tab === 'kolekcja' && heroOld) drawHero();
   if (sub === 'mapa') mzApply();
   fitSoon();
 };
@@ -5107,13 +5346,24 @@ const setLang = l => {
   if (EPIC.st === 'plan') epicRender();
 };
 document.addEventListener('click', e => { const b = e.target.closest('.lang button[data-lang]'); if (b) setLang(b.dataset.lang); });
+/* Wygląd strony: A albo B. Skrypt w <head> ustawia go z zapisu przed pierwszym rysowaniem, a przełącznik zmienia i zapisuje. */
+const showLook = () => {
+  const t = document.documentElement.dataset.theme;
+  document.querySelectorAll('.look [data-look]').forEach(b => b.setAttribute('aria-pressed', b.dataset.look === t));
+  const m = document.querySelector('meta[name="theme-color"]'); if (m && cssVar('crust')) m.content = cssVar('crust');
+};
+const setLook = t => {
+  document.documentElement.dataset.theme = t === 'b' ? 'b' : 'a';
+  try { localStorage.setItem('duszki-wyglad', document.documentElement.dataset.theme); } catch (e) {}
+  showLook();
+};
+document.addEventListener('click', e => { const b = e.target.closest('.look button[data-look]'); if (b) setLook(b.dataset.look); });
+showLook();
 langUi();
 applyView(); fitTables(); tick(); setInterval(tick, 30000);
 if (fromLink) mutOnLink();
 acctInit();
 epicCheck();
-drawHero(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawHero);
-window.addEventListener('load', drawHero);
 renderSync();
 })();
 </script>
