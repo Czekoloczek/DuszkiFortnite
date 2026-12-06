@@ -6,14 +6,14 @@
 <script>/* Język przed pierwszym rysowaniem strony, żeby nie mignęła druga wersja. Domyślnie język przeglądarki. */(function(){var l;try{l=localStorage.getItem('duszki-jezyk')}catch(e){}document.documentElement.setAttribute('data-lang',l==='pl'||l==='en'?l:/^pl\b/i.test(navigator.language||'')?'pl':'en')})();</script>
 <script>/* Zakładka też przed pierwszym rysowaniem: adres #sekcja wybiera widok (data-tab) i podzakładkę (data-sub), a CSS pokazuje tylko je.
    Ta sama mapa zakładek jest w skrypcie strony (TABS), a godziny to END i AFTER: plan znika o 19:20, a mapa po finale. Opanowanie po finale liczy duszki z Rozdziału 8. */
-(function(){var h=location.hash.slice(1),T={kolekcja:['album','opanowanie'],lowy:['plan','mapa','zloto'],druzyna:['druzyna'],statystyki:['statystyki'],info:['jak','zrodla']},n=Date.now(),a=n>=Date.UTC(2026,11,5,20,0),off={plan:n>=Date.UTC(2026,11,5,18,20),mapa:a},t='kolekcja',s=h,k;for(k in T)if(k===h||T[k].indexOf(h)>=0)t=k;if(h==='podsumowanie')t='statystyki';if(T[t].indexOf(s)<0||off[s])s=T[t].filter(function(x){return!off[x]})[0]||T[t][0];document.documentElement.setAttribute('data-tab',t);document.documentElement.setAttribute('data-sub',s)})();</script>
+(function(){var h=location.hash.slice(1),T={kolekcja:['album','kalendarz','opanowanie'],lowy:['plan','mapa','zloto'],druzyna:['druzyna'],statystyki:['statystyki'],info:['jak','zrodla']},n=Date.now(),a=n>=Date.UTC(2026,11,5,20,0),off={plan:n>=Date.UTC(2026,11,5,18,20),mapa:a},t='kolekcja',s=h,k;for(k in T)if(k===h||T[k].indexOf(h)>=0)t=k;if(h==='podsumowanie')t='statystyki';if(T[t].indexOf(s)<0||off[s])s=T[t].filter(function(x){return!off[x]})[0]||T[t][0];document.documentElement.setAttribute('data-tab',t);document.documentElement.setAttribute('data-sub',s)})();</script>
 <title>Duszkownik: album duszków z Fortnite</title>
-<meta name="description" content="Duszkownik: album duszków z Fortnite, Rozdział 8: Infinite. Twoja kolekcja z nowymi duszkami #70–#79 i ich Bezkresnymi wariantami, powroty z sezonu 3, kalkulator opanowania, wymiany w drużynie i archiwum mini-sezonu Treasure Hunters.">
+<meta name="description" content="Duszkownik: album duszków z Fortnite, Rozdział 8: Infinite. Twoja kolekcja z nowymi duszkami #70–#79 i ich Bezkresnymi wariantami, kalendarz duszków, które wracają z poprzednich sezonów, kalkulator opanowania, wymiany w drużynie i archiwum mini-sezonu Treasure Hunters.">
 <meta name="theme-color" content="#0b0a22">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Duszkownik">
 <meta property="og:title" content="Duszkownik">
-<meta property="og:description" content="Album duszków z Fortnite, Rozdział 8: Infinite. Kolekcja, Bezkresne warianty, powroty z sezonu 3, opanowanie i porównanie z drużyną.">
+<meta property="og:description" content="Album duszków z Fortnite, Rozdział 8: Infinite. Kolekcja, Bezkresne warianty, kalendarz powrotów, opanowanie i porównanie z drużyną.">
 <meta property="og:url" content="https://fortnite.pierdolnik.xyz/">
 <meta property="og:image" content="https://fortnite.pierdolnik.xyz/og.jpg">
 <link rel="canonical" href="https://fortnite.pierdolnik.xyz/">
@@ -236,6 +236,30 @@ section > .help,#st-more > .help{margin:14px 0 0}
 .set-p{margin-left:auto;font:700 17px/1 var(--display);letter-spacing:.04em;color:var(--subtext)}
 /* data powrotu duszka z dawnego sezonu */
 .back-t{font:700 13px/1.25 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--ok)}
+.back-t[data-w="soon"]{color:var(--accent2)}
+.back-t[data-w="out"]{color:var(--overlay)}
+.back-i{margin:30px 0 0}
+.back-i a,.clock a{color:var(--other);text-underline-offset:3px}
+/* Kalendarz duszków: panel z najbliższym odejściem i oś czasu sezonu. Kropka zielona: duszki przychodzą, pomarańczowa: odchodzą. */
+.cal-next{margin:0 0 30px;max-width:86ch}
+.cal-next h3{margin:0;font:800 26px/1.1 var(--display);text-transform:uppercase}
+.cal-next p{margin:0;font-size:14.5px;color:var(--subtext)}
+.cal-next p b{color:var(--text)}
+.cal-next .pending-a{margin-top:4px}
+.cal{list-style:none;margin:0;padding:0 0 0 28px;display:flex;flex-direction:column;gap:22px;max-width:86ch;position:relative}
+.cal::before{content:'';position:absolute;left:6px;top:6px;bottom:6px;width:2px;border-radius:1px;background:var(--surface0)}
+.cal > li{position:relative;display:flex;flex-direction:column;gap:7px;min-width:0}
+.cal > li::before{content:'';position:absolute;left:-27px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px var(--crust)}
+.cal > li.out::before{background:var(--warn)}
+.cal > li.past{opacity:.62}
+.cal > li.past::before{background:var(--surface1)}
+.cal time{font:700 15.5px/1.2 var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--subtext)}
+.cal time small{margin-left:8px;font:600 13px var(--body);letter-spacing:0;text-transform:none;color:var(--overlay)}
+.cal p{margin:0;font-size:14.5px}
+.cal p b{font-weight:700}
+.cal > li.cal-now{flex-direction:row;align-items:center;gap:10px;color:var(--cta-c);font:800 14px/1 var(--display);letter-spacing:.12em;text-transform:uppercase}
+.cal > li.cal-now::before{top:1px;background:var(--cta-c);box-shadow:0 0 0 4px var(--crust),0 0 14px var(--cta-c)}
+.cal > li.cal-now::after{content:'';flex:1;height:1px;background:color-mix(in srgb,var(--cta-c) 45%,transparent)}
 .set-ab{margin:0;font-size:13.5px;color:var(--subtext);max-width:66ch}
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px;margin-top:6px}
 .solo{grid-column:span 3;align-self:center;margin:0;padding:0 6px;font-size:14px;color:var(--subtext)}
@@ -663,7 +687,7 @@ html[data-lang="en"] .only-pl,html[data-lang="pl"] .only-en,html:not([data-lang]
 html[data-tab="kolekcja"] #v-kolekcja,html[data-tab="lowy"] #v-lowy,html[data-tab="druzyna"] #v-druzyna,html[data-tab="statystyki"] #v-statystyki,html[data-tab="info"] #v-info{display:flex}
 html[data-tab]:not([data-tab="kolekcja"]) .hero{display:none}
 .view > section.sub{display:none}
-html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-sub="plan"] #plan,html[data-sub="mapa"] #mapa,html[data-sub="zloto"] #zloto,html[data-sub="jak"] #jak,html[data-sub="zrodla"] #zrodla{display:block}
+html[data-sub="album"] #album,html[data-sub="kalendarz"] #kalendarz,html[data-sub="opanowanie"] #opanowanie,html[data-sub="plan"] #plan,html[data-sub="mapa"] #mapa,html[data-sub="zloto"] #zloto,html[data-sub="jak"] #jak,html[data-sub="zrodla"] #zrodla{display:block}
 .subnav{align-self:flex-start;display:flex;flex-wrap:wrap;gap:4px;max-width:100%;padding:4px 8px;border-radius:10px;background:color-mix(in srgb,var(--crust) 45%,var(--mantle));box-shadow:inset 0 0 0 1px var(--surface0)}
 .subnav a{padding:8px 18px;color:var(--subtext);font:700 16.5px/1.2 var(--display);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;white-space:nowrap;text-align:center}
 .subnav a:hover{color:var(--text)}
@@ -999,7 +1023,7 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
       <ul class="split" id="h-split" aria-label="Postęp według wariantu"></ul>
       <div class="mos" id="mos" aria-label="Mapa kolekcji sezonu"></div>
       <div class="when">
-        <p class="clock" id="clock">Sezon trwa do 3 marca 2027. 12 grudnia wracają kolejne duszki z sezonu 3.</p>
+        <p class="clock" id="clock">Sezon trwa do 4 marca 2027. <a href="#kalendarz">Kalendarz duszków</a></p>
         <p class="gw" id="gw" hidden>Złoty Tydzień trwa do 5 grudnia, 15:00: więcej skrzyń duszków, częstsze warianty, podwójne PD i Pył.</p>
       </div>
     </div>
@@ -1011,7 +1035,7 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
 <main class="wrap">
 
 <div class="view" id="v-kolekcja">
-<nav class="subnav" aria-label="Kolekcja"><a href="#album" data-sub="album">Album</a><a href="#opanowanie" data-sub="opanowanie">Opanowanie</a></nav>
+<nav class="subnav" aria-label="Kolekcja"><a href="#album" data-sub="album">Album</a><a href="#kalendarz" data-sub="kalendarz">Kalendarz</a><a href="#opanowanie" data-sub="opanowanie">Opanowanie</a></nav>
 <section id="album" class="sub" aria-labelledby="h-list">
   <h2 id="h-list">Album</h2>
   <div class="controls" id="f-ctl">
@@ -1069,9 +1093,16 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
   </div>
   <div id="list"></div>
 </section>
+<section id="kalendarz" class="sub" aria-labelledby="h-cal">
+  <h2 id="h-cal">Kalendarz duszków</h2>
+  <p class="lede">Duszki z poprzednich sezonów są w meczach tylko przez kilka tygodni, za to ze wszystkimi wariantami ze swojego sezonu. Tu widać, kiedy które przychodzą i odchodzą i czego z nich brakuje w tej kolekcji. Godziny są polskie.</p>
+  <div class="panel cal-next" id="cal-next"></div>
+  <ol class="cal" id="cal" aria-label="Rozdział 8, sezon 1: kto i kiedy"></ol>
+  <p class="fine">Daty są z plików gry 44.00 (FN Api), tak jak na ekranie Kalendarz udostępniania Duszka w grze. Epic może je jeszcze zmienić. Nowe duszki i warianty z kolejnych aktualizacji gra zapowiada bez nazw: strona doda je, kiedy będą znane.</p>
+</section>
 <section id="opanowanie" class="sub" aria-labelledby="h-opan">
   <h2 id="h-opan">Opanowanie</h2>
-  <p class="lede">Ile PD brakuje do 5. poziomu duszkom z tej kolekcji, które da się teraz zdobyć (z Rozdziału 8 i tym, które wróciły z sezonu 3), i ile to mniej więcej meczów. Najpierw ustaw, jak zwykle grasz, a na liście niżej poziom każdego duszka.</p>
+  <p class="lede">Ile PD brakuje do 5. poziomu duszkom z tej kolekcji, które da się teraz zdobyć (z Rozdziału 8 i tym z poprzednich sezonów, które są teraz w meczach), i ile to mniej więcej meczów. Najpierw ustaw, jak zwykle grasz, a na liście niżej poziom każdego duszka.</p>
   <p class="mrew-top" id="mrew-top"></p>
   <div class="panel">
     <div class="mast-f">
@@ -1088,7 +1119,7 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
   </div>
   <div class="mast-list" id="mast-list"></div>
   <p class="mast-total" id="mast-total"></p>
-  <details class="help"><summary>Skąd te liczby</summary><p>Do 5. poziomu trzeba 450, 600, 1&nbsp;100 i 2&nbsp;100 PD, razem 4&nbsp;250. Pojemnik daje 75 PD, powalenie 100, eliminacja 200, asysta 75, a w lobby z botami ćwierć tego. To liczby z Fortnite Wiki z poprzednich sezonów. Opis aktualizacji 44.00 mówi, że zasady opanowania się nie zmieniły, ale nie podaje PD za poszczególne akcje. Kalkulator liczy od początku ustawionego poziomu i zakłada, że rozwijasz jednego duszka naraz.</p><p>Duszki, które wróciły z sezonu 3, mają w Rozdziale 8 wariant Unvaulted: założony daje trochę szybsze PD duszka. O ile szybsze, Epic nie podał, więc kalkulator tego nie liczy. Specks daje duszkom w ekwipunku część zdobywanych PD, tego też tu nie ma.</p><p>Tor nagród za opanowanie jest w Rozdziale 8 nowy. Epic podał tylko, że daje gadżety, PD karnetu, Pył duszków i kosmetyki, za opanowanie i ekstrakcję duszka na 5. poziomie. Progów wiki jeszcze nie podaje.</p></details>
+  <details class="help"><summary>Skąd te liczby</summary><p>Do 5. poziomu trzeba 450, 600, 1&nbsp;100 i 2&nbsp;100 PD, razem 4&nbsp;250. Pojemnik daje 75 PD, powalenie 100, eliminacja 200, asysta 75, a w lobby z botami ćwierć tego. To liczby z Fortnite Wiki z poprzednich sezonów. Opis aktualizacji 44.00 mówi, że zasady opanowania się nie zmieniły, ale nie podaje PD za poszczególne akcje. Kalkulator liczy od początku ustawionego poziomu i zakłada, że rozwijasz jednego duszka naraz.</p><p>Duszki z poprzednich sezonów wracają jako przywrócone warianty: w plikach gry 44.00 każdy ich wariant poza bazowym zdobywa PD o 10% szybciej i tak liczy kalkulator. Złoty wariant z mini-sezonu dawał potrójne PD za eliminacje, ale w tych plikach ma już tylko tę premię. Specks daje duszkom w ekwipunku część zdobywanych PD, tego tu nie ma.</p><p>Tor nagród za opanowanie jest w Rozdziale 8 nowy. Epic podał tylko, że daje gadżety, PD karnetu, Pył duszków i kosmetyki, za opanowanie i ekstrakcję duszka na 5. poziomie. Progów wiki jeszcze nie podaje.</p></details>
 </section>
 </div>
 
@@ -1283,18 +1314,18 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
 <nav class="subnav" aria-label="Info"><a href="#jak" data-sub="jak">Skąd duszki</a><a href="#zrodla" data-sub="zrodla">Źródła</a></nav>
 <section id="jak" class="sub" aria-labelledby="h-how">
   <h2 id="h-how">Skąd biorą się duszki</h2>
-  <p class="lede">Rozdział 8, sezon 1: Infinite trwa od 5 grudnia 2026 do 3 marca 2027. Na wyspie jest 10 nowych duszków (#70–#79), każdy w wersji bazowej i Bezkresnej, a duszki z sezonu 3 wracają do meczów w dwóch turach.</p>
+  <p class="lede">Rozdział 8, sezon 1: Infinite trwa od 5 grudnia 2026 do 4 marca 2027. Na wyspie jest 10 nowych duszków (#70–#79), każdy w wersji bazowej i Bezkresnej, a z kolejnymi aktualizacjami dochodzą następne. Duszki z poprzednich sezonów wracają po kolei, każde na kilka tygodni.</p>
   <div class="key">
     <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-chest"/></svg><div><h3>Skrzynie</h3><p>Zwykłe skrzynie, rzadkie skrzynie i skrzynie duszków. Na razie wiki podaje to tylko dla Noxa. Szans na nowe duszki nikt jeszcze nie opublikował, więc ich karty szans nie mają.</p></div></div>
     <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-crown"/></svg><div><h3>Bezkres i Bezkresne warianty</h3><p>Bezkres to gracz, który wygrał mecz i wskakuje do innego, trwającego meczu. Według opisu aktualizacji taki mecz się zmienia: otwierają się zamknięte skrzynie i skarbce, pojawia się lepszy łup i Bezkresne warianty duszków. Im wyższy poziom Bezkresu, tym lepsze nagrody.</p></div></div>
     <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-pin"/></svg><div><h3>Lokalizator Duszków</h3><p>Gadżet, który tworzy w pobliżu zakopaną skrzynię z losowym duszkiem.</p></div></div>
     <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-box"/></svg><div><h3>Mobilny ekstraktor</h3><p>Nowy gadżet: rzucony wzywa w dowolne miejsce skrzynię ekstrakcji, która ekstrahuje wszystkie niesione duszki, zanim odleci. Przenośny ekstraktor dalej ekstrahuje tylko założonego duszka.</p></div></div>
-    <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-cards"/></svg><div><h3>Powroty z sezonu 3</h3><p>Duszek Wody, Widmowy Duszek i Duszek Skórek wróciły 5 grudnia. Duszki Powietrza, Siódemki, Aury i Punktu Zerowego wracają 12 grudnia. Opanowany wraca opanowany. Wracają jako przywrócone warianty (Unvaulted): założony taki duszek daje trochę szybsze PD duszka.</p></div></div>
+    <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-cards"/></svg><div><h3>Powroty z poprzednich sezonów</h3><p>Duszki z sezonów 3 i 4 i z mini-sezonu wracają po kolei, każde na kilka tygodni, ze wszystkimi wariantami ze swojego sezonu. Opanowany wraca opanowany, a każdy wariant poza bazowym zdobywa PD o 10% szybciej. Kto i kiedy: <a href="#kalendarz">kalendarz duszków</a>.</p></div></div>
     <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-swords"/></svg><div><h3>Wyeliminowany gracz i wymiany</h3><p>Wyeliminowany gracz upuszcza duszki, których nie zdążył wyekstrahować. Duszka można też upuścić dla kogoś z drużyny, tak jak w planie wymian w zakładce Drużyna.</p></div></div>
   </div>
   <div class="triple">
     <div><h3>Duszkarium</h3><p>Nowy ekran w grze ze wszystkimi duszkami ze wszystkich sezonów, także tymi, których brakuje. Są w nim filtry (posiadane, opanowane, z listy życzeń) i zdobyte Sprite Stamps.</p></div>
-    <div><h3>Kalendarz i lista życzeń</h3><p>Kalendarz aktualizacji Duszków pokazuje, które duszki co tydzień przychodzą i znikają. Duszki z Listy życzeń widzą znajomi, więc wiedzą, czego szukasz.</p></div>
+    <div><h3>Kalendarz i lista życzeń</h3><p>Kalendarz udostępniania Duszka pokazuje, które duszki przychodzą i odchodzą. Ten sam plan jest tu w Kolekcji, razem z tym, czego brakuje. Duszki z Listy życzeń widzą znajomi, więc wiedzą, czego szukasz.</p></div>
     <div><h3>Opanowanie</h3><p>Zasady jak wcześniej: duszek na 5. poziomie po ekstrakcji jest opanowany i przesuwa Cię na torze nagród. Tor jest nowy, z gadżetami, PD karnetu, Pyłem duszków i kosmetykami.</p></div>
   </div>
   <h3 class="was-h">Mini-sezon Treasure Hunters (do 5 grudnia)</h3>
@@ -1321,10 +1352,10 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
       <h3>Czego nie udało się potwierdzić</h3>
       <ul>
         <li><b>Szanse i koszty duszków z Rozdziału 8.</b> Nikt ich jeszcze nie opublikował. Royal Arena nie ma wag pul z plików 44.00, a wiki podaje koszt przywołania Noxa jako „???”. Karty tych duszków szans więc nie pokazują.</li>
-        <li><b>Bezkresny czy Out of Time.</b> Opis aktualizacji 44.00 daje Bezkresnemu wariantowi Pył duszków co kilka sekund w Lokacjach Bezkresu. Strona Noxa na wiki przypisuje ten efekt wariantowi Out of Time, a Bezkresnego Noxa w tabeli wariantów nie ma, choć jego grafika na wiki jest. Strona pokazuje Noxowi oba warianty.</li>
-        <li><b>Przywrócone warianty (Unvaulted).</b> Nie wiadomo, czy w Duszkarium to osobny wariant do zebrania, czy tylko premia dla duszka, który wrócił. Strona liczy powracające duszki tak jak w sezonie 3, bez osobnego wariantu.</li>
+        <li><b>Daty w kalendarzu.</b> Są z plików gry 44.00 i dla pierwszych tygodni zgadzają się z ekranem kalendarza w grze, ale Epic może je zmienić w kolejnej aktualizacji.</li>
+        <li><b>Nowe duszki i warianty w trakcie sezonu.</b> Pliki gry zapowiadają 4 nowe duszki 17 grudnia, 3 8 stycznia, 2 21 stycznia i 1 18 lutego, a nowe warianty 24 grudnia, 14 stycznia i 11 lutego, ale bez nazw. W kalendarzu są jako zapowiedzi.</li>
+        <li><b>Warianty z mini-sezonu po powrocie.</b> W plikach gry 44.00 warianty Fortuny, przeklęty i złoty duszków z mini-sezonu mają tylko premię przywróconego wariantu, bez dawnych efektów. Sprawdzić to będzie można od 4 lutego.</li>
         <li><b>Brakujące grafiki.</b> Wiki nie ma jeszcze obrazków Bezkresnego Burdiego i Noxa Out of Time, więc w albumie mają w miejscu grafiki inicjały.</li>
-        <li><b>Godzina 12 grudnia.</b> Epic nie podał, o której wracają Duszki Powietrza, Siódemki, Aury i Punktu Zerowego. Strona przyjmuje zwykłą porę aktualizacji, 15:00.</li>
         <li><b>Pobieranie z Fortnite w Rozdziale 8.</b> Moduł kolekcji tego sezonu i nazwy kodowe duszków są z plików gry, ale na prawdziwym koncie strona sprawdzi je dopiero przy pierwszym pobraniu. Jeśli coś się nie zgadza, przycisk „Kopiuj dane z konta” w oknie pobierania daje listę, którą można przesłać.</li>
         <li class="only-pl"><b>Koszt bazowych Półskórka, Paplugi i Ry'Beczki.</b> Strony tych duszków na Fortnite Wiki podają 1&nbsp;250, tabela zbiorcza tej samej wiki 100. W sezonach 3 i 4 trzy duszki startowe kosztowały 100, więc 100 jest możliwe. Masz Półskórka i Ry'Beczkę, cena jest widoczna w lobby.</li>
         <li class="only-en"><b>Koszt bazowych Halfpeel'd, Re-Pete i Barry O'Fish.</b> Strony tych duszków na Fortnite Wiki podają 1&nbsp;250, tabela zbiorcza tej samej wiki 100. W sezonach 3 i 4 trzy duszki startowe kosztowały 100, więc 100 jest możliwe. Masz Halfpeel'd i Barry'ego, cena jest widoczna w lobby.</li>
@@ -1348,9 +1379,9 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
     <div>
       <h3>Skąd są dane</h3>
       <ul>
-        <li><a href="https://fortnite.weirdgloop.org/w/Update_v44.00">Fortnite Wiki, Update v44.00</a> (opis aktualizacji od Epic Games): nowe duszki i ich działanie, warianty Bezkresny i Unvaulted, powroty z sezonu 3 i ich daty, gadżety, tor opanowania i to, co dzieje się w meczu z Bezkresem.</li>
-        <li><a href="https://fortnite.weirdgloop.org/w/Infinite:_Season_1">Fortnite Wiki, Infinite: Season 1</a>: daty sezonu (5 grudnia 2026 – 3 marca 2027). <a href="https://fortnite.weirdgloop.org/w/Nox">Nox</a>: numer #70, źródła, wariant Out of Time i to, że gra daje go przy pierwszym logowaniu. Numery #71–#79, nazwy, rzadkości i grafiki nowych duszków też są z wiki. Grafiki duszków należą do Epic Games.</li>
-        <li>Polskie teksty gry z serwera treści Epic Games (stan z 6 grudnia): polskie nazwy nowych i powracających duszków, Bezkres, Lokacje Bezkresu, Bezkresny wariant, Duszkarium, Kalendarz aktualizacji Duszków, Lista życzeń, Mobilny i Przenośny ekstraktor, Lokalizator Duszków. Nox, Burdie i Fin mają po polsku te same nazwy.</li>
+        <li><a href="https://fortnite.weirdgloop.org/w/Update_v44.00">Fortnite Wiki, Update v44.00</a> (opis aktualizacji od Epic Games): nowe duszki i ich działanie, warianty Bezkresny i Unvaulted, powroty z sezonu 3, gadżety, tor opanowania i to, co dzieje się w meczu z Bezkresem.</li>
+        <li><a href="https://fortnite.weirdgloop.org/w/Infinite:_Season_1">Fortnite Wiki, Infinite: Season 1</a>: daty sezonu (wiki kończy go 3 marca, według czasu amerykańskiego). <a href="https://fortnite.weirdgloop.org/w/Nox">Nox</a>: numer #70, źródła, wariant Out of Time i to, że gra daje go przy pierwszym logowaniu. Numery #71–#79, nazwy, rzadkości i grafiki nowych duszków też są z wiki. Grafiki duszków należą do Epic Games.</li>
+        <li>Polskie teksty gry z serwera treści Epic Games (stan z 6 grudnia): polskie nazwy nowych i powracających duszków, Bezkres, Lokacje Bezkresu, Bezkresny wariant, Duszkarium, przywrócone warianty, Lista życzeń, Mobilny i Przenośny ekstraktor, Lokalizator Duszków. Nox, Burdie i Fin mają po polsku te same nazwy.</li>
         <li class="only-pl"><a href="https://royal-arena.net/sprites">Royal Arena</a>: wagi pul z plików gry 43.11 z poprawką Epica, aktualizacja 28 listopada. Wariant Fortuny nazywa się tam Jeweled, a złoty LiquidGold. Epic sam szans nie publikuje.</li>
         <li class="only-en"><a href="https://royal-arena.net/sprites">Royal Arena</a>: wagi pul z plików gry 43.11 z poprawką Epica, aktualizacja 28 listopada. Wygląd Fortune nazywa się tam Jeweled, Gold to LiquidGold. Epic sam szans nie publikuje.</li>
         <li><a href="https://fortnite.weirdgloop.org/w/Sprites">Fortnite Wiki, Sprites</a> i strony poszczególnych duszków: grafiki, numery z kolekcji w grze, koszty przywołania, źródła, daty, PD i poziomy. Grafiki duszków należą do Epic Games.</li>
@@ -1364,7 +1395,7 @@ html[data-sub="album"] #album,html[data-sub="opanowanie"] #opanowanie,html[data-
         <li>Skarbce: <a href="https://www.igeeksblog.com/fortnite-treasure-hunters-vault-locations/">iGeeksBlog</a> i <a href="https://www.digitaltq.com/fortnite-treasure-hunters-vault-locations">DigitalTQ</a> (opisy i mapy z 5 listopada), zdjęcia skarbców na stronach <a href="https://fortnite.weirdgloop.org/w/Lil%27_Uzi%27s_Stronghold">Lil' Uzi's Stronghold</a> i <a href="https://fortnite.weirdgloop.org/w/The_$.$._Rocky">The $.$. Rocky</a> w Fortnite Wiki, opis klucza na stronie <a href="https://fortnite.weirdgloop.org/w/Vault_Key/Treasure_Hunters">Vault Key</a>.</li>
         <li>Licznik skrzyń: <a href="https://www.destructoid.com/how-to-check-how-many-chests-youve-opened-in-fortnite-treasure-hunters/">Destructoid</a> (zakładka Treasure Hunt w zadaniach, osobno zwykłe, rzadkie i skrzynie duszków, do 1000 każdego rodzaju, tylko ten sezon).</li>
         <li><a href="https://fortnite.gg/sprites">fortnite.gg</a>: lista duszków. Dla mini-sezonu pokazuje tam 0%, koszt 0 i puste miejsce zdobycia.</li>
-        <li><a href="https://fn-api.cc">FN Api</a>: pliki gry w wersji 44.00 (stan z 6 grudnia). Stąd „Pobierz z Fortnite” zna moduł kolekcji Rozdziału 8 i nazwy kodowe wszystkich duszków w Epic (np. WinnerB to X-Ray).</li>
+        <li><a href="https://fn-api.cc">FN Api</a>: pliki gry w wersji 44.00 (stan z 6 grudnia). Stąd „Pobierz z Fortnite” zna moduł kolekcji Rozdziału 8 i nazwy kodowe wszystkich duszków w Epic (np. WinnerB to X-Ray). Z tych samych plików jest kalendarz duszków (kiedy wracają i odchodzą, zapowiedzi nowych duszków i wariantów), działanie powracających duszków z sezonu 4, premia przywróconych wariantów (PD o 10% szybciej) i to, że wariant Out of Time Noxa ma tę samą premię co Bezkresny. Pierwsze tygodnie kalendarza zgadzają się ze zrzutami ekranu Kalendarza udostępniania Duszka z gry.</li>
       </ul>
     </div>
   </div>
@@ -1484,10 +1515,10 @@ const FX = {
   c:{pl:'Wariant przeklęty dodatkowo zwiększa szansę na rzadkie warianty duszków, ale woda zadaje obrażenia.', en:'Wariant Cursed dodatkowo zwiększa szansę na rzadkie warianty duszków, ale woda zadaje obrażenia.'},
   g:{pl:'Wariant złoty dodatkowo daje potrójny bonus PD za eliminacje.', en:'Wariant Gold dodatkowo daje potrójny bonus PD za eliminacje.'}
 };
-/* Efekty wariantów Rozdziału 8. Bezkresny: opis aktualizacji 44.00. Out of Time: strona Noxa na Fortnite Wiki, która przypisuje mu ten sam efekt. */
+/* Efekty wariantów Rozdziału 8. Bezkresny: opis aktualizacji 44.00. Out of Time: pliki gry 44.00, ta sama premia co Bezkresny. */
 const FXI = {
   i:'Wariant Bezkresny dodatkowo co kilka sekund daje Pył duszków, kiedy jesteś w Lokacjach Bezkresu.',
-  o:'Według strony Noxa na Fortnite Wiki wariant Out of Time co kilka sekund daje Pył duszków w Lokacjach Bezkresu. Opis aktualizacji 44.00 przypisuje ten efekt Bezkresnemu wariantowi.'
+  o:'Wariant Out of Time też co kilka sekund daje Pył duszków, kiedy jesteś w Lokacjach Bezkresu (pliki gry 44.00).'
 };
 const CH = 'Skrzynie i rzadkie skrzynie', SC = 'Skrzynie duszków';
 const NOPOOL = {
@@ -1574,17 +1605,41 @@ const C8 = [
   {n:'Dirk', no:78, r:'legendary', v:'bi', ab:'Po kilku sekundach kucania daje na jakiś czas niewidzialność.'},
   {n:'Fin', no:79, r:'mythic', v:'bi', ab:'Na maksymalnym poziomie pozwala Bezkresowi nosić dwa przedmioty o klasie rzadkości Bezkresne. Kiedy eliminujesz innych Bezkresów, od razu wskakuje na maksymalny poziom, sam się ekstrahuje i daje broń o klasie rzadkości Bezkresne.'}
 ];
-/* Duszki z sezonu 3, które wracają w Rozdziale 8 (opis aktualizacji 44.00): [od kiedy, data słownie, działanie]. Wracają w tej samej
-   kolekcji, więc mają te same klucze co w sezonie 3. Opanowany wraca opanowany. Godziny drugiej tury Epic nie podał: przyjęta jest
-   zwykła pora aktualizacji, 15:00 w Polsce. */
-const BACK = {
-  water:[Date.UTC(2026, 11, 6, 0, 30), '5 grudnia', 'Odnawia tarczę w wodzie, Tobie i pobliskiej drużynie.'],
-  ghost:[Date.UTC(2026, 11, 6, 0, 30), '5 grudnia', 'Po przeładowaniu broni daje na jakiś czas niewidzialność.'],
-  peekypeely:[Date.UTC(2026, 11, 6, 0, 30), '5 grudnia', 'Oznacza pobliskie rzadkie warianty duszków i wrogów, którzy je niosą, ale zdradza też Twoje położenie.'],
-  air:[Date.UTC(2026, 11, 12, 14, 0), '12 grudnia', 'Szybszy sprint i wyższe skoki w biegu. Bez obrażeń od upadku.'],
-  seven:[Date.UTC(2026, 11, 12, 14, 0), '12 grudnia', 'Pokazuje kroki wrogów, tak że śledzić je może cała drużyna.'],
-  aura:[Date.UTC(2026, 11, 12, 14, 0), '12 grudnia', 'Daje ładunek Shock Rock, kiedy zadasz wrogom dość obrażeń.'],
-  zeropoint:[Date.UTC(2026, 11, 12, 14, 0), '12 grudnia', 'Kiedy użyjesz na sobie przedmiotu leczniczego, tworzy Małą Bańkosłonę.']
+/* Kalendarz duszków z plików gry 44.00 (FN Api, flagi Ch8S1_Sprites_*): kiedy duszki z poprzednich sezonów są w meczach. Godziny w UTC.
+   Wracają ze wszystkimi wariantami ze swojego sezonu i w tej samej kolekcji co wtedy, więc mają te same klucze. Opanowany wraca opanowany.
+   Epic może te daty jeszcze zmienić. Pliki gry zaczynają sezon 5 grudnia o 20:00 UTC, ale serwery ruszyły dopiero 6 grudnia około 0:30 UTC.
+   Wiki kończy sezon 3 marca (czas amerykański), pliki gry 4 marca o 7:00 UTC, czyli o 8:00 w Polsce. */
+const C8_START = Date.UTC(2026, 11, 6, 0, 30), C8_END = Date.UTC(2027, 2, 4, 7);
+const ROT = [
+  {from:C8_START, to:Date.UTC(2027, 0, 8, 7), fams:['3_ghost', '3_water', '3_peekypeely']},
+  {from:Date.UTC(2026, 11, 12, 19), to:Date.UTC(2027, 0, 8, 7), fams:['3_seven', '3_aura', '3_air', '3_zeropoint']},
+  {from:Date.UTC(2027, 0, 8, 7), to:Date.UTC(2027, 1, 4, 7), fams:['4_jackrabbit', '4_klombo', '4_8bit', '4_xray', '4_onigiri', '4_pond', '4_honey']},
+  {from:Date.UTC(2027, 1, 4, 7), to:C8_END, fams:['m_sweetdreams', 'm_lilsquibbly', 'm_barryofish', 'm_chester', 'm_halfpeeld']},
+  {from:Date.UTC(2027, 1, 18, 7), to:C8_END, fams:['m_zee']}
+];
+/* Zapowiedzi z plików gry (upcoming): n nowych duszków Rozdziału 8 albo nowy wariant (wave). Bez nazw, zostają do końca sezonu. */
+const DROPS = [
+  {at:Date.UTC(2026, 11, 17, 7), n:4}, {at:Date.UTC(2026, 11, 24, 15), wave:1},
+  {at:Date.UTC(2027, 0, 8, 7), n:3}, {at:Date.UTC(2027, 0, 14, 15), wave:1},
+  {at:Date.UTC(2027, 0, 21, 7), n:2}, {at:Date.UTC(2027, 1, 11, 15), wave:1},
+  {at:Date.UTC(2027, 1, 18, 7), n:1}
+];
+/* Działanie duszków, które wracają z sezonów 3 i 4: opis aktualizacji 44.00 i opisy z plików gry. Duszki z mini-sezonu mają je w MS. */
+const AB_BACK = {
+  water:'Odnawia tarczę w wodzie, Tobie i pobliskiej drużynie.',
+  ghost:'Po przeładowaniu broni daje na jakiś czas niewidzialność.',
+  peekypeely:'Oznacza pobliskie rzadkie warianty duszków i wrogów, którzy je niosą, ale zdradza też Twoje położenie.',
+  air:'Szybszy sprint i wyższe skoki w biegu. Bez obrażeń od upadku.',
+  seven:'Pokazuje kroki wrogów, tak że śledzić je może cała drużyna.',
+  aura:'Daje ładunek Shock Rock, kiedy zadasz wrogom dość obrażeń.',
+  zeropoint:'Kiedy użyjesz na sobie przedmiotu leczniczego, tworzy Małą Bańkosłonę.',
+  jackrabbit:'Podwójny skok: skocz jeszcze raz w powietrzu. Z każdym poziomem krótsza przerwa między skokami.',
+  klombo:'Na każdym poziomie daje losowe przedmioty, a awansuje tylko wtedy, gdy zużywasz przedmioty. Z poziomem przedmioty są lepsze.',
+  '8bit':'W pierwszej otwartej skrzyni znajdziesz 8-Bit Shotgun i dostajesz mnożnik punktów za tę broń.',
+  xray:'Co jakiś czas oznacza wrogów wokół Ciebie, z każdym poziomem częściej.',
+  onigiri:'Po zjedzeniu albo wypiciu czegoś daje efekt Overdrive. Z każdym poziomem działa dłużej.',
+  pond:'Skok tuż po wylądowaniu to superskok, jeśli masz ładunek. Ładunki odnawiają się z czasem, a z poziomem superskok jest mocniejszy i częstszy.',
+  honey:'Trafienie z broni dystansowej może wypuścić pszczoły w miejscu trafienia.'
 };
 
 /* Nazwy duszków w polskiej wersji gry, z polskich tekstów Epic Games (teksty gry na stronie Fortnite). Klucz: nazwa angielska z list wyżej.
@@ -1633,10 +1688,10 @@ const prep = (f, p, i, s) => {
 };
 /* Sezony w kolejności wyświetlania: bieżący pierwszy. */
 const SEASONS = [
-  {id:'i1', short:'Rozdział 8', name:'Rozdział 8, sezon 1: Infinite'},
-  {id:'ms', short:'Mini-sezon', name:'Mini-sezon: Treasure Hunters', vault:'Duszków z mini-sezonu nie da się już zdobyć w meczach. Wiki oznacza je jako wycofane od wersji 44.00.'},
-  {id:'s4', short:'Sezon 4', name:'Sezon 4: Override', vault:'Duszków z sezonu 4 nie da się już zdobyć w meczach. Wiki oznacza je jako wycofane od wersji 43.00.'},
-  {id:'s3', short:'Sezon 3', name:'Sezon 3: Runners', vault:'Duszki z sezonu 3 są wycofane od wersji 42.00. W Rozdziale 8 część z nich wraca do meczów: te mają w albumie datę powrotu.'}
+  {id:'i1', short:'Rozdział 8', gen:'Rozdziału 8', name:'Rozdział 8, sezon 1: Infinite'},
+  {id:'ms', short:'Mini-sezon', gen:'mini-sezonu', name:'Mini-sezon: Treasure Hunters', vault:'Duszki z mini-sezonu są wycofane od wersji 44.00.'},
+  {id:'s4', short:'Sezon 4', gen:'sezonu 4', name:'Sezon 4: Override', vault:'Duszki z sezonu 4 są wycofane od wersji 43.00.'},
+  {id:'s3', short:'Sezon 3', gen:'sezonu 3', name:'Sezon 3: Runners', vault:'Duszki z sezonu 3 są wycofane od wersji 42.00.'}
 ];
 const [S_I1, S_MS, S_4, S_3] = SEASONS;
 /* Kolejność wywołań prep wyznacza kolejność INDEX, a od niej zależą linki #k=: najpierw stare sezony, nowy na końcu. */
@@ -1645,15 +1700,38 @@ S_4.fams = S4.map((a, i) => prep({n:a[0], r:a[1], v:a[2]}, '4', i, S_4));
 S_3.fams = S3.map((a, i) => prep({n:a[0], r:a[1], v:a[2]}, '3', i, S_3));
 const ORDER_V1 = INDEX.size;
 S_I1.fams = C8.map((f, i) => prep(f, 'i', i, S_I1)).sort((a, b) => a.no - b.no);
-S_3.fams.forEach(f => { const b = BACK[f.key]; if (b) { f.back = b[0]; f.backD = b[1]; f.ab = b[2]; } });
-/* Wracające duszki z sezonu 3 w albumie bieżącego sezonu: ta sama rodzina (Object.create), ale tylko wersja bazowa, bo tylko ona wraca. */
-S_I1.back = S_3.fams.filter(f => f.back).sort((a, b) => a.back - b.back || a.i - b.i).map(f => Object.create(f, {vars:{value:f.vars.filter(v => v.code === 'b')}}));
-const isBack = f => !!f.back && Date.now() >= f.back;
-const backTxt = f => isBack(f) ? 'wrócił ' + f.backD : 'wraca ' + f.backD;
+/* Okna kalendarza: f.win to okno, w którym duszek z poprzedniego sezonu jest w meczach. Grupa (BACKG) to duszki z jednego sezonu, które
+   odchodzą tego samego dnia: tak są w albumie Rozdziału 8. Z sezonu 3 to dwie tury (6 i 12 grudnia), obie do 8 stycznia. */
+const famOf = k => { const e = INDEX.get(k + '_b'); if (!e) throw new Error('Kalendarz: nie ma duszka ' + k); return e.f; };
+ROT.forEach(w => { w.fams = w.fams.map(k => { const f = famOf(k); f.win = w; if (AB_BACK[f.key]) f.ab = AB_BACK[f.key]; return f; }); });
+const BACKG = [];
+ROT.forEach(w => {
+  const s = w.fams[0].s;
+  let g = BACKG.find(x => x.s === s && x.to === w.to);
+  if (!g) BACKG.push(g = {id:'bg-' + s.id, s, from:w.from, to:w.to, wins:[], fams:[]});
+  g.wins.push(w); g.fams.push(...w.fams); g.from = Math.min(g.from, w.from);
+});
+const inGame = f => !!f.win && Date.now() >= f.win.from && Date.now() < f.win.to;
 const MSF = S_MS.fams;
-/* Bieżący sezon: nowe duszki (nagłówek, karta, lista brakujących) i wszystko, co da się teraz zdobyć w meczach (drużyna, wymiany). */
+/* Bieżący sezon: nowe duszki (nagłówek, karta, lista brakujących) i wszystko, co da się teraz zdobyć w meczach (drużyna, wymiany, opanowanie). */
 const CURF = S_I1.fams;
-const TRF = () => CURF.concat(S_I1.back.filter(isBack));
+const TRF = () => CURF.concat(BACKG.flatMap(g => g.fams).filter(inGame));
+/* Daty kalendarza po polsku i w czasie polskim: „8 stycznia”, „8:00”. */
+const PLD = new Intl.DateTimeFormat('pl-PL', {timeZone:'Europe/Warsaw', day:'numeric', month:'long'});
+const PLH = new Intl.DateTimeFormat('pl-PL', {timeZone:'Europe/Warsaw', hour:'numeric', minute:'2-digit'});
+const dayPL = t => PLD.format(t), hourPL = t => PLH.format(t).replace(/^0(?=\d)/, ''), whenPL = t => dayPL(t) + ' o ' + hourPL(t);
+/* Ile zostało: „32 dni”, „3 dni 5 godz.”, „5 godz. 12 min”, „12 min”. Liczniki z klasą left odświeża tick(). */
+const leftTxt = ms => {
+  const m = Math.max(1, Math.ceil(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mi = m % 60;
+  if (d >= 7) return d + ' dni';
+  if (d) return d + ' ' + plural(d, 'dzień', 'dni', 'dni') + (h ? ' ' + h + ' godz.' : '');
+  return h ? h + ' godz.' + (mi ? ' ' + mi + ' min' : '') : mi + ' min';
+};
+const leftSpan = t => '<span class="left" data-t="' + t + '">' + leftTxt(t - Date.now()) + '</span>';
+/* Krótki opis okna przy duszku: „wraca 8 stycznia”, „w grze do 8 stycznia”, „odszedł 8 stycznia”. */
+const backTxt = f => { const n = Date.now(); return n < f.win.from ? 'wraca ' + dayPL(f.win.from) : n < f.win.to ? 'w grze do ' + dayPL(f.win.to) : 'odszedł ' + dayPL(f.win.to); };
+/* „Duszek Wody, Widmowy Duszek i Duszek Skórek” */
+const andList = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' i ' + a[a.length - 1];
 
 const clean = o => {
   const out = {};
@@ -1767,8 +1845,6 @@ const saveUi = () => { if (VIEW.who !== 'friend') ui.who = VIEW.who; try { local
 
 /* Przedpokaz finału: 5 XII 2026, 13:20 EST = 18:20 UTC = 19:20 w Polsce. Złoty Tydzień do 14:00 UTC. */
 const END = Date.UTC(2026, 11, 5, 18, 20), GOLD_END = Date.UTC(2026, 11, 5, 14, 0);
-/* Koniec Rozdziału 8, sezonu 1 według Fortnite Wiki (3 marca 2027, godziny wiki nie podaje). */
-const C8_END = Date.UTC(2027, 2, 3, 7, 0);
 
 let openKey = null, lastFocus = null, order = [];
 const lv = k => levels[k] || 0;
@@ -1839,13 +1915,13 @@ const card = (f, v) => {
   const l = lv(v.key);
   const stats = f.p === 'm'
     ? '<span class="vl"><span class="vn">' + vlab(v) + '</span><span class="ch' + (f.pool === 'none' || f.pool === 'sweet' ? ' long' : '') + '">' + headline(f, v.code) + '</span></span><span class="cs">✦ ' + num(costOf(f, v)) + (f.starter && v.code === 'b' ? ' albo 100' : '') + '</span>'
-    : '<span class="vl"><span class="vn">' + vlab(v) + '</span>' + (f.back && v.code === 'b' ? '<span class="ch">' + backTxt(f) + '</span>' : '') + '</span>';
+    : '<span class="vl"><span class="vn">' + vlab(v) + '</span></span>';
   return '<div class="card" data-l="' + l + '"><button type="button" class="card-open" data-open="' + v.key + '" aria-label="' + esc(openLabel(f, v, l)) + '">' + (v.no ? '<span class="no" aria-hidden="true">#' + v.no + '</span>' : '') + tile(f, v) + stats + '</button>' + stBtn(f, v) + '</div>';
 };
 const haveOf = f => f.vars.filter(v => lv(v.key) >= 1).length;
 const setHtml = (f, vs) => {
   const solo = f.p === 'm' && f.vars.length === 1;
-  return '<section class="set" data-r="' + f.r + '" data-f="' + f.p + '_' + f.key + '"><div class="set-h"><h3>' + famTag(f) + esc(nm(f)) + '</h3><span class="rar">' + RAR[f.r] + '</span>' + (f.back ? '<span class="back-t">' + backTxt(f) + '</span>' : '') + '<span class="set-p" data-of="' + f.vars.map(v => v.key).join(' ') + '">' + haveOf(f) + ' z ' + f.vars.length + '</span></div>' +
+  return '<section class="set" data-r="' + f.r + '" data-f="' + f.p + '_' + f.key + '"><div class="set-h"><h3>' + famTag(f) + esc(nm(f)) + '</h3><span class="rar">' + RAR[f.r] + '</span>' + (f.win ? '<span class="back-t" data-w="' + (Date.now() < f.win.from ? 'soon' : Date.now() < f.win.to ? 'in' : 'out') + '">' + backTxt(f) + '</span>' : '') + '<span class="set-p" data-of="' + f.vars.map(v => v.key).join(' ') + '">' + haveOf(f) + ' z ' + f.vars.length + '</span></div>' +
     (f.ab ? '<p class="set-ab">' + esc(f.ab) + '</p>' : '') +
     '<div class="cards">' + vs.map(v => card(f, v)).join('') + (solo ? '<p class="solo">Istnieje tylko wersja bazowa. ' + esc(tx(f.solo)) + '</p>' : '') + '</div></section>';
 };
@@ -1868,7 +1944,7 @@ const tableHtml = items => {
     const c = f.p === 'm' ? costOf(f, v) : 0;
     return '<tr data-r="' + f.r + '" data-l="' + lv(v.key) + '"><th scope="row"><span class="who">' + stBtn(f, v) + tile(f, v) + '<button type="button" class="tname" data-open="' + v.key + '">' + noTag(v) + esc(full(f, v)) + '</button></span></th><td class="rc">' + RAR[f.r] + '</td>' +
       (f.p === 'm' ? oddsCells(f, v.code) + '<td class="num">✦ ' + num(c) + (f.starter && v.code === 'b' ? ' albo 100' : '') + '<small>opanowany ' + num(c / 2) + '</small></td>'
-                   : '<td class="nodata" colspan="4">' + (f.p === 'i' ? 'nowy sezon: szanse i koszt jeszcze nieznane' : f.back && v.code === 'b' ? backTxt(f) + ', szanse i koszt nieznane' : 'wycofany z gry') + '</td>') + '</tr>';
+                   : '<td class="nodata" colspan="4">' + (f.p === 'i' ? 'nowy sezon: szanse i koszt jeszcze nieznane' : f.win ? backTxt(f) + ', szanse i koszt nieznane' : 'wycofany z gry') + '</td>') + '</tr>';
   }).join('')).join('');
   return '<div class="tablewrap ' + (wrapMode.lt || '') + '"><table class="lt"><thead><tr><th scope="col">Duszek</th><th scope="col">Rzadkość</th><th scope="col">Skrzynia duszków</th><th scope="col">Skrzynia wariantu</th><th scope="col">Zwykłe skrzynie, udział</th><th scope="col">Koszt przywołania</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
 };
@@ -1974,6 +2050,63 @@ const renderCount = () => {
   const cur = SEASONS.find(s => s.id === ui.season);
   $('#count').textContent = (cur ? cur.short : 'Wszystkie sezony') + ': zebrane ' + owned + ' z ' + total;
 };
+/* Grupa powracających w albumie: tytuł, licznik do odejścia, późniejsze tury i ile wariantów brakuje. */
+const grpLive = g => Date.now() >= g.from;
+const grpTitle = g => 'Z ' + g.s.gen + (grpLive(g) ? ', w grze do ' + dayPL(g.to) : ', od ' + dayPL(g.from) + ' do ' + dayPL(g.to));
+const grpMiss = fams => { let m = 0, t = 0; fams.forEach(f => f.vars.forEach(v => { t++; if (lv(v.key) < 1) m++; })); return [m, t]; };
+const grpSub = g => {
+  const [m, t] = grpMiss(g.fams);
+  return (grpLive(g) ? 'Odchodzą ' + whenPL(g.to) + ', za ' + leftSpan(g.to) + '.' : 'Wracają ' + whenPL(g.from) + ', za ' + leftSpan(g.from) + '.') + laterTxt(g) +
+    (m ? ' Brakuje ' + m + ' z ' + t + ' ich wariantów.' : ' Wszystkie ich warianty są w tej kolekcji.');
+};
+/* Kalendarz. C8G: duszki Rozdziału 8 odchodzą razem z końcem sezonu. */
+const C8G = {id:'bg-i1', s:S_I1, from:C8_START, to:C8_END, wins:[], fams:CURF};
+const famChip = (f, miss) => {
+  const own = haveOf(f), v = f.vars.find(x => lv(x.key) < 1) || f.vars[0];
+  return '<button type="button" class="hit" data-open="' + v.key + '">' + tile(f, f.vars[0]) + '<span>' + esc(nm(f)) + ' <small>' + (miss ? 'brakuje ' + (f.vars.length - own) + ' z ' + f.vars.length : own + ' z ' + f.vars.length) + '</small></span></button>';
+};
+const famChips = (fams, miss) => '<div class="hits">' + fams.map(f => famChip(f, miss)).join('') + '</div>';
+const capF = t => t.charAt(0).toUpperCase() + t.slice(1);
+const PLW = new Intl.DateTimeFormat('pl-PL', {timeZone:'Europe/Warsaw', weekday:'long'});
+const renderCal = () => {
+  const n = Date.now(), live = [C8G].concat(BACKG).filter(g => n >= g.from && n < g.to), next = BACKG.filter(g => n < g.from).sort((a, b) => a.from - b.from)[0];
+  const soon = live.length ? Math.min(...live.map(g => g.to)) : 0, out = live.filter(g => g.to === soon);
+  let h = '';
+  if (out.length) {
+    const fams = out.flatMap(g => g.fams), [m, t] = grpMiss(fams), missF = fams.filter(f => haveOf(f) < f.vars.length), tgt = out.find(g => g !== C8G) || C8G;
+    h += '<h3>Odchodzą ' + dayPL(soon) + '</h3><p>' + esc('Duszki z ' + andList(out.map(g => g.s.gen))) + ' są w meczach jeszcze <b>' + leftSpan(soon) + '</b>, do ' + whenPL(soon) + '.' + out.map(laterTxt).join('') + '</p>' +
+      (m ? '<p>Brakuje <b>' + m + '</b> z ' + t + ' ich wariantów:</p>' + famChips(missF, true) + '<div class="pending-a"><button type="button" class="btn" data-calmiss="' + tgt.id + '">Pokaż brakujące w albumie</button></div>'
+        : '<p>Wszystkie ich warianty są w tej kolekcji.</p>');
+  }
+  if (next) h += '<p>' + (out.length ? 'Potem: ' : '') + capF(whenPL(next.from)) + ' wracają duszki z ' + next.s.gen + ': ' + esc(andList(next.wins[0].fams.map(nm))) + '.</p>';
+  $('#cal-next').innerHTML = h || (n >= C8_END ? '<p>Rozdział 8, sezon 1 się skończył.</p>' : '<p>Teraz w meczach nie ma duszków z poprzednich sezonów.</p>');
+  /* Oś czasu: wydarzenia z jednej chwili w jednym punkcie, najpierw odejścia (k 0 i mniej), potem start, powroty i zapowiedzi. */
+  const ev = [], add = (t, k, html) => ev.push({t, k, html});
+  add(C8_START, 1, '<p><b>Start Rozdziału 8.</b> 10 nowych duszków (#70–#79), każdy w wersji bazowej i Bezkresnej.</p>');
+  ROT.forEach(w => add(w.from, 2, '<p><b>Wracają z ' + w.fams[0].s.gen + ':</b></p>' + famChips(w.fams)));
+  DROPS.forEach(d => add(d.at, 3, d.wave ? '<p><b>Nowy wariant duszków.</b> Gra jeszcze nie pokazuje, jaki i dla których.</p>'
+    : '<p><b>' + d.n + ' ' + plural(d.n, 'nowy duszek', 'nowe duszki', 'nowych duszków') + ' Rozdziału 8.</b> Gra jeszcze nie pokazuje, ' + (d.n > 1 ? 'które' : 'który') + '.</p>'));
+  BACKG.forEach(g => add(g.to, 0, '<p><b>Odchodzą z ' + g.s.gen + ':</b></p>' + famChips(g.fams)));
+  add(C8_END, -1, '<p><b>Koniec sezonu.</b> Odchodzą też duszki Rozdziału 8.</p>');
+  ev.sort((a, b) => a.t - b.t || a.k - b.k);
+  const pts = [];
+  ev.forEach(e => { const d = pts[pts.length - 1]; if (d && d.t === e.t) d.ev.push(e); else pts.push({t:e.t, ev:[e]}); });
+  let mark = false;
+  const nowLi = '<li class="cal-now">Teraz</li>';
+  $('#cal').innerHTML = pts.map(d => {
+    const past = d.t <= n, pre = !past && !mark ? (mark = true, nowLi) : '';
+    return pre + '<li class="' + (d.ev.some(e => e.k <= 0) ? 'out' : 'in') + (past ? ' past' : '') + '"><time datetime="' + new Date(d.t).toISOString() + '">' + PLW.format(d.t) + ', ' + dayPL(d.t) + ', ' + hourPL(d.t) +
+      (past ? '' : '<small>za ' + leftSpan(d.t) + '</small>') + '</time>' + d.ev.map(e => e.html).join('') + '</li>';
+  }).join('') + (mark ? '' : nowLi);
+};
+const laterTxt = g => g.wins.filter(w => w.from > Date.now() && w.from > g.from).map(w => ' ' + esc(andList(w.fams.map(nm))) + (w.fams.length > 1 ? ' dołączą ' : ' dołączy ') + whenPL(w.from) + '.').join('');
+/* Opis archiwum sezonu z jego oknem w kalendarzu. */
+const vaultTxt = s => {
+  const g = BACKG.find(x => x.s === s), n = Date.now();
+  if (!g) return s.vault;
+  return s.vault + ' ' + (n < g.from ? 'Od ' + dayPL(g.from) + ' do ' + dayPL(g.to) + ' część z nich wraca do meczów: te mają w albumie daty.'
+    : n < g.to ? 'Część z nich jest znów w meczach, do ' + dayPL(g.to) + ': te mają w albumie daty.' : 'Część z nich wracała do meczów, od ' + dayPL(g.from) + ' do ' + dayPL(g.to) + '.');
+};
 const render = () => {
   /* Szukanie po nazwie albo po numerze z gry („5” albo „#5”). */
   const q = fold(ui.q), qn = /^#\s*(\d{1,3})$|^(\d{1,3})$/.exec(String(ui.q || '').trim()), qNo = qn ? Number(qn[1] || qn[2]) : 0;
@@ -1985,19 +2118,21 @@ const render = () => {
     return ui.view === 'table' ? tableHtml(items) : '<div class="album">' + items.map(([f, vs]) => setHtml(f, vs)).join('') + '</div>';
   };
   SEASONS.filter(s => ui.season === 'all' || s.id === ui.season).forEach(s => {
-    const items = pick(s.fams), back = s.back ? pick(s.back) : [];
+    /* Rozdział 8: pod nowymi duszkami te z poprzednich sezonów, które są albo będą w meczach, po grupie na każde okno kalendarza.
+       W widoku „Wszystkie” są tylko w swoich sezonach, żeby nie było ich dwa razy. */
+    const items = pick(s.fams), groups = s === S_I1 && ui.season === 'i1' ? BACKG.filter(g => Date.now() < g.to).map(g => [g, pick(g.fams)]).filter(x => x[1].length) : [];
     if (ui.season === 'all' || s.vault) html += '<h3 class="season-h">' + esc(s.name) + '</h3>';
-    if (s.vault) html += '<p class="vault">' + esc(s.vault) + '</p>';
-    if (!items.length && !back.length) html += '<p class="empty">Żaden duszek nie pasuje do filtrów.</p>';
+    if (s.vault) html += '<p class="vault">' + esc(vaultTxt(s)) + '</p>';
+    if (!items.length && !groups.length) html += '<p class="empty">Żaden duszek nie pasuje do filtrów.</p>';
     if (items.length) html += block(items);
-    /* Wracające duszki z sezonu 3: osobno pod nowymi, bo liczą się do kolekcji z sezonu 3. */
-    if (back.length) html += '<h3 class="season-h">Wracają z sezonu 3</h3><p class="vault back-v">Ich wersje bazowe znów wypadają w meczach. Epic nazywa je przywróconymi wariantami: kiedy masz taki założony, nieco szybciej zdobywasz PD duszków. Opanowany w poprzednim sezonie wraca w pełni ulepszony.</p>' + block(back);
+    if (groups.length) html += '<p class="fine back-i">Duszki z poprzednich sezonów są w meczach tylko przez kilka tygodni, za to ze wszystkimi wariantami ze swojego sezonu. Opanowany wraca opanowany, a każdy wariant poza bazowym zdobywa PD duszka o 10% szybciej. Cały plan jest w <a href="#kalendarz">kalendarzu</a>.</p>';
+    groups.forEach(([g, it]) => { html += '<h3 class="season-h back-h" id="' + g.id + '">' + esc(grpTitle(g)) + '</h3><p class="vault back-v">' + grpSub(g) + '</p>' + block(it); });
   });
   $('#list').innerHTML = html;
   for (const [id, val] of [['f-season', ui.season], ['f-status', ui.status], ['f-view', ui.view]])
     document.querySelectorAll('#' + id + ' button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === val));
   moreSync();
-  renderCount(); renderHero(); renderPlan(); renderMap(); renderGoldSprites(); renderMast(); renderSquadTable();
+  renderCount(); renderHero(); renderPlan(); renderMap(); renderGoldSprites(); renderMast(); renderSquadTable(); renderCal();
   if (openKey) renderModal();
 };
 /* Zmiana jednego statusu bez przebudowy listy, żeby karty nie mrugały. */
@@ -2010,7 +2145,10 @@ const patch = k => {
   document.querySelectorAll('.card-open[data-open="' + k + '"]').forEach(b => b.setAttribute('aria-label', openLabel(e.f, e.v, l)));
   /* Licznik rodziny: ta sama rodzina może być w albumie dwa razy (sezon 3 i wracające), za każdym razem z innymi wariantami. */
   document.querySelectorAll('.set-p[data-of~="' + k + '"]').forEach(sp => { const ks = sp.dataset.of.split(' '); sp.textContent = ks.filter(x => lv(x) >= 1).length + ' z ' + ks.length; });
-  renderCount(); renderHero(); renderPlan(); renderMap(); renderGoldSprites(); renderMast(); renderSquadTable();
+  /* Licznik brakujących pod nagłówkiem grupy powracających. */
+  const e8 = INDEX.get(k), g8 = e8 && e8.f.win && BACKG.find(g => g.fams.includes(e8.f)), gp = g8 && document.querySelector('#' + g8.id + ' + .back-v');
+  if (gp) gp.innerHTML = grpSub(g8);
+  renderCount(); renderHero(); renderPlan(); renderMap(); renderGoldSprites(); renderMast(); renderSquadTable(); renderCal();
   if (openKey) renderModal();
 };
 
@@ -2035,7 +2173,7 @@ const modalHtml = (f, v) => {
   const l = lv(v.key), isM = f.p === 'm', isI = f.p === 'i';
   let h = '<div class="m-grid"><div class="m-art">' + tile(f, v, 'stage') +
     '<div class="seg" role="group" aria-label="Status">' + [0, 1, 5].map(x => '<button type="button" data-set="' + x + '" aria-pressed="' + (l === x) + '"' + (editable() ? '' : ' disabled') + '>' + STATE[x] + '</button>').join('') + '</div>' +
-    ((isM || isI || f.back) && (l === 1 || l === 5) ? '<label class="lvl">' + (l === 5 ? 'Egzemplarz: poziom' : 'Poziom') + ' <select data-prog="' + v.key + '"' + (editable() ? '' : ' disabled') + '>' + (l === 5 ? [1, 2, 3, 4, 5] : [1, 2, 3, 4]).map(n => '<option value="' + n + '"' + ((prog[v.key] || l) === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select> z 5</label>' +
+    ((isM || isI || f.win) && (l === 1 || l === 5) ? '<label class="lvl">' + (l === 5 ? 'Egzemplarz: poziom' : 'Poziom') + ' <select data-prog="' + v.key + '"' + (editable() ? '' : ' disabled') + '>' + (l === 5 ? [1, 2, 3, 4, 5] : [1, 2, 3, 4]).map(n => '<option value="' + n + '"' + ((prog[v.key] || l) === n ? ' selected' : '') + '>' + n + '</option>').join('') + '</select> z 5</label>' +
       (l === 5 ? '<p class="lvl-n">Opanowanie zostaje na stałe, ale po śmierci albo wyjściu z meczu duszek wraca na 1. poziom. Na 5. poziomie można go oddać tylko z 5. poziomu.</p>' : '') : '') +
     (f.vars.length > 1 ? '<div class="m-vars">' + f.vars.map(o => '<button type="button" class="mv" data-open="' + o.key + '" data-l="' + lv(o.key) + '" aria-current="' + (o.key === v.key) + '" title="' + esc(full(f, o) + ': ' + STATE[lv(o.key)].toLowerCase()) + '">' + tile(f, o) + '<span>' + vlab(o) + '</span></button>').join('') + '</div>' : '') +
     '</div><div class="m-info"><p class="m-k" data-r="' + f.r + '">' + RAR[f.r] + (isI ? '' : ', ' + esc(f.s.name)) + '</p><h2 id="m-title">' + noTag(v) + esc(full(f, v)) + '</h2>';
@@ -2047,14 +2185,14 @@ const modalHtml = (f, v) => {
     '<h3>Uwagi</h3><ul class="notes">' + li(['Skrzynie, rzadkie skrzynie i skrzynie duszków wiki podaje na razie tylko dla Noxa. Lokalizator Duszków tworzy w pobliżu zakopaną skrzynię z losowym duszkiem.']
       .concat(v.code === 'i' ? ['Według opisu aktualizacji Bezkresne warianty duszków pojawiają się w meczu, do którego wchodzi Bezkres, czyli gracz, który wygrał poprzedni mecz. Mecz się wtedy zmienia: otwierają się zamknięte skrzynie i skarbce.'] : [], f.notes || [])) + '</ul>' +
     '<div class="links"><a href="' + wikiUrl(f) + '">Fortnite Wiki</a></div></div></div>';
-  if (f.back) return h + '<p class="m-ab">' + esc(f.ab) + '</p><p class="m-fx">' + (v.code === 'b'
-      ? (isBack(f) ? 'Wrócił do meczów ' : 'Wraca do meczów ') + f.backD + ' razem z Rozdziałem 8. Epic nazywa takie duszki przywróconymi wariantami: kiedy masz go założonego, nieco szybciej zdobywasz PD duszków. Opanowany w poprzednim sezonie wraca w pełni ulepszony.'
-      : 'Ten wariant jest nadal wycofany. Do meczów ' + (isBack(f) ? 'wróciła ' : 'wraca ') + f.backD + ' tylko wersja bazowa.') + '</p>' +
+  if (f.win && !isM) return h + '<p class="m-ab">' + esc(f.ab) + '</p><p class="m-fx">' + winTxt(f) + '</p>' + (v.code !== 'b' ? '<p class="m-fx">' + UNV + '</p>' : '') +
+    '<p class="m-fx">Szans na drop w tym sezonie nikt jeszcze nie opublikował.</p>' +
     '<div class="links"><a href="' + wikiUrl(f) + '">Fortnite Wiki</a></div></div></div>';
   if (!isM) return h + '<p class="m-ab">Ten duszek jest wycofany z gry i nie da się go już zdobyć w meczach.</p>' + (editable() ? '<p class="m-fx">Status możesz mimo to oznaczyć, jeśli masz go w kolekcji z tamtego sezonu.</p>' : '') + '</div></div>';
   const c = costOf(f, v), st = f.starter && v.code === 'b', mv = f.r === 'mythic' && v.code !== 'b';
-  h += '<p class="m-ab">' + esc(f.ab) + '</p>' + (FX[v.code] ? '<p class="m-fx">' + tx(FX[v.code]) + '</p>' : '') +
-    '<p class="m-fx">Wycofany od wersji 44.00: duszków z mini-sezonu nie da się już zdobyć w meczach. Szanse i koszty niżej są z tamtego sezonu.</p>' +
+  h += '<p class="m-ab">' + esc(f.ab) + '</p>' + (FX[v.code] ? '<p class="m-fx">' + (f.win ? 'W mini-sezonie: ' : '') + tx(FX[v.code]) + '</p>' : '') +
+    (f.win ? '<p class="m-fx">' + winTxt(f) + '</p>' + (v.code !== 'b' ? '<p class="m-fx">' + UNV + ' Efektu tego wariantu z mini-sezonu w nich nie ma.</p>' : '') + '<p class="m-fx">Szanse i koszty niżej są z mini-sezonu.</p>'
+      : '<p class="m-fx">Wycofany od wersji 44.00: duszków z mini-sezonu nie da się już zdobyć w meczach. Szanse i koszty niżej są z tamtego sezonu.</p>') +
     '<h3>Szansa na drop</h3><div class="boxes">' + chanceBoxes(f, v) + '</div>' +
     '<h3>Koszt przywołania</h3><div class="boxes">' +
       box('Pełna cena', '✦ ' + num(c), st ? 'albo 100: strona duszka na wiki podaje 1 250, tabela zbiorcza 100' : 'Pył duszków') +
@@ -2064,6 +2202,14 @@ const modalHtml = (f, v) => {
     '<div class="links"><a href="https://fortnite.gg/sprites/' + f.gg + '">Duszek na fortnite.gg</a><a href="https://fortnite.weirdgloop.org/w/' + f.w + '">Fortnite Wiki</a></div></div></div>';
   return h;
 };
+/* Okno duszka z poprzedniego sezonu: kiedy jest w meczach. UNV: premia przywróconego wariantu z plików gry 44.00. */
+const winTxt = f => {
+  const n = Date.now(), w = f.win;
+  return n < w.from ? 'Wraca do meczów ' + whenPL(w.from) + ' i zostaje do ' + whenPL(w.to) + ', ze wszystkimi wariantami ze swojego sezonu. Opanowany wraca opanowany.'
+    : n < w.to ? 'Jest w meczach do ' + whenPL(w.to) + ' (zostało ' + leftSpan(w.to) + '), ze wszystkimi wariantami ze swojego sezonu. Opanowany wrócił opanowany.'
+    : 'Był w meczach od ' + dayPL(w.from) + ' do ' + dayPL(w.to) + '. Teraz znów jest wycofany.';
+};
+const UNV = 'Jako przywrócony wariant zdobywa PD duszka o 10% szybciej (pliki gry 44.00).';
 const renderModal = () => { const e = INDEX.get(openKey); if (e) $('#m-body').innerHTML = modalHtml(e.f, e.v); };
 const setInert = on => document.querySelectorAll('body > .topbar, body > header, body > nav, body > main, body > footer, body > .toast').forEach(el => { el.inert = on; });
 const openModal = (key, from) => {
@@ -2680,16 +2826,19 @@ const renderMrew = () => {
 };
 const MX = {el:2, kn:2, as:1, co:10, bots:false, gw:true};
 try { const m = JSON.parse(localStorage.getItem(LS_MX) || '{}'); for (const k of Object.keys(MX)) if (m && typeof m[k] === typeof MX[k]) MX[k] = m[k]; } catch (e) {}
-const perMatch = goldVar => (MX.el * 200 * (goldVar ? 3 : 1) + MX.kn * 100 + MX.as * 75 + MX.co * 75) * (MX.bots ? 0.25 : 1) * (MX.gw && Date.now() < GOLD_END ? 2 : 1);
+/* PD duszka na mecz. mul: przywrócony wariant (każdy poza bazowym u duszków z poprzednich sezonów) zdobywa PD o 10% szybciej (pliki gry 44.00).
+   Złoty wariant z mini-sezonu dawał potrójne PD za eliminacje, ale w plikach 44.00 ma już tylko tę premię. */
+const xpMul = (f, v) => f.win && v.code !== 'b' ? 1.1 : 1;
+const perMatch = mul => (MX.el * 200 + MX.kn * 100 + MX.as * 75 + MX.co * 75) * (MX.bots ? 0.25 : 1) * (MX.gw && Date.now() < GOLD_END ? 2 : 1) * mul;
 const renderMast = () => {
   const gwOpen = Date.now() < GOLD_END;
   $('#mx-gw').disabled = !gwOpen; $('#mx-gw').checked = gwOpen && MX.gw; $('#mx-bots').checked = MX.bots;
   for (const [id, k] of [['mx-el', 'el'], ['mx-kn', 'kn'], ['mx-as', 'as'], ['mx-co', 'co']]) { const i = $('#' + id); if (document.activeElement !== i) i.value = MX[k]; }
-  const base = perMatch(false), gpm = perMatch(true);
-  const fams = TRF(), hasG = fams.some(f => f.vars.some(v => v.code === 'g'));
-  $('#mx-sum').innerHTML = 'Jeden mecz to około <b>' + num(Math.round(base)) + ' PD</b>' + (hasG && gpm !== base ? ', a ze złotym wariantem <b>' + num(Math.round(gpm)) + ' PD</b>' : '') + '.';
+  const base = perMatch(1), upm = perMatch(1.1);
+  const fams = TRF(), hasU = fams.some(f => f.win && f.vars.length > 1);
+  $('#mx-sum').innerHTML = 'Jeden mecz to około <b>' + num(Math.round(base)) + ' PD</b>' + (hasU && upm !== base ? ', a przywrócony wariant duszka z poprzedniego sezonu dostaje o 10% więcej, około <b>' + num(Math.round(upm)) + ' PD</b>' : '') + '.';
   const rows = [];
-  fams.forEach(f => f.vars.forEach(v => { if (lv(v.key) === 1) { const l = prog[v.key] || 1, left = xpLeft(l), pm = perMatch(v.code === 'g'); rows.push({f, v, l, left, m:pm > 0 ? Math.ceil(left / pm) : Infinity}); } }));
+  fams.forEach(f => f.vars.forEach(v => { if (lv(v.key) === 1) { const l = prog[v.key] || 1, left = xpLeft(l), pm = perMatch(xpMul(f, v)); rows.push({f, v, l, left, m:pm > 0 ? Math.ceil(left / pm) : Infinity}); } }));
   rows.sort((a, b) => a.m - b.m || a.left - b.left || a.f.i - b.f.i);
   const sel = r => '<select data-prog="' + r.v.key + '"' + (editable() ? '' : ' disabled') + ' aria-label="' + esc('Poziom: ' + full(r.f, r.v)) + '">' + [1, 2, 3, 4].map(n => '<option value="' + n + '"' + (n === r.l ? ' selected' : '') + '>' + n + '</option>').join('') + '</select>';
   $('#mast-list').innerHTML = rows.length ? rows.map(r => '<div class="mrow">' + tile(r.f, r.v) + '<div><b>' + noTag(r.v) + esc(full(r.f, r.v)) + '</b><small><label>Poziom ' + sel(r) + '</label><span>brakuje ' + num(r.left) + ' PD</span></small><div class="track"><i style="width:' + ((4250 - r.left) / 4250 * 100).toFixed(1) + '%"></i></div></div><b class="mm">' + (isFinite(r.m) ? r.m : '—') + '<small>' + (isFinite(r.m) ? plural(r.m, 'mecz', 'mecze', 'meczów') : 'ustaw grę') + '</small></b></div>').join('')
@@ -4030,6 +4179,9 @@ document.addEventListener('click', e => {
   if (zm) { zMode = zm.dataset.zmode; renderCalc(); return; }
   const op = t.closest('[data-open]');
   if (op) { openModal(op.dataset.open, op); return; }
+  /* Kalendarz: brakujące z odchodzącej grupy w albumie Rozdziału 8. */
+  const cm = t.closest('[data-calmiss]');
+  if (cm) { ui.season = 'i1'; ui.status = 'missing'; saveUi(); render(); goTo('album', document.getElementById(cm.dataset.calmiss) || $('#list')); return; }
   const seg = t.closest('.seg button[data-v]');
   if (seg) {
     const id = seg.parentNode.id;
@@ -4370,7 +4522,7 @@ const epicPlan = (mods, quests, matches) => {
      cpl: opanowane, którym zmienia się tylko on. */
   const add = [], mast = [], lvl = [], cpl = [], rem = [];
   got.forEach(({to, cp:cm, cur}, k) => {
-    const from = now(k), ms = k[0] === 'm' || k[0] === 'i', cpOn = ms || !!INDEX.get(k).f.back, cp = cur || cm;
+    const from = now(k), ms = k[0] === 'm' || k[0] === 'i', cpOn = ms || !!INDEX.get(k).f.win, cp = cur || cm;
     if (from === to) { if (cpOn && to === 5 && cp !== (prog[k] || 5)) cpl.push({k, from:prog[k] || 5, to:cp, only:true}); return; }
     if (!ms && to < from) return;
     (!from ? add : to === 5 ? mast : lvl).push({k, from, to, cp:cpOn ? cp : 0});
@@ -4618,16 +4770,32 @@ const epicCheck = async () => {
   if (EPIC.on) { renderWho(); renderStatsIn(); }
 };
 
+/* Nagłówek: najbliższe odejście duszków z poprzednich sezonów (z liczbą brakujących wariantów) i powrót w ciągu 2 tygodni. */
+const heroCal = () => {
+  const n = Date.now(), live = BACKG.filter(g => n >= g.from && n < g.to).sort((a, b) => a.to - b.to)[0];
+  const next = BACKG.flatMap(g => g.wins).filter(w => w.from > n).sort((a, b) => a.from - b.from)[0], ns = next && next.fams[0].s;
+  let t = '';
+  if (live) { const [m] = grpMiss(live.fams); t += ' ' + capF(dayPL(live.to)) + ' odchodzą duszki z ' + live.s.gen + (m ? ', brakuje <b>' + m + '</b> ' + plural(m, 'ich wariantu', 'ich wariantów', 'ich wariantów') : '') + '.'; }
+  if (next && next.from - n < 14 * 864e5) t += ' ' + capF(whenPL(next.from)) + ' wracają ' + (live && live.s === ns ? 'kolejne ' : '') + 'duszki z ' + ns.gen + '.';
+  return t + ' <a href="#kalendarz">Kalendarz duszków</a>';
+};
+/* Etap kalendarza: zmienia się, gdy ktoś wraca albo odchodzi. Wtedy album, kalendarz i reszta rysują się od nowa. Liczniki „za …” co tick. */
+let calSeen = '';
+const calSig = () => { const n = Date.now(); return ROT.map(w => (n >= w.from ? 1 : 0) + '' + (n >= w.to ? 1 : 0)).join('') + DROPS.map(d => n >= d.at ? 1 : 0).join('') + (n >= C8_END ? 1 : 0); };
+const liveLeft = () => document.querySelectorAll('.left[data-t]').forEach(el => { el.textContent = leftTxt(Number(el.dataset.t) - Date.now()); });
 const tick = () => {
   renderDay(); syncPhase(); tabsSync();
   const now = Date.now(), ms = END - now, el = $('#clock');
   $('#gw').hidden = now >= GOLD_END;
   const gwNow = now < GOLD_END;
   if (gwNow !== gwPhase) { gwPhase = gwNow; renderMast(); if (!gwNow && zMode === 'gw') { zMode = now >= DAY[3].t && now < DAY[3].end ? 'th' : 'n'; renderCalc(); } }
-  /* Po mini-sezonie: ile zostało do końca Rozdziału 8, sezonu 1 (wiki: 3 marca 2027), i kiedy wraca druga tura duszków z sezonu 3. */
+  /* Po mini-sezonie: ile zostało do końca Rozdziału 8, sezonu 1 (pliki gry: 4 marca 2027, 8:00) i co z kalendarza duszków jest najbliżej. */
   if (ms <= 0) {
-    const d = Math.max(1, Math.ceil((C8_END - now) / 864e5));
-    el.innerHTML = now >= C8_END ? 'Rozdział 8, sezon 1 skończył się 3 marca 2027.' : 'Sezon trwa do 3 marca 2027, zostało <b>' + d + ' ' + plural(d, 'dzień', 'dni', 'dni') + '</b>.' + (now < BACK.air[0] ? ' 12 grudnia wracają kolejne duszki z sezonu 3.' : '');
+    const d = Math.max(1, Math.ceil((C8_END - now) / 864e5)), cs = calSig();
+    if (cs !== calSeen) { if (calSeen) render(); calSeen = cs; }
+    const ht = now >= C8_END ? 'Rozdział 8, sezon 1 skończył się 4 marca 2027. <a href="#kalendarz">Kalendarz duszków</a>' : 'Sezon trwa do 4 marca 2027, zostało <b>' + d + ' ' + plural(d, 'dzień', 'dni', 'dni') + '</b>.' + heroCal();
+    if (el.dataset.h !== ht) { el.innerHTML = ht; el.dataset.h = ht; }
+    liveLeft();
     $('#plan').hidden = true; tabsSync(); return;
   }
   const m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24;
@@ -4717,7 +4885,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
 /* Zakładki: Kolekcja, Łowy, Drużyna, Statystyki, Info. Widok i podzakładka są w atrybutach data-tab i data-sub na <html> (pierwszy raz ustawia je skrypt w <head>),
    a CSS pokazuje tylko je. Adres #sekcja prowadzi do jej zakładki, więc stare linki (#album, #druzyna, #mapa) działają, a link do kolekcji (#k=, #u=) otwiera Kolekcję.
    Każda zmiana zakładki to nowy wpis w historii: Wstecz wraca do poprzedniej, a przeglądarka przywraca tam przewinięcie (po zdarzeniu popstate, więc na już pokazanym widoku). */
-const TABS = {kolekcja:['album', 'opanowanie'], lowy:['plan', 'mapa', 'zloto'], druzyna:['druzyna'], statystyki:['statystyki'], info:['jak', 'zrodla']};
+const TABS = {kolekcja:['album', 'kalendarz', 'opanowanie'], lowy:['plan', 'mapa', 'zloto'], druzyna:['druzyna'], statystyki:['statystyki'], info:['jak', 'zrodla']};
 const TAB_OF = Object.create(null);
 TAB_OF.podsumowanie = 'statystyki';
 Object.keys(TABS).forEach(t => { TAB_OF[t] = t; TABS[t].forEach(s => { TAB_OF[s] = t; }); });
