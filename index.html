@@ -9,7 +9,7 @@
 (function(){var h=location.hash.slice(1),T={kolekcja:['album','opanowanie'],lowy:['plan','mapa','zloto'],druzyna:['druzyna'],statystyki:['statystyki'],info:['jak','zrodla']},n=Date.now(),a=n>=Date.UTC(2026,11,5,20,0),off={plan:n>=Date.UTC(2026,11,5,18,20),mapa:a},t='kolekcja',s=h,k;for(k in T)if(k===h||T[k].indexOf(h)>=0)t=k;if(T[t].indexOf(s)<0||off[s])s=T[t].filter(function(x){return!off[x]})[0]||T[t][0];document.documentElement.setAttribute('data-tab',t);document.documentElement.setAttribute('data-sub',s)})();</script>
 <title>Duszkownik: album duszków z Fortnite</title>
 <meta name="description" content="Duszkownik: album duszków z Fortnite, Rozdział 8: Infinite. Twoja kolekcja z nowymi duszkami #70–#79 i ich Bezkresnymi wariantami, powroty z sezonu 3, kalkulator opanowania, wymiany w drużynie i archiwum mini-sezonu Treasure Hunters.">
-<meta name="theme-color" content="#0a0a1a">
+<meta name="theme-color" content="#0b0a22">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Duszkownik">
 <meta property="og:title" content="Duszkownik">
@@ -23,24 +23,26 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&amp;family=Barlow:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
 :root{
-  /* Motyw „nocny skarbiec”: menu gry na granatowo-fioletowej nocy. Pod napisami zakładek i przycisków leżą skośne płytki,
-     wybrane jest jasne, główne przyciski są złote jak skarb, a panele mają połysk na górnej krawędzi. Czcionki: Barlow Condensed
-     w nagłówkach, liczbach i przyciskach, Barlow w tekście. Własny wygląd strony, bez czcionek i grafik interfejsu gry.
+  /* Motyw „Bezkres” (Rozdział 8): menu gry na nocnym niebie z pastelową zorzą, a akcenty opalizują od różu przez lawendę do błękitu,
+     jak znak nieskończoności, który jest motywem sezonu. Pod napisami zakładek i przycisków leżą skośne płytki, wybrane jest jasne,
+     główne przyciski są opalizujące, a panele mają połysk na górnej krawędzi. Czcionki: Barlow Condensed w nagłówkach, liczbach
+     i przyciskach, Barlow w tekście. Własny wygląd strony, bez czcionek, logo i grafik gry.
      Koncepcja: klaser z kartami kolekcjonerskimi. Na karcie jest prawdziwa grafika duszka, a wykończenie karty to wariant
      (bazowy w kolorze rzadkości, Fortune rubin, Cursed opal, Gold folia). Zebrane karty świecą, brakujące to puste kieszenie klasera.
      Kolory rzadkości i wariantów znaczą to samo co wcześniej. */
   color-scheme:dark;
-  --crust:#0a0a1a; --mantle:#13132c; --base:#1b1c3c; --surface0:#282a56; --surface1:#3a3d75;
-  --overlay:#8c90c4; --subtext:#c3c5ec; --text:#f5f5ff;
+  --crust:#0b0a22; --mantle:#15133b; --base:#1e1b4a; --surface0:#2c2865; --surface1:#403a88;
+  --overlay:#9b97d2; --subtext:#cdc9f2; --text:#f7f5ff;
   --rare:#5ab3ff; --epic:#b98bff; --legendary:#ff9f5a; --mythic:#ffd35f;
   --fortune:#ff6b8a; --cursed:#5fe8cf; --gold:#ffcf5c; --other:#8ad6ff;
   /* Bezkresny wariant (Rozdział 8): opalizujący, od różu do błękitu. */
   --infinite:#ff86f0; --infinite2:#7ef3ff;
   --ok:#6fe3a0; --warn:#ffa05c;
-  --accent:#8b78ff; --accent2:#4fb7ff; --foil-a:#a06a22; --foil-b:#3b2508;
-  /* wybrane: jasna płytka i ciemny napis; główny przycisk: złoty z ciemniejszą krawędzią pod spodem */
-  --sel:#f5f5ff; --ink:#0c0d22;
-  --cta-a:#ffe27f; --cta-b:#ffb53c; --cta-edge:#a4631a;
+  --accent:#a08cff; --accent2:#5fd8ff; --accent3:#ff8ad8; --foil-a:#a06a22; --foil-b:#3b2508;
+  /* wybrane: jasna płytka i ciemny napis; główny przycisk: opalizujący (--iri) z fioletową krawędzią pod spodem */
+  --sel:#f7f5ff; --ink:#0d0b26;
+  --cta-a:#ffd3f3; --cta-b:#b9b4ff; --cta-c:#a3eeff; --cta-edge:#5844c4;
+  --iri:linear-gradient(100deg,var(--cta-a),var(--cta-b) 48%,var(--cta-c));
   --panel:linear-gradient(180deg,color-mix(in srgb,var(--text) 3.5%,var(--mantle)),var(--mantle) 70%);
   --display:"Barlow Condensed","Arial Narrow",sans-serif;
   --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -48,9 +50,14 @@
 *{box-sizing:border-box}
 html{background:var(--crust)}
 body{margin:0;color:var(--text);font:400 15.5px/1.5 var(--body);-webkit-font-smoothing:antialiased}
-/* Tło pod całą stroną: fioletowa i niebieska poświata oraz delikatne skośne linie, nieruchome przy przewijaniu. */
+/* Tło pod całą stroną: nocne niebo z różową, lawendową i błękitną zorzą oraz drobnymi gwiazdami, nieruchome przy przewijaniu. */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(60vmax 40vmax at 88% -6%,color-mix(in srgb,var(--accent) 17%,transparent),transparent 70%),radial-gradient(55vmax 38vmax at -8% 104%,color-mix(in srgb,var(--accent2) 10%,transparent),transparent 70%),repeating-linear-gradient(135deg,color-mix(in srgb,var(--text) 2.2%,transparent) 0 1px,transparent 1px 14px)}
+  background:radial-gradient(1.2px 1.2px at 12% 18%,color-mix(in srgb,var(--text) 55%,transparent),transparent 100%) 0 0/240px 240px,
+    radial-gradient(1px 1px at 68% 42%,color-mix(in srgb,var(--cta-c) 55%,transparent),transparent 100%) 0 0/310px 310px,
+    radial-gradient(1.4px 1.4px at 38% 76%,color-mix(in srgb,var(--cta-a) 50%,transparent),transparent 100%) 0 0/380px 380px,
+    radial-gradient(60vmax 40vmax at 88% -6%,color-mix(in srgb,var(--accent3) 13%,transparent),transparent 70%),
+    radial-gradient(50vmax 36vmax at 45% 8%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 70%),
+    radial-gradient(55vmax 38vmax at -8% 104%,color-mix(in srgb,var(--accent2) 11%,transparent),transparent 70%)}
 img{max-width:100%}
 a{color:var(--other);text-underline-offset:3px}
 a:hover{color:var(--text)}
@@ -60,16 +67,21 @@ button{font:inherit}
 
 /* nagłówek */
 .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--surface0);
-  background:radial-gradient(52% 110% at 80% 30%,color-mix(in srgb,var(--accent) 26%,transparent),transparent 70%),radial-gradient(45% 80% at 0% 100%,color-mix(in srgb,var(--accent2) 15%,transparent),transparent 70%),linear-gradient(180deg,var(--mantle),color-mix(in srgb,var(--mantle) 55%,var(--crust)))}
-/* Świecąca krawędź pod nagłówkiem. */
-.hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent 4%,var(--accent) 35%,var(--gold) 65%,transparent 96%);opacity:.75;pointer-events:none}
+  background:radial-gradient(40% 90% at 86% 12%,color-mix(in srgb,var(--accent3) 20%,transparent),transparent 70%),radial-gradient(52% 110% at 74% 46%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 70%),radial-gradient(45% 80% at 0% 100%,color-mix(in srgb,var(--accent2) 16%,transparent),transparent 70%),linear-gradient(180deg,var(--mantle),color-mix(in srgb,var(--mantle) 55%,var(--crust)))}
+/* Świecąca opalizująca krawędź pod nagłówkiem. */
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent 4%,var(--accent3) 30%,var(--accent) 50%,var(--accent2) 70%,transparent 96%);opacity:.8;pointer-events:none}
 .hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hero-in{position:relative;max-width:1240px;margin:0 auto;padding:40px 20px 34px;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:24px 36px;align-items:center}
 .hero-main{display:flex;flex-direction:column;gap:16px;min-width:0}
 .eyebrow{align-self:flex-start;margin:0 0 0 5px;padding:4px 12px;font:700 14px/1.2 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
-.eyebrow::before{background:linear-gradient(180deg,var(--cta-a),var(--cta-b))}
+.eyebrow::before{background:var(--iri)}
 h1{font:italic 800 clamp(54px,7.6vw,98px)/.86 var(--display);text-transform:uppercase;margin:0;padding-top:.04em;color:var(--text);letter-spacing:.005em;
   text-shadow:0 .04em 0 color-mix(in srgb,var(--accent) 75%,var(--crust)),0 .08em 0 color-mix(in srgb,var(--accent) 38%,var(--crust)),0 .18em .4em rgba(0,0,0,.45);text-wrap:balance}
+/* Opalizujący napis: gradient wycięty w kształt liter, a głębia i poświata z filtra (text-shadow malowałby się na gradiencie). */
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  h1{background:linear-gradient(100deg,#fff 0%,var(--cta-a) 22%,var(--cta-b) 52%,var(--cta-c) 80%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;
+    filter:drop-shadow(0 .035em 0 color-mix(in srgb,var(--accent) 70%,var(--crust))) drop-shadow(0 .035em 0 color-mix(in srgb,var(--accent) 35%,var(--crust))) drop-shadow(0 0 .22em color-mix(in srgb,var(--accent) 55%,transparent))}
+}
 .score{display:flex;flex-wrap:wrap;gap:6px 30px;align-items:flex-end}
 .score p{margin:0;display:flex;align-items:baseline;gap:10px;font-size:16px;font-weight:600;color:var(--subtext)}
 .score b{font:800 clamp(54px,6.2vw,74px)/.8 var(--display);position:relative;top:.03em}
@@ -97,8 +109,8 @@ h1{font:italic 800 clamp(54px,7.6vw,98px)/.86 var(--display);text-transform:uppe
 .pip[data-fin="infinite"][data-l="1"],.pip[data-fin="infinite"][data-l="5"]{background:linear-gradient(150deg,var(--infinite2),var(--infinite))}
 .when{display:flex;flex-wrap:wrap;gap:8px}
 .when p{margin:0;padding:8px 14px;border-radius:8px;font-size:14px;max-width:62ch}
-.clock{background:color-mix(in srgb,var(--warn) 9%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--warn) 34%,transparent)}
-.clock b{color:var(--warn);font-weight:700}
+.clock{background:color-mix(in srgb,var(--accent) 10%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 38%,transparent)}
+.clock b{color:var(--cta-c);font-weight:700}
 .gw{color:var(--mythic);background:color-mix(in srgb,var(--mythic) 9%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mythic) 34%,transparent)}
 
 /* gablota */
@@ -116,8 +128,8 @@ h1{font:italic 800 clamp(54px,7.6vw,98px)/.86 var(--display);text-transform:uppe
 
 .wrap{max-width:1240px;margin:0 auto;padding:34px 20px 60px;display:flex;flex-direction:column;gap:50px}
 h2{font:italic 800 clamp(32px,4vw,46px)/1 var(--display);text-transform:uppercase;margin:0 0 8px;letter-spacing:.01em;text-wrap:balance}
-/* Nagłówek sekcji ze skośnym złotym znacznikiem z przodu. */
-section > h2::before{content:"";display:inline-block;width:.2em;height:.74em;margin-right:.3em;border-radius:2px;vertical-align:-.03em;transform:skewX(-14deg);background:linear-gradient(180deg,var(--cta-a),var(--cta-b));box-shadow:0 0 14px -2px color-mix(in srgb,var(--cta-b) 75%,transparent)}
+/* Nagłówek sekcji ze skośnym opalizującym znacznikiem z przodu. */
+section > h2::before{content:"";display:inline-block;width:.2em;height:.74em;margin-right:.3em;border-radius:2px;vertical-align:-.03em;transform:skewX(-14deg);background:linear-gradient(180deg,var(--cta-a),var(--cta-b) 55%,var(--cta-c));box-shadow:0 0 14px -2px color-mix(in srgb,var(--accent) 80%,transparent)}
 .lede{margin:0 0 18px;color:var(--subtext);max-width:70ch}
 .fine{margin:14px 0 0;font-size:13px;color:var(--overlay);max-width:96ch}
 
@@ -188,8 +200,8 @@ section > .help,#st-more > .help{margin:14px 0 0}
 .under .pending p{flex:1 1 340px;max-width:none}
 .pending-a{display:flex;flex-wrap:wrap;gap:8px}
 .btn{display:inline-flex;align-items:center;justify-content:center;border:0;padding:8px 17px;background:none;color:var(--ink);font:700 15px/1.15 var(--display);letter-spacing:.05em;text-transform:uppercase;cursor:pointer;text-decoration:none}
-/* Główny przycisk: złota płytka z ciemniejszą krawędzią pod spodem, wciskana przy kliknięciu. */
-.btn::before{background:linear-gradient(180deg,var(--cta-a),var(--cta-b));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 3px 0 var(--cta-edge),0 8px 18px -8px color-mix(in srgb,var(--cta-b) 75%,transparent)}
+/* Główny przycisk: opalizująca płytka z fioletową krawędzią pod spodem, wciskana przy kliknięciu. */
+.btn::before{background:var(--iri);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 3px 0 var(--cta-edge),0 8px 20px -8px color-mix(in srgb,var(--accent) 85%,transparent)}
 .btn:hover{color:var(--ink)}
 .btn:hover::before{filter:brightness(1.08) saturate(1.1)}
 .btn:active::before{transform:skewX(-12deg) translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 0 var(--cta-edge)}
@@ -4175,25 +4187,40 @@ const makeCard = async ms => {
   const g = c.getContext('2d'), col = n => cssVar(n) || '#ffffff';
   try { await Promise.all(['italic 800 92px "Barlow Condensed"', '800 80px "Barlow Condensed"', '700 20px Barlow', '600 24px Barlow'].map(f => document.fonts.load(f))); } catch (e) {}
   g.fillStyle = col('crust'); g.fillRect(0, 0, W, H);
-  let gr = g.createRadialGradient(W * .78, H * .45, 10, W * .78, H * .45, 560); gr.addColorStop(0, tint('accent', .2)); gr.addColorStop(1, tint('accent', 0)); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  gr = g.createRadialGradient(0, H, 10, 0, H, 560); gr.addColorStop(0, tint('accent2', .13)); gr.addColorStop(1, tint('accent2', 0)); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  g.lineWidth = 1;
-  for (let i = 0; i < 16; i++) { const y0 = H * (i + .5) / 16; g.beginPath(); for (let x = 0; x <= W; x += 10) { const y = y0 + Math.sin(x * .008 + i * .9) * 8 + Math.sin(x * .021 + i * 2.1) * 3; if (x) g.lineTo(x, y); else g.moveTo(x, y); } g.strokeStyle = tint('accent2', .05 + .02 * (i % 3)); g.stroke(); }
+  /* Tło: karta mini-sezonu zostaje przy dawnych warstwicach, karta Rozdziału 8 dostaje zorzę, iskry i znak nieskończoności jak nagłówek. */
+  const glow = (x, y, r, name, a) => { const gr = g.createRadialGradient(x, y, 10, x, y, r); gr.addColorStop(0, tint(name, a)); gr.addColorStop(1, tint(name, 0)); g.fillStyle = gr; g.fillRect(0, 0, W, H); };
+  if (ms) {
+    glow(W * .78, H * .45, 560, 'accent', .2); glow(0, H, 560, 'accent2', .13);
+    g.lineWidth = 1;
+    for (let i = 0; i < 16; i++) { const y0 = H * (i + .5) / 16; g.beginPath(); for (let x = 0; x <= W; x += 10) { const y = y0 + Math.sin(x * .008 + i * .9) * 8 + Math.sin(x * .021 + i * 2.1) * 3; if (x) g.lineTo(x, y); else g.moveTo(x, y); } g.strokeStyle = tint('accent2', .05 + .02 * (i % 3)); g.stroke(); }
+  } else {
+    glow(W * .8, H * .42, 520, 'accent', .24); glow(W * .58, 0, 420, 'accent3', .14); glow(0, H, 560, 'accent2', .14);
+    for (let i = 0; i < 4; i++) {
+      const y0 = H * (.78 + i * .06);
+      g.beginPath(); g.moveTo(0, H);
+      for (let x = 0; x <= W; x += 10) g.lineTo(x, y0 + Math.sin(x * .006 + i * 1.7) * 14 + Math.sin(x * .017 + i * .6) * 5);
+      g.lineTo(W, H); g.closePath(); g.fillStyle = tint(['accent3', 'accent', 'accent2'][i % 3], .05 + .01 * i); g.fill();
+    }
+    drawSparks(g, W, H, .8);
+    drawInfinity(g, W * .775, H * .5, 250, .85);
+  }
   let own = 0, mast = 0, gv = 0, gvAll = 0, all = 0;
   /* gv: złote warianty mini-sezonu albo Bezkresne z Rozdziału 8. */
   const sp = ms ? 'g' : 'i';
   fams.forEach(f => f.vars.forEach(v => { const l = lv(v.key); all++; if (v.code === sp) gvAll++; if (l >= 1) { own++; if (v.code === sp) gv++; } if (l >= 5) mast++; }));
   const gi = GOLD_ITEMS.filter(x => gold[x.k]).length, X = 64;
   g.textBaseline = 'alphabetic';
-  g.fillStyle = col('mythic'); g.font = '700 20px Barlow, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '2px';
+  g.fillStyle = col(ms ? 'mythic' : 'cta-a'); g.font = '700 20px Barlow, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '2px';
   g.fillText(ms ? 'FORTNITE · TREASURE HUNTERS' : 'FORTNITE · ROZDZIAŁ 8', X, 82); if ('letterSpacing' in g) g.letterSpacing = '0px';
   const title = (txt, size, y, color) => {
     let s = size; g.font = 'italic 800 ' + s + 'px "Barlow Condensed", "Arial Narrow", sans-serif';
     while (g.measureText(txt).width > 600 && s > 30) { s -= 4; g.font = 'italic 800 ' + s + 'px "Barlow Condensed", "Arial Narrow", sans-serif'; }
-    g.fillStyle = mixHex(col('accent'), col('crust'), .35); g.fillText(txt, X, y + s * .05);
-    g.fillStyle = color; g.fillText(txt, X, y);
+    g.fillStyle = mixHex(col(ms ? 'accent' : 'cta-edge'), col('crust'), .35); g.fillText(txt, X, y + s * .05);
+    g.fillStyle = typeof color === 'function' ? color(g.measureText(txt).width, s) : color; g.fillText(txt, X, y);
   };
-  title('DUSZKI', 104, 178, col('mythic'));
+  /* Napis DUSZKI na karcie Rozdziału 8 ma ten sam opalizujący gradient co nagłówek strony. */
+  const iri = (w, s) => { const gr = g.createLinearGradient(X, 178 - s, X + w, 178); gr.addColorStop(0, col('cta-a')); gr.addColorStop(.48, col('cta-b')); gr.addColorStop(1, col('cta-c')); return gr; };
+  title('DUSZKI', 104, 178, ms ? col('mythic') : iri);
   title(viewName().toUpperCase(), 64, 250, col('text'));
   const big = (n, color, x, y) => { g.font = '800 84px "Barlow Condensed", "Arial Narrow", sans-serif'; g.fillStyle = color; g.fillText(String(n), x, y); return x + g.measureText(String(n)).width; };
   const small = (txt, x, y, color) => { g.font = '600 24px Barlow, sans-serif'; g.fillStyle = color || col('subtext'); g.fillText(txt, x, y); return x + g.measureText(txt).width; };
@@ -4218,7 +4245,7 @@ const makeCard = async ms => {
   const ch = ms ? chestsOf(statsOf(curState())) : 0;
   small('Duszkownik · fortnite.pierdolnik.xyz' + (ch ? ' · ' + num(ch) + ' ' + plural(ch, 'otwarta skrzynia', 'otwarte skrzynie', 'otwartych skrzyń') : ''), X, H - 44, col('overlay'));
   const cx = W * .775, cy = H * .56;
-  g.beginPath(); g.ellipse(cx, cy + 105, 230, 62, 0, 0, Math.PI * 2); g.fillStyle = tint('accent', .06); g.fill(); g.strokeStyle = tint('other', .12); g.lineWidth = 1.5; g.stroke();
+  g.beginPath(); g.ellipse(cx, cy + 105, 230, 62, 0, 0, Math.PI * 2); g.fillStyle = tint('accent', ms ? .06 : .1); g.fill(); g.strokeStyle = ms ? tint('other', .12) : tint('cta-c', .22); g.lineWidth = 1.5; g.stroke();
   const best = bestOwned(fams), imgs = await Promise.all(best.map(b => loadImg('img/' + b.v.key + '.webp')));
   const slots = [[-190, 150], [-105, 190], [0, 250], [105, 190], [190, 150]], order = [3, 1, 0, 2, 4];
   g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 26; g.shadowOffsetY = 16;
@@ -4585,43 +4612,61 @@ const tick = () => {
   el.innerHTML = 'Do przedpokazu finału zostało <b>' + left + '</b> (5 grudnia, 19:20). Według Game Rant tego dnia duszki tego sezonu znikają.';
 };
 
-/* Tło nagłówka: mapa skarbów na canvasie. Warstwice wody, wyspa pod gablotą i kropkowany szlak do krzyżyka. */
+/* Tło nagłówka na canvasie: pastelowe morze chmur u dołu, iskry i znak nieskończoności za gablotą. */
 const tint = (name, a) => {
   const h = getComputedStyle(document.documentElement).getPropertyValue('--' + name).trim().replace('#', ''), v = parseInt(h, 16);
   return 'rgba(' + (v >> 16 & 255) + ',' + (v >> 8 & 255) + ',' + (v & 255) + ',' + a + ')';
 };
 let heroOld = false;
+/* Znak nieskończoności (lemniskata Bernoulliego) z kilku cienkich pętli, w opalizującym gradiencie od różu przez lawendę do błękitu,
+   z rozbłyskiem w środku. Rysuje go nagłówek strony (za gablotą) i karta do udostępnienia z Rozdziału 8. */
+const drawInfinity = (g, cx, cy, A, alpha) => {
+  const gr = g.createLinearGradient(cx - A, cy, cx + A, cy);
+  gr.addColorStop(0, tint('accent3', 1)); gr.addColorStop(.36, tint('accent', 1)); gr.addColorStop(.66, tint('accent2', 1)); gr.addColorStop(1, tint('accent3', 1));
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = gr;
+  for (let k = 0; k < 7; k++) {
+    const a = A * (1 - k * .04), tilt = (k - 3) * .02, ca = Math.cos(tilt), sa = Math.sin(tilt);
+    g.beginPath();
+    for (let i = 0; i <= 360; i++) {
+      const t = i / 360 * Math.PI * 2, s = Math.sin(t), c = Math.cos(t), d = 1 + s * s, x = a * c / d, y = a * s * c / d * 1.2;
+      const X = cx + x * ca - y * sa, Y = cy + x * sa + y * ca;
+      if (i) g.lineTo(X, Y); else g.moveTo(X, Y);
+    }
+    g.globalAlpha = alpha * (k === 0 ? .9 : .22 + .06 * (k % 3)); g.lineWidth = k === 0 ? 2.4 : 1.1;
+    g.shadowColor = tint('accent', .9); g.shadowBlur = k === 0 ? 16 : 0;
+    g.stroke();
+  }
+  g.shadowBlur = 0; g.globalAlpha = alpha;
+  const sp = g.createRadialGradient(cx, cy, 0, cx, cy, A * .28); sp.addColorStop(0, 'rgba(255,255,255,.5)'); sp.addColorStop(.35, tint('cta-a', .22)); sp.addColorStop(1, tint('cta-a', 0));
+  g.fillStyle = sp; g.fillRect(cx - A * .3, cy - A * .3, A * .6, A * .6);
+  g.restore();
+};
+/* Iskry: małe czteroramienne gwiazdki w stałych miejscach (względem szerokości i wysokości), żeby po zmianie rozmiaru nie skakały. */
+const SPARKS = [[.06, .2, 1], [.18, .82, .7], [.33, .12, .8], [.47, .9, .6], [.58, .16, 1.1], [.72, .86, .8], [.83, .1, .9], [.94, .58, 1.2], [.88, .34, .6], [.4, .52, .5]];
+const drawSparks = (g, W, H, alpha) => {
+  SPARKS.forEach(([fx, fy, s], i) => {
+    const x = fx * W, y = fy * H, r = 7 * s, col = tint(i % 3 === 0 ? 'cta-a' : i % 3 === 1 ? 'cta-c' : 'text', alpha * (.45 + .25 * s));
+    g.beginPath(); g.moveTo(x, y - r); g.quadraticCurveTo(x, y, x + r * .55, y); g.quadraticCurveTo(x, y, x, y + r); g.quadraticCurveTo(x, y, x - r * .55, y); g.quadraticCurveTo(x, y, x, y - r);
+    g.fillStyle = col; g.fill();
+  });
+};
 const drawHero = () => {
   const cv = $('#hero-cv'), box = cv.parentNode.getBoundingClientRect(), sh = $('#shelf').getBoundingClientRect();
   heroOld = !box.width; if (heroOld) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.max(320, box.width), H = Math.max(200, box.height);
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-  g.lineWidth = 1;
-  const rows = Math.max(10, Math.round(H / 34));
-  for (let i = 0; i < rows; i++) {
-    const y0 = H * (i + .5) / rows;
-    g.beginPath();
-    for (let x = 0; x <= W; x += 8) { const y = y0 + Math.sin(x * .008 + i * .9) * 9 + Math.sin(x * .021 + i * 2.1) * 4; if (x) g.lineTo(x, y); else g.moveTo(x, y); }
-    g.strokeStyle = tint('accent2', .045 + .03 * (i % 3)); g.stroke();
+  /* Morze chmur u dołu nagłówka: kilka miękkich, pastelowych fal. */
+  for (let i = 0; i < 6; i++) {
+    const y0 = H * (.62 + i * .07);
+    g.beginPath(); g.moveTo(0, H);
+    for (let x = 0; x <= W; x += 10) g.lineTo(x, y0 + Math.sin(x * .0055 + i * 1.7) * 16 + Math.sin(x * .016 + i * .6) * 6);
+    g.lineTo(W, H); g.closePath();
+    g.fillStyle = tint(['accent3', 'accent', 'accent2'][i % 3], .035 + .008 * i); g.fill();
   }
-  const cx = sh.left - box.left + sh.width / 2, cy = sh.top - box.top + sh.height * .58, R = Math.min(sh.width * .36, 190);
-  for (let k = 5; k >= 1; k--) {
-    g.beginPath();
-    for (let a = 0; a <= Math.PI * 2 + .05; a += .05) {
-      const r = R * (k / 5) * (1 + .16 * Math.sin(a * 3 + 1.3) + .09 * Math.sin(a * 5 + .4) + .05 * Math.sin(a * 9 + 2));
-      const x = cx + Math.cos(a) * r * 1.45, y = cy + Math.sin(a) * r * .8;
-      if (a) g.lineTo(x, y); else g.moveTo(x, y);
-    }
-    g.closePath(); g.fillStyle = tint('accent', .04); g.fill();
-    g.strokeStyle = tint('other', .08 + .03 * (5 - k)); g.stroke();
-  }
-  if (W < 860) return;
-  const tx = cx - R * 1.52, ty = cy + R * .55;
-  g.setLineDash([2, 10]); g.lineCap = 'round'; g.lineWidth = 2.5; g.strokeStyle = tint('fortune', .65);
-  g.beginPath(); g.moveTo(tx - W * .1, H + 6); g.bezierCurveTo(tx - W * .09, H * .62, tx - W * .03, H * .96, tx - 6, ty + 8); g.stroke();
-  g.setLineDash([]); g.lineWidth = 4.5; g.strokeStyle = tint('fortune', .9);
-  g.beginPath(); g.moveTo(tx - 9, ty - 9); g.lineTo(tx + 9, ty + 9); g.moveTo(tx + 9, ty - 9); g.lineTo(tx - 9, ty + 9); g.stroke();
+  drawSparks(g, W, H, 1);
+  const cx = sh.left - box.left + sh.width / 2, cy = sh.top - box.top + sh.height * .5, A = Math.min(sh.width * .66, 360);
+  drawInfinity(g, cx, cy, A, W < 860 ? .7 : 1);
 };
 let rz = 0;
 window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawHero, 120); });
