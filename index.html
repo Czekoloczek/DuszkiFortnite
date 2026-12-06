@@ -4184,9 +4184,9 @@ document.addEventListener('click', e => {
   if (zm) { zMode = zm.dataset.zmode; renderCalc(); return; }
   const op = t.closest('[data-open]');
   if (op) { openModal(op.dataset.open, op); return; }
-  /* Kalendarz: brakujące z odchodzącej grupy w albumie Rozdziału 8. */
+  /* Kalendarz: brakujące z odchodzącej grupy w albumie Rozdziału 8. Wariant i wyszukiwanie wracają do wszystkich, żeby nie ukryły tej grupy. */
   const cm = t.closest('[data-calmiss]');
-  if (cm) { ui.season = 'i1'; ui.status = 'missing'; saveUi(); render(); goTo('album', document.getElementById(cm.dataset.calmiss) || $('#list')); return; }
+  if (cm) { ui.season = 'i1'; ui.status = 'missing'; ui.variant = 'all'; ui.q = ''; $('#f-variant').value = 'all'; $('#f-q').value = ''; saveUi(); render(); goTo('album', document.getElementById(cm.dataset.calmiss) || $('#list')); return; }
   const seg = t.closest('.seg button[data-v]');
   if (seg) {
     const id = seg.parentNode.id;
