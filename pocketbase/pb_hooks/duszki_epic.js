@@ -152,8 +152,9 @@ function wanted(list) {
 /* Moduły z duszkami: MODULES i te od strony (nowy sezon duszków to nowy moduł, a strona zna jego id wcześniej niż ten plik).
  * Najpierw jedno zapytanie o wszystkie. Gdy Epic je odrzuci, serwer pyta o każdy moduł osobno, żeby jeden moduł, którego magpie
  * nie przyjmie (np. nowy albo o złym id), nie zabrał pozostałych: tego jednego wtedy nie ma, a krótki opis trafia do diag.
- * Błąd całości tylko wtedy, gdy nie uda się żaden moduł z MODULES. Przy ograniczeniu liczby zapytań (throttled) albo awarii Epic
- * serwer nie pyta drugi raz. ok: moduły, które serwer odczytał. */
+ * Błąd całości tylko wtedy, gdy nie uda się żaden moduł z MODULES. Przy ograniczeniu liczby zapytań (throttled), awarii Epic albo
+ * braku połączenia serwer nie pyta drugi raz, a gdy zdarzy się to przy pytaniu o moduły osobno, przerywa i oddaje ten błąd zamiast
+ * części kolekcji. ok: moduły, na które Epic odpowiedział (pusty moduł też, choć nie ma go w mods). */
 function readModules(eos, accountId, extra, diag) {
   const all = MODULES.concat(extra);
   try { return {mods: pack(inventory(eos, accountId, all, "lista duszków"), all), ok: all}; }
@@ -163,7 +164,10 @@ function readModules(eos, accountId, extra, diag) {
     const mods = {}, ok = [];
     all.forEach(m => {
       try { Object.assign(mods, pack(inventory(eos, accountId, [m], "moduł " + m.slice(0, 8)), [m])); ok.push(m); }
-      catch (e2) { diag.push(String((e2 && e2.detail) || "moduł " + m.slice(0, 8) + ": błąd")); }
+      catch (e2) {
+        if (!(e2 instanceof Fail) || e2.error !== "epic") throw e2;
+        diag.push(String(e2.detail || "moduł " + m.slice(0, 8) + ": błąd"));
+      }
     });
     if (!ok.some(m => MODULES.indexOf(m) >= 0)) throw err;
     return {mods: mods, ok: ok};
