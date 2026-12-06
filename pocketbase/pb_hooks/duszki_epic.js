@@ -133,6 +133,7 @@ function inventory(eos, accountId, all) {
 }
 
 /* Moduły spoza MODULES: drugie zapytanie, bez filtra. Które z nich mają duszki nowego sezonu, rozpoznaje strona po nazwach duszków.
+ * Tylko na prośbę strony (extra w zapytaniu poll): starsza strona nie umie ich odczytać, więc dla niej to zapytanie nie idzie.
  * Ponad limit EXTRA_MAX pierwszeństwo mają moduły z metadanymi duszków (PD, opanowanie), potem te z większą liczbą wpisów.
  * Błąd tu nie przerywa pobierania: wtedy wraca pusto, a krótki opis trafia do diag. */
 function extraModules(eos, accountId, diag) {
@@ -410,7 +411,7 @@ function poll(e) {
     pc = exchangeTo(sw, PC);
     const eos = eosToken(pc);
     const acc = sw.account_id || pc.account_id, mods = pack(inventory(eos, acc)), diag = [];
-    Object.assign(mods, extraModules(eos, acc, diag));
+    if (body.extra) Object.assign(mods, extraModules(eos, acc, diag));
     const q = chestQuests(pc, acc, diag), m = matches(pc, acc, diag);
     const out = {state: "done", name: String(sw.displayName || pc.displayName || "").slice(0, 64), mods: mods,
       quests: q ? q.list : null, qx: q ? q.other : null, matches: m, mend: SEASON_END, diag: diag.map(d => String(d).slice(0, 200))};

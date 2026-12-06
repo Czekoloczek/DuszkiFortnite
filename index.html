@@ -6,7 +6,7 @@
 <script>/* Język przed pierwszym rysowaniem strony, żeby nie mignęła druga wersja. Domyślnie język przeglądarki. */(function(){var l;try{l=localStorage.getItem('duszki-jezyk')}catch(e){}document.documentElement.setAttribute('data-lang',l==='pl'||l==='en'?l:/^pl\b/i.test(navigator.language||'')?'pl':'en')})();</script>
 <script>/* Zakładka też przed pierwszym rysowaniem: adres #sekcja wybiera widok (data-tab) i podzakładkę (data-sub), a CSS pokazuje tylko je.
    Ta sama mapa zakładek jest w skrypcie strony (TABS), a godziny to END i AFTER: plan znika o 19:20, a mapa po finale. Opanowanie po finale liczy duszki z Rozdziału 8. */
-(function(){var h=location.hash.slice(1),T={kolekcja:['album','opanowanie'],lowy:['plan','mapa','zloto'],druzyna:['druzyna'],statystyki:['statystyki'],info:['jak','zrodla']},n=Date.now(),a=n>=Date.UTC(2026,11,5,20,0),off={plan:n>=Date.UTC(2026,11,5,18,20),mapa:a},t='kolekcja',s=h,k;for(k in T)if(k===h||T[k].indexOf(h)>=0)t=k;if(T[t].indexOf(s)<0||off[s])s=T[t].filter(function(x){return!off[x]})[0]||T[t][0];document.documentElement.setAttribute('data-tab',t);document.documentElement.setAttribute('data-sub',s)})();</script>
+(function(){var h=location.hash.slice(1),T={kolekcja:['album','opanowanie'],lowy:['plan','mapa','zloto'],druzyna:['druzyna'],statystyki:['statystyki'],info:['jak','zrodla']},n=Date.now(),a=n>=Date.UTC(2026,11,5,20,0),off={plan:n>=Date.UTC(2026,11,5,18,20),mapa:a},t='kolekcja',s=h,k;for(k in T)if(k===h||T[k].indexOf(h)>=0)t=k;if(h==='podsumowanie')t='statystyki';if(T[t].indexOf(s)<0||off[s])s=T[t].filter(function(x){return!off[x]})[0]||T[t][0];document.documentElement.setAttribute('data-tab',t);document.documentElement.setAttribute('data-sub',s)})();</script>
 <title>Duszkownik: album duszków z Fortnite</title>
 <meta name="description" content="Duszkownik: album duszków z Fortnite, Rozdział 8: Infinite. Twoja kolekcja z nowymi duszkami #70–#79 i ich Bezkresnymi wariantami, powroty z sezonu 3, kalkulator opanowania, wymiany w drużynie i archiwum mini-sezonu Treasure Hunters.">
 <meta name="theme-color" content="#0a0a1a">
@@ -4302,8 +4302,9 @@ const epicIds = md => new Set(Object.keys(md.n || {}).concat(Object.keys(md.m ||
 const epicNew = md => [...epicIds(md)].some(rid => !!epicKey(S_I1, rid));
 const epicSeason = (id, md) => EPIC_MODS[id] || (md && typeof md === 'object' && epicNew(md) ? S_I1 : null);
 /* Różnice między kontem Epic a pokazaną kolekcją; to: 1–4 poziom posiadanego, 5 opanowany, 0 brak. Mini-sezon i Rozdział 8
-   synchronizują się w obie strony, także poziom egzemplarza. Duszki z sezonów 3 i 4 tylko przybywają albo awansują.
-   Odznaczać strona proponuje tylko duszki mini-sezonu: ten moduł jest odwzorowany w całości. */
+   synchronizują się w obie strony, także poziom egzemplarza. Duszki z sezonów 3 i 4 tylko przybywają albo awansują; te, które wracają
+   w Rozdziale 8, dostają też poziom egzemplarza (liczy się w wymianach), a gdy są w obu modułach, egzemplarz bierze się z modułu
+   Rozdziału 8. Odznaczać strona proponuje tylko duszki mini-sezonu: ten moduł jest odwzorowany w całości. */
 const epicPlan = (mods, quests, matches) => {
   const got = new Map(), unk = [], seen = new Set(), other = [];
   let dust = null;
@@ -4319,18 +4320,19 @@ const epicPlan = (mods, quests, matches) => {
       if (!(Number(n[rid]) > 0 || mastered)) continue;
       const k = epicKey(s, rid);
       if (!k) { unk.push(s.short + ': ' + rid); continue; }
-      const to = mastered ? 5 : 1 + XP_AT.filter(x => xp >= x).length, cp = mastered ? 1 + XP_CP.filter(x => xp >= x).length : 0, o = got.get(k);
-      if (!o || o.to < to) got.set(k, {to, cp}); else if (o.to === to && cp > o.cp) o.cp = cp;
+      const to = mastered ? 5 : 1 + XP_AT.filter(x => xp >= x).length, cp = mastered ? 1 + XP_CP.filter(x => xp >= x).length : 0, o = got.get(k), cur = s === S_I1;
+      if (!o || o.to < to) got.set(k, {to, cp, cur}); else if (o.to === to && (cur && !o.cur || cur === o.cur && cp > o.cp)) { o.cp = cp; o.cur = cur; }
     }
   }
   const now = k => lv(k) === 5 ? 5 : lv(k) === 1 ? (prog[k] || 1) : 0;
-  /* Poziom egzemplarza liczy się w mini-sezonie i w Rozdziale 8 (w albumie i w wymianach). cpl: opanowane, którym zmienia się tylko on. */
+  /* Poziom egzemplarza liczy się w mini-sezonie, w Rozdziale 8 i u duszków, które w nim wracają (w albumie i w wymianach).
+     cpl: opanowane, którym zmienia się tylko on. */
   const add = [], mast = [], lvl = [], cpl = [], rem = [];
   got.forEach(({to, cp}, k) => {
-    const from = now(k), ms = k[0] === 'm' || k[0] === 'i';
-    if (from === to) { if (ms && to === 5 && cp !== (prog[k] || 5)) cpl.push({k, from:prog[k] || 5, to:cp, only:true}); return; }
+    const from = now(k), ms = k[0] === 'm' || k[0] === 'i', cpOn = ms || !!INDEX.get(k).f.back;
+    if (from === to) { if (cpOn && to === 5 && cp !== (prog[k] || 5)) cpl.push({k, from:prog[k] || 5, to:cp, only:true}); return; }
     if (!ms && to < from) return;
-    (!from ? add : to === 5 ? mast : lvl).push({k, from, to, cp:ms ? cp : 0});
+    (!from ? add : to === 5 ? mast : lvl).push({k, from, to, cp:cpOn ? cp : 0});
   });
   /* Pusty moduł mini-sezonu to raczej kłopot po stronie Epic niż pusta kolekcja, więc wtedy strona niczego nie odznacza. */
   if (seen.has(S_MS) && [...got.keys()].some(k => k[0] === 'm')) MSF.forEach(f => f.vars.forEach(v => { if (lv(v.key) && !got.has(v.key)) rem.push({k:v.key, from:now(v.key), to:0}); }));
@@ -4487,7 +4489,7 @@ const epicPoll = (run, ms) => {
        który może skończyć się już po terminie Epic, więc sama strona przestaje pytać dopiero kwadrans po tym terminie, gdyby serwer nigdy nie skończył. */
     if (Date.now() > EPIC.until + 15 * 60000) { epicFail('Strona logowania Epic wygasła. Zacznij jeszcze raz.'); return; }
     EPIC.busy = true;
-    const r = await epicApi('poll', {id:EPIC.id});
+    const r = await epicApi('poll', {id:EPIC.id, extra:1});
     EPIC.busy = false;
     if (run !== EPIC.run || EPIC.st !== 'wait') return;
     if (r.ok && r.state === 'pending') { EPIC.net = 0; epicPoll(run, EPIC.every * 1000); return; }
@@ -4651,7 +4653,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
    Każda zmiana zakładki to nowy wpis w historii: Wstecz wraca do poprzedniej, a przeglądarka przywraca tam przewinięcie (po zdarzeniu popstate, więc na już pokazanym widoku). */
 const TABS = {kolekcja:['album', 'opanowanie'], lowy:['plan', 'mapa', 'zloto'], druzyna:['druzyna'], statystyki:['statystyki'], info:['jak', 'zrodla']};
 const TAB_OF = Object.create(null);
-TAB_OF.podsumowanie = 'kolekcja';
+TAB_OF.podsumowanie = 'statystyki';
 Object.keys(TABS).forEach(t => { TAB_OF[t] = t; TABS[t].forEach(s => { TAB_OF[s] = t; }); });
 const ROOT = document.documentElement, tabY = {}, tabSub = {};
 let TAB = TABS[ROOT.dataset.tab] ? ROOT.dataset.tab : 'kolekcja', SUB = ROOT.dataset.sub || '';
