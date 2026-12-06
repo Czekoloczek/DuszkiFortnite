@@ -9,9 +9,10 @@
  *     Epic zawsze prosi tam o logowanie od nowa (PROMPT niżej).
  *  2. Osoba loguje się na stronie Epic i potwierdza.
  *  3. poll: serwer odbiera token, wymienia go na token klienta PC (tylko ten przyjmuje usługa z duszkami), bierze token EOS
- *     i czyta inwentarz duszków („relics” w usłudze magpie): znane moduły (MODULES), a drugim zapytaniem także moduły, o które prosi
- *     strona (mods w zapytaniu poll). Nowy sezon duszków to nowy moduł, więc wystarczy dopisać jego id na stronie, bez zmiany tego pliku.
- *     Magpie odpowiada tylko na zapytania z filtrem modułów (bez filtra: 400 validation_failure). Z profilu gry (athena) bierze misje ze skrzyniami, bo z nich
+ *     i czyta inwentarz duszków („relics” w usłudze magpie): znane moduły (MODULES) i moduły, o które prosi strona (mods w zapytaniu
+ *     poll). Nowy sezon duszków to nowy moduł, więc wystarczy dopisać jego id na stronie, bez zmiany tego pliku. Magpie odpowiada
+ *     tylko na zapytania z filtrem modułów (bez filtra: 400 validation_failure). Gdy odrzuci zapytanie o wszystkie moduły naraz,
+ *     serwer pyta o każdy osobno (readModules). Z profilu gry (athena) bierze misje ze skrzyniami, bo z nich
  *     gra liczyła skrzynie w zakładce Treasure Hunt, a ze statystyk liczbę meczów mini-sezonu (od SEASON_START do SEASON_END).
  *     Potem od razu zamyka obie sesje Epic.
  *     Kod urządzenia działa tylko raz, więc wynik (albo błąd) czeka na stronę jeszcze przez KEEP: gdy odpowiedź nie dotrze
@@ -148,13 +149,25 @@ function wanted(list) {
   return out;
 }
 
-/* Drugie zapytanie, z filtrem, dla modułów od strony: nowy sezon duszków to nowy moduł, a strona zna jego id wcześniej niż ten plik.
- * Osobno, bo moduł, którego magpie nie zna, mógłby zepsuć całe zapytanie. Błąd tu nie przerywa pobierania: wtedy wraca pusto,
- * a krótki opis trafia do diag. ok: moduły, które serwer odczytał. */
-function extraModules(eos, accountId, want, diag) {
-  if (!want.length) return {mods: {}, ok: []};
-  try { return {mods: pack(inventory(eos, accountId, want, "moduły od strony"), want), ok: want}; }
-  catch (err) { if (diag) diag.push(String((err && err.detail) || "moduły od strony: błąd")); return {mods: {}, ok: []}; }
+/* Moduły z duszkami: MODULES i te od strony (nowy sezon duszków to nowy moduł, a strona zna jego id wcześniej niż ten plik).
+ * Najpierw jedno zapytanie o wszystkie. Gdy Epic je odrzuci, serwer pyta o każdy moduł osobno, żeby jeden moduł, którego magpie
+ * nie przyjmie (np. nowy albo o złym id), nie zabrał pozostałych: tego jednego wtedy nie ma, a krótki opis trafia do diag.
+ * Błąd całości tylko wtedy, gdy nie uda się żaden moduł z MODULES. Przy ograniczeniu liczby zapytań (throttled) albo awarii Epic
+ * serwer nie pyta drugi raz. ok: moduły, które serwer odczytał. */
+function readModules(eos, accountId, extra, diag) {
+  const all = MODULES.concat(extra);
+  try { return {mods: pack(inventory(eos, accountId, all, "lista duszków"), all), ok: all}; }
+  catch (err) {
+    if (!(err instanceof Fail) || err.error !== "epic") throw err;
+    diag.push(String(err.detail) + ", pytam o każdy moduł osobno");
+    const mods = {}, ok = [];
+    all.forEach(m => {
+      try { Object.assign(mods, pack(inventory(eos, accountId, [m], "moduł " + m.slice(0, 8)), [m])); ok.push(m); }
+      catch (e2) { diag.push(String((e2 && e2.detail) || "moduł " + m.slice(0, 8) + ": błąd")); }
+    });
+    if (!ok.some(m => MODULES.indexOf(m) >= 0)) throw err;
+    return {mods: mods, ok: ok};
+  }
 }
 
 /* Misje z profilu gry (athena), w których jest mowa o skrzyniach: w nazwie misji, jej celów albo paczki misji (challenge bundle).
@@ -421,12 +434,10 @@ function poll(e) {
     if (!settle(id, mine, {used: 1, own: mine.busy, exp: Date.now() + KEEP})) throw new Fail(410, "expired", "Logowanie w Epic wygasło. Zacznij jeszcze raz.");
     pc = exchangeTo(sw, PC);
     const eos = eosToken(pc);
-    const acc = sw.account_id || pc.account_id, diag = [], mods = pack(inventory(eos, acc, MODULES, "lista duszków"), MODULES);
-    const ex = extraModules(eos, acc, wanted(body.mods), diag);
-    Object.assign(mods, ex.mods);
+    const acc = sw.account_id || pc.account_id, diag = [], rd = readModules(eos, acc, wanted(body.mods), diag);
     const q = chestQuests(pc, acc, diag), m = matches(pc, acc, diag);
     /* mq: moduły, które serwer odczytał. Po nim strona poznaje, czy serwer czytał moduł bieżącego sezonu (pusty moduł nie trafia do mods). */
-    const out = {state: "done", name: String(sw.displayName || pc.displayName || "").slice(0, 64), mods: mods, mq: MODULES.concat(ex.ok),
+    const out = {state: "done", name: String(sw.displayName || pc.displayName || "").slice(0, 64), mods: rd.mods, mq: rd.ok,
       quests: q ? q.list : null, qx: q ? q.other : null, matches: m, mend: SEASON_END, diag: diag.map(d => String(d).slice(0, 200))};
     /* Bez sprzątania co minutę (stary duszki_epic.pb.js) wynik nie czeka na stronę: logowanie kończy się tu, jak dawniej. */
     settle(id, mine, sweeping() ? {done: out, exp: Date.now() + KEEP} : null);

@@ -4346,7 +4346,7 @@ const epicSeason = id => EPIC_MODS[id] || null;
    Odznaczać strona proponuje tylko duszki mini-sezonu: ten moduł jest odwzorowany w całości. */
 const epicPlan = (mods, quests, matches) => {
   const got = new Map(), unk = [], seen = new Set();
-  let dust = null;
+  let dust = null, msOwn = false;
   for (const id of Object.keys(mods || {})) {
     const md = mods[id], s = epicSeason(id);
     if (!md || typeof md !== 'object' || !s) continue;
@@ -4358,6 +4358,7 @@ const epicPlan = (mods, quests, matches) => {
       if (!(Number(n[rid]) > 0 || mastered)) continue;
       const k = epicKey(s, rid);
       if (!k) { unk.push(s.short + ': ' + rid); continue; }
+      if (s === S_MS) msOwn = true;
       /* cl: poziom egzemplarza z PD wpisu. cp: z opanowanego wpisu, cur: z wpisu w module Rozdziału 8 (ma pierwszeństwo). */
       const to = mastered ? 5 : 1 + XP_AT.filter(x => xp >= x).length, cl = 1 + XP_CP.filter(x => xp >= x).length, cur = s === S_I1 ? cl : 0, o = got.get(k);
       if (!o) got.set(k, {to, cp:mastered ? cl : 0, cur});
@@ -4374,8 +4375,9 @@ const epicPlan = (mods, quests, matches) => {
     if (!ms && to < from) return;
     (!from ? add : to === 5 ? mast : lvl).push({k, from, to, cp:cpOn ? cp : 0});
   });
-  /* Pusty moduł mini-sezonu to raczej kłopot po stronie Epic niż pusta kolekcja, więc wtedy strona niczego nie odznacza. */
-  if (seen.has(S_MS) && [...got.keys()].some(k => k[0] === 'm')) MSF.forEach(f => f.vars.forEach(v => { if (lv(v.key) && !got.has(v.key)) rem.push({k:v.key, from:now(v.key), to:0}); }));
+  /* Moduł mini-sezonu bez żadnego rozpoznanego duszka to raczej kłopot po stronie Epic niż pusta kolekcja, więc wtedy strona niczego
+     nie odznacza. Liczą się tylko wpisy z samego modułu mini-sezonu: duszki z mini-sezonu, które wróciły, są też w module Rozdziału 8. */
+  if (msOwn) MSF.forEach(f => f.vars.forEach(v => { if (lv(v.key) && !got.has(v.key)) rem.push({k:v.key, from:now(v.key), to:0}); }));
   [add, mast, lvl, cpl].forEach(list => list.sort((x, y) => EPIC_ORD.get(x.k) - EPIC_ORD.get(y.k)));
   /* Liczniki tylko rosną: większa liczba wpisana ręcznie (np. powyżej limitu gry) zostaje. */
   const ch = epicChests(quests), cur = statsOf(curState()), sts = [];
@@ -4443,8 +4445,10 @@ const epicRender = () => {
       epicGrp('g-rem', 'Nie ma ich na koncie Epic', P.rem, () => '', '<label class="chk"><input type="checkbox" id="epic-rm"' + (P.msUnk || P.rem.length > 3 ? '' : ' checked') + '><span>Odznacz je w kolekcji' + (P.msUnk ? ' (część może być wśród nierozpoznanych niżej)' : P.rem.length > 3 ? ' (sprawdź najpierw listę)' : '') + '</span></label>') +
       (!P.sts.length ? '' : '<div class="epic-grp g-st"><h3>Statystyki skrzyń <small>' + P.sts.length + '</small></h3><ul>' + P.sts.map(c => '<li><b>' + EPIC_STN[c.k] + '</b>: ' + num(c.from) + ' → ' + num(c.to) +
         (c.cap ? ' <small>(tu gra przestaje liczyć, dalsze dopisuj ręcznie)</small>' : '') + '</li>').join('') + '</ul></div>') +
-      /* Starszy serwer kont nie czyta modułu Rozdziału 8 (i nie zna listy modułów od strony), więc tych duszków w wyniku nie ma. */
-      (!P.i1 && !EPIC.c8 ? '<p class="fine">Serwer kont ma starszą wersję i nie odczytał duszków z Rozdziału 8, także tych, które wróciły z poprzednich sezonów. Na razie zaznacz je ręcznie w albumie.</p>' : '') +
+      /* Starszy serwer kont nie czyta modułu Rozdziału 8 (i nie zna listy modułów od strony, mq), więc tych duszków w wyniku nie ma.
+         Nowszy podaje mq: bez modułu Rozdziału 8 na tej liście Epic go tym razem nie oddał (opis w uwagach serwera). */
+      (!P.i1 && !EPIC.c8 ? '<p class="fine">' + (EPIC.mq ? 'Epic nie oddał tym razem modułu Rozdziału 8 (szczegóły w uwagach serwera niżej), więc duszków z tego sezonu, także tych, które wróciły z poprzednich, tu nie ma. Spróbuj później albo zaznacz je ręcznie w albumie.'
+        : 'Serwer kont ma starszą wersję i nie odczytał duszków z Rozdziału 8, także tych, które wróciły z poprzednich sezonów. Na razie zaznacz je ręcznie w albumie.') + '</p>' : '') +
       /* Po mini-sezonie misji Treasure Hunt już nie ma, więc brak liczników to nic dziwnego. */
       (Date.now() >= AFTER ? '' : !P.ch ? '<p class="fine">Epic nie podał tym razem misji, więc liczników skrzyń nie ma. Spróbuj później albo przepisz je z gry.</p>'
         : !Object.keys(P.ch.n).length ? '<p class="fine">Na koncie nie ma misji Treasure Hunt ze skrzyniami.</p>' : '') +
