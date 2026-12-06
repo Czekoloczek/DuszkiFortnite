@@ -1,10 +1,10 @@
 # Duszkownik
 
-Album duszków (Sprites) z Fortnite, teraz z Rozdziału 8, sezonu 1: Infinite (od 5 grudnia 2026 do 4 marca 2027). Każdy zaznacza w nim swoją kolekcję: nowe duszki #70–#79 z wariantami Bezkresnymi i duszki z poprzednich sezonów, które po kolei wracają do meczów na kilka tygodni (kalendarz powrotów). Mini-sezon Treasure Hunters oraz sezony 3 i 4 są w albumie jako archiwum. Z mini-sezonu zostały szanse na drop z plików gry, mapa wyspy ze wszystkimi warstwami z fortnite.gg, złote dropy z Treasure Hunt i statystyki skrzyń.
+Album duszków (Sprites) z Fortnite, teraz z Rozdziału 8, sezonu 1: Infinite (od 5 grudnia 2026 do 4 marca 2027). Każdy zaznacza w nim swoją kolekcję: nowe duszki #70–#79 z wariantami Bezkresnymi i duszki z poprzednich sezonów, które po kolei wracają do meczów na kilka tygodni (kalendarz powrotów). Mini-sezon Treasure Hunters oraz sezony 3 i 4 są w albumie jako archiwum, a karty duszków z mini-sezonu mają jego szanse na drop z plików gry. Reszta mini-sezonu jest w zakładce „Archiwum”: podsumowanie, statystyki skrzyń i złote dropy z Treasure Hunt.
 
 Strona: **https://fortnite.pierdolnik.xyz/**
 
-Ma pięć zakładek: Kolekcja (album, kalendarz i opanowanie), Łowy (plan łowów, mapa, złote dropy), Drużyna, Statystyki i Info (skąd duszki, źródła). Na telefonie pasek zakładek jest na dole ekranu. Każda zakładka i jej część ma własny adres (np. `#mapa`, `#druzyna`), więc można wysłać link prosto do niej, a przycisk Wstecz wraca do poprzedniej zakładki w tym samym miejscu. Po końcu mini-sezonu zakładka „Łowy” nazywa się „Złoto” i zostają w niej złote dropy.
+Ma cztery zakładki: Kolekcja (album, kalendarz i opanowanie), Drużyna, Archiwum (podsumowanie mini-sezonu, statystyki skrzyń i złote dropy) i Info (skąd duszki, źródła). Na telefonie pasek zakładek jest na dole ekranu. Każda zakładka i jej część ma własny adres (np. `#kalendarz`, `#druzyna`, `#zloto`), więc można wysłać link prosto do niej, a przycisk Wstecz wraca do poprzedniej zakładki w tym samym miejscu. W mini-sezonie była jeszcze zakładka „Łowy” z planem łowów, mapą wyspy i złotymi dropami, a „Archiwum” nazywało się „Statystyki”. Stare linki do Łowów (`#lowy`, `#plan`, `#mapa`) otwierają teraz archiwum.
 
 Jest statyczna i działa z GitHub Pages bez budowania. Adres ustawia plik `CNAME`.
 
@@ -22,11 +22,15 @@ W zakładce „Kolekcja” jest część „Kalendarz” (`#kalendarz`). Duszki 
 
 ## Opanowanie
 
-W zakładce „Kolekcja” jest też część „Opanowanie”. Pokazuje, ile PD brakuje do 5. poziomu każdemu posiadanemu duszkowi, którego da się teraz zdobyć (Rozdział 8 i duszki z poprzednich sezonów, które są teraz w meczach; ich warianty poza bazowym zdobywają PD o 10% szybciej), i ile to mniej więcej meczów przy ustawionym stylu gry. Tor nagród za opanowanie jest w Rozdziale 8 nowy, a jego progów wiki jeszcze nie podaje, więc strona pokazuje tylko, ile duszków jest opanowanych. Nagrody z mini-sezonu Treasure Hunters (22 progi, od 1 do 40 opanowanych duszków) zostały w podsumowaniu mini-sezonu w zakładce „Statystyki”, razem z kartą mini-sezonu do udostępnienia.
+W zakładce „Kolekcja” jest też część „Opanowanie”. Pokazuje, ile PD brakuje do 5. poziomu każdemu posiadanemu duszkowi, którego da się teraz zdobyć (Rozdział 8 i duszki z poprzednich sezonów, które są teraz w meczach; ich warianty poza bazowym zdobywają PD o 10% szybciej), i ile to mniej więcej meczów przy ustawionym stylu gry. Tor nagród za opanowanie jest w Rozdziale 8 nowy, a jego progów wiki jeszcze nie podaje, więc strona pokazuje tylko, ile duszków jest opanowanych. Nagrody z mini-sezonu Treasure Hunters (22 progi, od 1 do 40 opanowanych duszków) zostały w podsumowaniu mini-sezonu w zakładce „Archiwum”, razem z kartą mini-sezonu do udostępnienia.
 
 ## Statystyki skrzyń
 
-Liczby z zakładki Treasure Hunt w zadaniach (zwykłe skrzynie, rzadkie i skrzynie duszków, do tego opcjonalnie liczba meczów) wpisuje się ręcznie w zakładce „Statystyki” albo pobiera z konta Fortnite. Gra liczy je tylko do ostatniego etapu misji: zwykłe skrzynie do 1000, rzadkie i skrzynie duszków do 100. Dalsze trzeba dopisywać ręcznie. Strona liczy z nich sumę, udział każdego rodzaju, średnią na mecz i to, ile złotych nagród statystycznie powinno wypaść. Liczby zapisują się razem z kolekcją (w przeglądarce albo na koncie) i są w linku do niej, więc drużyna widzi ranking skrzyń.
+Liczby z zakładki Treasure Hunt w zadaniach (zwykłe skrzynie, rzadkie i skrzynie duszków, do tego opcjonalnie liczba meczów) wpisuje się ręcznie w zakładce „Archiwum” albo pobiera z konta Fortnite. Gra liczy je tylko do ostatniego etapu misji: zwykłe skrzynie do 1000, rzadkie i skrzynie duszków do 100. Dalsze trzeba dopisywać ręcznie. Strona liczy z nich sumę, udział każdego rodzaju, średnią na mecz i to, ile złotych nagród statystycznie powinno wypaść. Liczby zapisują się razem z kolekcją (w przeglądarce albo na koncie) i są w linku do niej, więc drużyna widzi ranking skrzyń.
+
+## Złote dropy
+
+Złote nagrody z Treasure Hunt (złote stroje i dodatki, ekrany wczytywania, auta ze złotą naklejką, utwory i Pirate Shop Access) wypadały ze skrzyń tylko w mini-sezonie. Ich lista została w zakładce „Archiwum” (`#zloto`): każdy zaznacza w niej, które ma. Gdy w drużynie są co najmniej dwie kolekcje, tabela pod listą pokazuje, kto ma które.
 
 ## Pobierz z Fortnite
 
@@ -34,7 +38,7 @@ Przycisk „Pobierz z Fortnite” odczytuje z konta Epic duszki, liczniki skrzy�
 
 ## Kolekcje znajomych
 
-W zakładce „Drużyna” jest przycisk, który kopiuje link z całym stanem kolekcji (np. `https://fortnite.pierdolnik.xyz/#k=…&n=Kuba`). Kto otworzy link, zobaczy tę kolekcję do podglądu i może dodać ją do drużyny, a tabela pokaże, kto ma które warianty. Link to zdjęcie stanu, więc po zmianach trzeba wysłać nowy. Kolekcja z konta Discord jest domyślnie udostępniona na żywo (link `#u=…`), a znajomych z kontem można też dodać do drużyny po nicku. Kolekcje znajomych z kontem strona odświeża sama co minutę, gdy jest otwarta, i od razu po powrocie do karty, więc zmiany widać bez przeładowania. Właściciel kolekcji może to wyłączyć. Czyją kolekcję widać, wybiera się w pasku u góry ekranu, który jest widoczny w każdej zakładce, więc kolekcję znajomego da się włączyć w albumie, na mapie czy w planie łowów.
+W zakładce „Drużyna” jest przycisk, który kopiuje link z całym stanem kolekcji (np. `https://fortnite.pierdolnik.xyz/#k=…&n=Kuba`). Kto otworzy link, zobaczy tę kolekcję do podglądu i może dodać ją do drużyny, a tabela pokaże, kto ma które warianty. Link to zdjęcie stanu, więc po zmianach trzeba wysłać nowy. Kolekcja z konta Discord jest domyślnie udostępniona na żywo (link `#u=…`), a znajomych z kontem można też dodać do drużyny po nicku. Kolekcje znajomych z kontem strona odświeża sama co minutę, gdy jest otwarta, i od razu po powrocie do karty, więc zmiany widać bez przeładowania. Właściciel kolekcji może to wyłączyć. Czyją kolekcję widać, wybiera się w pasku u góry ekranu, który jest widoczny w każdej zakładce, więc kolekcję znajomego da się włączyć w albumie, w kalendarzu czy w archiwum.
 
 Kto otworzy link do cudzej kolekcji albo doda kogoś do drużyny, dostaje pytanie, czy udostępnić tej osobie swoją, żeby obie osoby miały się nawzajem w drużynie. Gdy obie mają konto Discord, wystarczy jedno kliknięcie: druga osoba przy następnym wejściu zobaczy w swojej drużynie osobę, która ją zaprosiła, i powiadomienie, z którego może tę osobę od razu usunąć. Bez konta strona daje link do odesłania, a kto go otworzy, dostaje tylko pytanie o dodanie (odsyłać nic nie trzeba). Pytanie przy linku pojawia się raz.
 

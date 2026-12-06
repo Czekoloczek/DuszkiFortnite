@@ -109,7 +109,7 @@ Przebieg:
 
    Resztę pliku, np. zmieniony port, zostaw bez zmian. PocketBase sam szuka tych plików w `/pb/pb_hooks`, obok `/pb/pb_data`.
 3. Uruchom `docker compose up -d`.
-4. Sprawdź działanie poleceniem `curl https://pb.pierdolnik.xyz/api/duszki/epic`. Odpowiedź powinna zawierać `"ok":true` i `"keep":true`. Po odświeżeniu strony przycisk jest w pasku u góry strony i w zakładce „Statystyki”.
+4. Sprawdź działanie poleceniem `curl https://pb.pierdolnik.xyz/api/duszki/epic`. Odpowiedź powinna zawierać `"ok":true` i `"keep":true`. Po odświeżeniu strony przycisk jest w pasku u góry strony i w zakładce „Archiwum” (w mini-sezonie „Statystyki”).
    - Bez `"keep":true` pobieranie działa, ale gdy odpowiedź z wynikiem nie dotrze do strony, trzeba zacząć od nowa. Zwykle to znak, że jeden z dwóch plików jest starszy. Pobierz wtedy oba jeszcze raz (krok 1).
 5. Zalecane: ustaw prawdziwy adres IP odwiedzających. Bez tego serwer widzi wszystkich pod adresem reverse proxy, a limit 20 prób na 10 minut obejmuje wszystkich razem.
    1. W panelu otwórz **Settings → Application → IP proxy headers**.

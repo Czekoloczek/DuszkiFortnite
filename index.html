@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>/* Język przed pierwszym rysowaniem strony, żeby nie mignęła druga wersja. Domyślnie język przeglądarki. */(function(){var l;try{l=localStorage.getItem('duszki-jezyk')}catch(e){}document.documentElement.setAttribute('data-lang',l==='pl'||l==='en'?l:/^pl\b/i.test(navigator.language||'')?'pl':'en')})();</script>
 <script>/* Zakładka też przed pierwszym rysowaniem: adres #sekcja wybiera widok (data-tab) i podzakładkę (data-sub), a CSS pokazuje tylko je.
-   Ta sama mapa zakładek jest w skrypcie strony (TABS), a godziny to END i AFTER: plan znika o 19:20, a mapa po finale. Opanowanie po finale liczy duszki z Rozdziału 8. */
-(function(){var h=location.hash.slice(1),T={kolekcja:['album','kalendarz','opanowanie'],lowy:['plan','mapa','zloto'],druzyna:['druzyna'],statystyki:['statystyki'],info:['jak','zrodla']},n=Date.now(),a=n>=Date.UTC(2026,11,5,20,0),off={plan:n>=Date.UTC(2026,11,5,18,20),mapa:a},t='kolekcja',s=h,k;for(k in T)if(k===h||T[k].indexOf(h)>=0)t=k;if(h==='podsumowanie')t='statystyki';if(T[t].indexOf(s)<0||off[s])s=T[t].filter(function(x){return!off[x]})[0]||T[t][0];document.documentElement.setAttribute('data-tab',t);document.documentElement.setAttribute('data-sub',s)})();</script>
+   Ta sama mapa zakładek jest w skrypcie strony (TABS), a godziny to END i AFTER: plan znika o 19:20, a mapa po finale. Opanowanie po finale liczy duszki z Rozdziału 8.
+   Po finale nie ma też zakładki Łowy: #lowy, #plan i #mapa otwierają archiwum mini-sezonu (zakładka Statystyki, wtedy „Archiwum”), a #podsumowanie i #zloto to jego części. */
+(function(){var h=location.hash.slice(1),T={kolekcja:['album','kalendarz','opanowanie'],lowy:['plan','mapa'],druzyna:['druzyna'],statystyki:['statystyki'],info:['jak','zrodla']},n=Date.now(),a=n>=Date.UTC(2026,11,5,20,0),off={plan:n>=Date.UTC(2026,11,5,18,20),mapa:a},t='kolekcja',s=h,k;for(k in T)if(k===h||T[k].indexOf(h)>=0)t=k;if(h==='podsumowanie'||h==='zloto'||a&&t==='lowy')t='statystyki';if(T[t].indexOf(s)<0||off[s])s=T[t].filter(function(x){return!off[x]})[0]||T[t][0];document.documentElement.setAttribute('data-tab',t);document.documentElement.setAttribute('data-sub',s)})();</script>
 <title>Duszkownik: album duszków z Fortnite</title>
 <meta name="description" content="Duszkownik: album duszków z Fortnite, Rozdział 8: Infinite. Twoja kolekcja z nowymi duszkami #70–#79 i ich Bezkresnymi wariantami, kalendarz duszków, które wracają z poprzednich sezonów, kalkulator opanowania, wymiany w drużynie i archiwum mini-sezonu Treasure Hunters.">
 <meta name="theme-color" content="#0b0a22">
@@ -496,8 +497,6 @@ table{border-collapse:collapse;width:100%}
 .sq thead th:first-child{width:1%}
 .sq tbody th .tile{width:30px;border-radius:8px;display:inline-grid;vertical-align:middle;margin-right:8px}
 .sq tbody th .gimg{width:30px;height:30px;border-radius:8px;vertical-align:middle;margin-right:8px;object-fit:cover;background:var(--surface0)}
-.sq .sq-sec{position:static;padding-top:18px;font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);white-space:normal;background:transparent}
-.sq .sq-sec small{display:inline;margin-left:8px;font:500 12.5px/1.2 var(--body);letter-spacing:0;color:var(--subtext)}
 .sq .gl{display:inline-block;vertical-align:middle;line-height:1.2}
 .sq .gl small{display:block;font-weight:500;font-size:12.5px;color:var(--subtext)}
 .sq .pip{cursor:default}
@@ -547,7 +546,7 @@ table{border-collapse:collapse;width:100%}
 .un-who button[aria-pressed="true"] small{color:var(--text)}
 #un-note:empty{display:none}
 @media (max-width:860px){.sq-grid{grid-template-columns:1fr} .mast-list{grid-template-columns:1fr}}
-@media (max-width:520px){.sq tbody th .tile,.sq tbody th .gimg{display:none} .sq tbody th{white-space:normal;min-width:92px} .sq .sq-sec small{display:block;margin:4px 0 0}}
+@media (max-width:520px){.sq tbody th .tile,.sq tbody th .gimg{display:none} .sq tbody th{white-space:normal;min-width:92px}}
 @media (max-width:640px){.mast-f{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* karta do udostępnienia */
@@ -649,7 +648,7 @@ body.after span.after-only{display:inline!important}
 @media (max-width:720px){.acct-s.warn{max-width:34vw}}
 #acct-id{word-break:break-all;margin:0}
 
-/* nawigacja: pięć zakładek. Na komputerze w pasku u góry, na telefonie w pasku na dole ekranu (.tabbar). */
+/* nawigacja: pięć zakładek, po mini-sezonie cztery (bez Łowów). Na komputerze w pasku u góry, na telefonie w pasku na dole ekranu (.tabbar). */
 :root{--tabh:0px}
 /* Bez scroll-behavior: smooth na całej stronie: przeglądarka przewijałaby wtedy płynnie także przy Wstecz i przy zmianie zakładki. Płynnie przewijają tylko wybrane miejsca (glide). */
 html{scroll-padding-top:calc(var(--barh,56px) + 10px);scroll-padding-bottom:var(--tabh)}
@@ -691,7 +690,7 @@ html[data-lang="en"] .only-pl,html[data-lang="pl"] .only-en,html:not([data-lang]
 html[data-tab="kolekcja"] #v-kolekcja,html[data-tab="lowy"] #v-lowy,html[data-tab="druzyna"] #v-druzyna,html[data-tab="statystyki"] #v-statystyki,html[data-tab="info"] #v-info{display:flex}
 html[data-tab]:not([data-tab="kolekcja"]) .hero{display:none}
 .view > section.sub{display:none}
-html[data-sub="album"] #album,html[data-sub="kalendarz"] #kalendarz,html[data-sub="opanowanie"] #opanowanie,html[data-sub="plan"] #plan,html[data-sub="mapa"] #mapa,html[data-sub="zloto"] #zloto,html[data-sub="jak"] #jak,html[data-sub="zrodla"] #zrodla{display:block}
+html[data-sub="album"] #album,html[data-sub="kalendarz"] #kalendarz,html[data-sub="opanowanie"] #opanowanie,html[data-sub="plan"] #plan,html[data-sub="mapa"] #mapa,html[data-sub="jak"] #jak,html[data-sub="zrodla"] #zrodla{display:block}
 .subnav{align-self:flex-start;display:flex;flex-wrap:wrap;gap:4px;max-width:100%;padding:4px 8px;border-radius:10px;background:color-mix(in srgb,var(--crust) 45%,var(--mantle));box-shadow:inset 0 0 0 1px var(--surface0)}
 .subnav a{padding:8px 18px;color:var(--subtext);font:700 16.5px/1.2 var(--display);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;white-space:nowrap;text-align:center}
 .subnav a:hover{color:var(--text)}
@@ -1002,7 +1001,7 @@ html[data-sub="album"] #album,html[data-sub="kalendarz"] #kalendarz,html[data-su
 <div class="topbar"><div class="topbar-in">
   <a class="brand" href="#kolekcja" data-tab="kolekcja" title="Duszkownik" aria-label="Duszkownik, kolekcja"><img src="favicon.png" alt="" width="34" height="34"></a>
   <nav class="toc" aria-label="Zakładki"><div class="toc-in">
-  <a href="#kolekcja" data-tab="kolekcja">Kolekcja</a><a href="#lowy" data-tab="lowy"><span class="live">Łowy</span><span class="after-only">Złoto</span></a><a href="#druzyna" data-tab="druzyna">Drużyna</a><a href="#statystyki" data-tab="statystyki">Statystyki</a><a href="#info" data-tab="info">Info</a>
+  <a href="#kolekcja" data-tab="kolekcja">Kolekcja</a><a href="#lowy" data-tab="lowy" class="live">Łowy</a><a href="#druzyna" data-tab="druzyna">Drużyna</a><a href="#statystyki" data-tab="statystyki"><span class="live">Statystyki</span><span class="after-only">Archiwum</span></a><a href="#info" data-tab="info">Info</a>
   </div></nav>
   <div class="top-act">
     <div class="top-who" id="top-who" hidden><svg aria-hidden="true"><use href="#i-ppl"/></svg><select id="who-top" aria-label="Kolekcja" title="Czyją kolekcję widzisz"></select></div>
@@ -1128,7 +1127,7 @@ html[data-sub="album"] #album,html[data-sub="kalendarz"] #kalendarz,html[data-su
 </div>
 
 <div class="view" id="v-lowy">
-<nav class="subnav" aria-label="Łowy"><a href="#plan" data-sub="plan">Plan łowów</a><a href="#mapa" data-sub="mapa">Mapa</a><a href="#zloto" data-sub="zloto">Złote dropy</a></nav>
+<nav class="subnav" aria-label="Łowy"><a href="#plan" data-sub="plan">Plan łowów</a><a href="#mapa" data-sub="mapa">Mapa</a></nav>
 <section id="plan" class="sub" aria-labelledby="h-plan">
   <h2 id="h-plan">Plan łowów</h2>
   <p class="lede" id="plan-lede">Szansa, że kolejna skrzynia da duszka, którego jeszcze nie masz.</p>
@@ -1162,63 +1161,6 @@ html[data-sub="album"] #album,html[data-sub="kalendarz"] #kalendarz,html[data-su
     </div>
   </div>
   <details class="help"><summary>Obsługa mapy i źródła</summary><p>W panelu warstw włączysz resztę: skrzynie, amunicję, pojazdy, leczenie i inne, razem prawie 3000 punktów. Kropki to miejsca, w których coś może się pojawić: nie w każdym meczu jest wszystko. Przybliżasz przyciskami, kółkiem myszy z Ctrl, dwoma palcami albo dwuklikiem, a przybliżoną mapę przesuwasz, przeciągając ją.</p><p>Obraz wyspy i położenie lokacji z fortnite-api.com, punkty orientacyjne z interaktywnej mapy Fortnite Wiki. Bossowie, skarbce, punkty ekstrakcji, postacie i wszystkie warstwy z kropkami pochodzą z <a href="https://fortnite.gg/map">interaktywnej mapy fortnite.gg</a> dla wersji 43.11, przeniesione na ten obraz według położenia lokacji, więc mogą być przesunięte o kilkadziesiąt metrów.</p></details>
-</section>
-<section id="zloto" class="sub" aria-labelledby="h-zloto">
-  <h2 id="h-zloto">Złote dropy</h2>
-  <p class="lede after-only">W sezonie każda skrzynia miała małą szansę na nagrodę z Treasure Hunt. Tu możesz zaznaczyć, które złote nagrody są w tej kolekcji.</p>
-  <p class="lede live">W tym sezonie każda skrzynia ma małą szansę na nagrodę z Treasure Hunt: złoty strój, złoty kilof albo plecak, auto ze złotą naklejką, utwór, ekran wczytywania albo gadżet do duszków. Złoty Tydzień (28 listopada – 5 grudnia, 15:00) przywrócił nagrody ze wszystkich tygodni.</p>
-  <div class="zl-grid live">
-    <div class="panel">
-      <h3>5 grudnia, ostatni dzień sezonu (czas polski)</h3>
-      <ol class="day" id="day"></ol>
-    </div>
-    <div class="panel">
-      <h3>Zasady Treasure Hunt</h3>
-      <ul class="rules">
-        <li><b>Gdzie:</b> zwykłe, rzadkie i zakopane skrzynie oraz skrzynie duszków, także przy rozbijaniu. Nie działa w skrzynkach z amunicją i jedzeniem, zrzutach, listach gończych ani armatach z łupem.</li>
-        <li><b>Drużyna:</b> nagrodę dostają wszyscy w drużynie.</li>
-        <li><b>Zatrzymanie:</b> kosmetyk albo żeton zostaje, jeśli dograsz mecz do końca. Eliminacja nie przeszkadza, ale wyjście przez menu albo rozłączenie oznacza stratę. Gadżety trafiają do ekwipunku od razu.</li>
-        <li><b>Jak poznać:</b> przy rzadszej nagrodzie skrzynia dłużej się trzęsie. Niebieska poświata to kosmetyk, długa złota to żeton Pirate Shop Access.</li>
-        <li><b>Złoty Tydzień:</b> szanse na nagrody wyraźnie wzrosły. Według wiki nie dotyczy to rzeczy, które już masz.</li>
-      </ul>
-    </div>
-  </div>
-  <h3 class="zl-h live">Szansa z jednej skrzyni</h3>
-  <div class="tablewrap live"><table class="odds-t" id="odds-t"></table></div>
-  <details class="help live"><summary>Skąd te szanse</summary><p>Szanse podał Epic Games, za Fortnite Wiki. W ostatnich Treasure Hours (5 grudnia, 17:20–19:20) Epic podbija Pirate Shop Access 10 razy, złote stroje 20 razy (10 razy z Treasure Hours i 2 razy ze Złotego Tygodnia) i auta ze złotą naklejką 10 razy. Pozostałe nagrody zostają bez zmian. Dla porównania w złotych Treasure Hours 28 listopada złoty strój miał 1 na 104 167. Od 19:20 skrzynie mają mocno podbite szanse na wszystkie nagrody, których nie masz, ale dokładnych wartości nie podano.</p></details>
-  <div class="panel calc live">
-    <div class="calc-in">
-      <span class="calc-q"><label for="zl-n">Ile skrzyń otworzysz?</label><button type="button" class="linkbtn" id="zl-mine" title="Suma zwykłych, rzadkich i skrzyń duszków z liczników w zakładce Statystyki" hidden></button></span>
-      <input type="range" id="zl-n" min="10" max="2000" step="10" value="300">
-      <output id="zl-n-out" for="zl-n">300</output>
-      <div class="seg" id="zl-mode" role="group" aria-label="Kiedy otwierasz skrzynie">
-        <button type="button" data-zmode="n" aria-pressed="false">Zwykle</button>
-        <button type="button" data-zmode="gw" aria-pressed="false">Złoty Tydzień</button>
-        <button type="button" data-zmode="th" aria-pressed="false">Ostatnie Treasure Hours</button>
-      </div>
-    </div>
-    <div class="cr" id="zl-out"></div>
-    <p class="fine">Szansa, że w tylu skrzyniach trafisz co najmniej jedną taką nagrodę. Każda skrzynia losuje osobno.</p>
-  </div>
-  <h3 class="zl-h">Złote nagrody tygodni <span class="zl-count" id="gold-count"></span></h3>
-  <div class="weeks" id="weeks"></div>
-  <h3 class="zl-h">Zawsze w puli</h3>
-  <div class="always" id="always"></div>
-  <h3 class="zl-h live">Złote duszki</h3>
-  <div class="zl-grid live">
-    <div class="panel" id="gold-sprites"></div>
-    <div class="panel">
-      <h3>Skąd brać złote duszki</h3>
-      <ul class="rules">
-        <li class="only-pl"><b>Zakopana skrzynia ze złotym wariantem.</b> Mapę Skarbu Duszka daje zerwany list gończy. Skrzynia w złotej wersji zawsze daje złoty wariant, najczęściej epickiego duszka: każdy ma 14,5% udziału.</li>
-        <li class="only-en"><b>Zakopana skrzynia Gold.</b> Mapę Skarbu Duszka daje zerwany list gończy. Skrzynia w wersji Gold zawsze daje złoty wariant, najczęściej epickiego duszka: każdy ma 14,5% udziału.</li>
-        <li><b>Boss Privateer Oscar</b> na statku The Tiger's Eye może upuścić złotego Sir Oscara.</li>
-        <li><b>Złoty Tydzień</b> do 5 grudnia, 15:00, zwiększa szansę na wszystkie warianty.</li>
-        <li><b>Złote Treasure Hours</b> były 28 listopada. Dla ostatnich Treasure Hours 5 grudnia Epic zapowiedział podbicie tylko Pirate Shop Access, złotych strojów i aut, o duszkach nic nie napisał.</li>
-        <li><b>Po co:</b> złoty wariant daje potrójny bonus PD za eliminacje, więc szybciej go opanujesz.</li>
-      </ul>
-    </div>
-  </div>
 </section>
 </div>
 
@@ -1282,6 +1224,7 @@ html[data-sub="album"] #album,html[data-sub="kalendarz"] #kalendarz,html[data-su
   <p class="lede" id="sum-lede">Mini-sezon Treasure Hunters skończył się 5 grudnia.</p>
   <div class="sum-grid" id="sum-grid"></div>
   <div class="pending-a"><button type="button" class="btn" data-card="ms">Karta mini-sezonu</button></div>
+  <p class="fine">Niżej są statystyki skrzyń i złote dropy z mini-sezonu. Jego duszki zostały w albumie: Kolekcja › Album, sezon „Mini-sezon”.</p>
 </section>
 <section id="statystyki" aria-labelledby="h-stat">
   <h2 id="h-stat">Statystyki skrzyń</h2>
@@ -1310,6 +1253,68 @@ html[data-sub="album"] #album,html[data-sub="kalendarz"] #kalendarz,html[data-su
     <h3 class="zl-h">Skrzynie w drużynie</h3>
     <div class="panel"><div class="st-rank" id="st-rank"></div></div>
     <p class="fine" id="st-team-note"></p>
+  </div>
+</section>
+<section id="zloto" aria-labelledby="h-zloto">
+  <h2 id="h-zloto">Złote dropy</h2>
+  <p class="lede after-only">Złote nagrody z Treasure Hunt wypadały ze skrzyń tylko w mini-sezonie, teraz już ich nie ma. Tu zostaje ich lista: możesz zaznaczyć, które są w tej kolekcji.</p>
+  <p class="lede live">W tym sezonie każda skrzynia ma małą szansę na nagrodę z Treasure Hunt: złoty strój, złoty kilof albo plecak, auto ze złotą naklejką, utwór, ekran wczytywania albo gadżet do duszków. Złoty Tydzień (28 listopada – 5 grudnia, 15:00) przywrócił nagrody ze wszystkich tygodni.</p>
+  <div class="zl-grid live">
+    <div class="panel">
+      <h3>5 grudnia, ostatni dzień sezonu (czas polski)</h3>
+      <ol class="day" id="day"></ol>
+    </div>
+    <div class="panel">
+      <h3>Zasady Treasure Hunt</h3>
+      <ul class="rules">
+        <li><b>Gdzie:</b> zwykłe, rzadkie i zakopane skrzynie oraz skrzynie duszków, także przy rozbijaniu. Nie działa w skrzynkach z amunicją i jedzeniem, zrzutach, listach gończych ani armatach z łupem.</li>
+        <li><b>Drużyna:</b> nagrodę dostają wszyscy w drużynie.</li>
+        <li><b>Zatrzymanie:</b> kosmetyk albo żeton zostaje, jeśli dograsz mecz do końca. Eliminacja nie przeszkadza, ale wyjście przez menu albo rozłączenie oznacza stratę. Gadżety trafiają do ekwipunku od razu.</li>
+        <li><b>Jak poznać:</b> przy rzadszej nagrodzie skrzynia dłużej się trzęsie. Niebieska poświata to kosmetyk, długa złota to żeton Pirate Shop Access.</li>
+        <li><b>Złoty Tydzień:</b> szanse na nagrody wyraźnie wzrosły. Według wiki nie dotyczy to rzeczy, które już masz.</li>
+      </ul>
+    </div>
+  </div>
+  <h3 class="zl-h live">Szansa z jednej skrzyni</h3>
+  <div class="tablewrap live"><table class="odds-t" id="odds-t"></table></div>
+  <details class="help live"><summary>Skąd te szanse</summary><p>Szanse podał Epic Games, za Fortnite Wiki. W ostatnich Treasure Hours (5 grudnia, 17:20–19:20) Epic podbija Pirate Shop Access 10 razy, złote stroje 20 razy (10 razy z Treasure Hours i 2 razy ze Złotego Tygodnia) i auta ze złotą naklejką 10 razy. Pozostałe nagrody zostają bez zmian. Dla porównania w złotych Treasure Hours 28 listopada złoty strój miał 1 na 104 167. Od 19:20 skrzynie mają mocno podbite szanse na wszystkie nagrody, których nie masz, ale dokładnych wartości nie podano.</p></details>
+  <div class="panel calc live">
+    <div class="calc-in">
+      <span class="calc-q"><label for="zl-n">Ile skrzyń otworzysz?</label><button type="button" class="linkbtn" id="zl-mine" title="Suma zwykłych, rzadkich i skrzyń duszków z liczników w zakładce Statystyki" hidden></button></span>
+      <input type="range" id="zl-n" min="10" max="2000" step="10" value="300">
+      <output id="zl-n-out" for="zl-n">300</output>
+      <div class="seg" id="zl-mode" role="group" aria-label="Kiedy otwierasz skrzynie">
+        <button type="button" data-zmode="n" aria-pressed="false">Zwykle</button>
+        <button type="button" data-zmode="gw" aria-pressed="false">Złoty Tydzień</button>
+        <button type="button" data-zmode="th" aria-pressed="false">Ostatnie Treasure Hours</button>
+      </div>
+    </div>
+    <div class="cr" id="zl-out"></div>
+    <p class="fine">Szansa, że w tylu skrzyniach trafisz co najmniej jedną taką nagrodę. Każda skrzynia losuje osobno.</p>
+  </div>
+  <h3 class="zl-h">Złote nagrody tygodni <span class="zl-count" id="gold-count"></span></h3>
+  <div class="weeks" id="weeks"></div>
+  <h3 class="zl-h"><span class="live">Zawsze w puli</span><span class="after-only">W puli przez cały mini-sezon</span></h3>
+  <div class="always" id="always"></div>
+  <div id="zl-team" hidden>
+    <h3 class="zl-h">Złote nagrody w drużynie</h3>
+    <p class="fine" id="zl-team-sum"></p>
+    <div class="tablewrap sq-wrap"><table class="sq" id="zl-sq"></table></div>
+  </div>
+  <h3 class="zl-h live">Złote duszki</h3>
+  <div class="zl-grid live">
+    <div class="panel" id="gold-sprites"></div>
+    <div class="panel">
+      <h3>Skąd brać złote duszki</h3>
+      <ul class="rules">
+        <li class="only-pl"><b>Zakopana skrzynia ze złotym wariantem.</b> Mapę Skarbu Duszka daje zerwany list gończy. Skrzynia w złotej wersji zawsze daje złoty wariant, najczęściej epickiego duszka: każdy ma 14,5% udziału.</li>
+        <li class="only-en"><b>Zakopana skrzynia Gold.</b> Mapę Skarbu Duszka daje zerwany list gończy. Skrzynia w wersji Gold zawsze daje złoty wariant, najczęściej epickiego duszka: każdy ma 14,5% udziału.</li>
+        <li><b>Boss Privateer Oscar</b> na statku The Tiger's Eye może upuścić złotego Sir Oscara.</li>
+        <li><b>Złoty Tydzień</b> do 5 grudnia, 15:00, zwiększa szansę na wszystkie warianty.</li>
+        <li><b>Złote Treasure Hours</b> były 28 listopada. Dla ostatnich Treasure Hours 5 grudnia Epic zapowiedział podbicie tylko Pirate Shop Access, złotych strojów i aut, o duszkach nic nie napisał.</li>
+        <li><b>Po co:</b> złoty wariant daje potrójny bonus PD za eliminacje, więc szybciej go opanujesz.</li>
+      </ul>
+    </div>
   </div>
 </section>
 </div>
@@ -1415,9 +1420,9 @@ html[data-sub="album"] #album,html[data-sub="kalendarz"] #kalendarz,html[data-su
 <!-- Zakładki na telefonie: pasek na dole ekranu, pod kciukiem. Na szerszym ekranie te same zakładki są w pasku u góry (.toc). -->
 <nav class="tabbar" aria-label="Zakładki">
   <a href="#kolekcja" data-tab="kolekcja"><svg aria-hidden="true"><use href="#i-cards"/></svg><span>Kolekcja</span></a>
-  <a href="#lowy" data-tab="lowy"><svg aria-hidden="true"><use href="#i-map"/></svg><span class="live">Łowy</span><span class="after-only">Złoto</span></a>
+  <a href="#lowy" data-tab="lowy" class="live"><svg aria-hidden="true"><use href="#i-map"/></svg><span>Łowy</span></a>
   <a href="#druzyna" data-tab="druzyna"><svg aria-hidden="true"><use href="#i-ppl"/></svg><span>Drużyna</span></a>
-  <a href="#statystyki" data-tab="statystyki"><svg aria-hidden="true"><use href="#i-chest"/></svg><span>Statystyki</span></a>
+  <a href="#statystyki" data-tab="statystyki"><svg aria-hidden="true"><use href="#i-chest"/></svg><span class="live">Statystyki</span><span class="after-only">Archiwum</span></a>
   <a href="#info" data-tab="info"><svg aria-hidden="true"><use href="#i-info"/></svg><span>Info</span></a>
 </nav>
 
@@ -3641,14 +3646,14 @@ const renderSquadTable = () => {
   const gl = (st, k) => st.gold && st.gold[k] ? 1 : 0;
   const head = '<thead><tr><th scope="col">Duszek</th>' + list.map(m => {
     let own = 0, all = 0; TRF().forEach(f => f.vars.forEach(v => { all++; if (dl(m.st, v.key)) own++; }));
-    const g = GOLD_ITEMS.filter(x => gl(m.st, x.k)).length;
-    return '<th scope="col" data-cur="' + (m.id === cur) + '"' + (m.id === cur ? ' tabindex="-1"' : '') + '><b title="' + esc(m.name) + '">' + esc(m.name) + '</b><small>' + m.tag + ', ' + own + ' z ' + all + '</small><small>złote ' + g + ' z ' + GOLD_ITEMS.length + '</small>' + (chestsOf(statsOf(m.st)) ? '<small>skrzynie ' + num(chestsOf(statsOf(m.st))) + '</small>' : '') + '<span class="who-acts">' + (m.id === cur ? '' : '<button type="button" data-who="' + esc(m.id) + '" aria-label="' + esc('Pokaż kolekcję: ' + m.name) + '">pokaż</button>') + (m.sq ? '<button type="button" data-sqdel="' + esc(m.sq) + '" aria-label="' + esc('Usuń z drużyny: ' + m.name) + '">usuń</button>' : '') + '</span></th>';
+    return '<th scope="col" data-cur="' + (m.id === cur) + '"' + (m.id === cur ? ' tabindex="-1"' : '') + '><b title="' + esc(m.name) + '">' + esc(m.name) + '</b><small>' + m.tag + ', ' + own + ' z ' + all + '</small>' + (chestsOf(statsOf(m.st)) ? '<small>skrzynie ' + num(chestsOf(statsOf(m.st))) + '</small>' : '') + '<span class="who-acts">' + (m.id === cur ? '' : '<button type="button" data-who="' + esc(m.id) + '" aria-label="' + esc('Pokaż kolekcję: ' + m.name) + '">pokaż</button>') + (m.sq ? '<button type="button" data-sqdel="' + esc(m.sq) + '" aria-label="' + esc('Usuń z drużyny: ' + m.name) + '">usuń</button>' : '') + '</span></th>';
   }).join('') + '</tr></thead>';
   const body = '<tbody>' + TRF().map(f => '<tr><th scope="row">' + tile(f, f.vars[0]) + famTag(f) + esc(nm(f)) + '</th>' + list.map(m => '<td><span class="mg">' + f.vars.map(v => { const l = dl(m.st, v.key); const t = esc(m.name + ': ' + full(f, v) + (v.no ? ' #' + v.no : '') + ', ' + STATE[l].toLowerCase()); return '<i class="pip" role="img" data-fin="' + finOf(f, v) + '" data-l="' + l + '" title="' + t + '" aria-label="' + t + '"></i>'; }).join('') + '</span></td>').join('') + '</tr>').join('') + '</tbody>';
-  /* Złote nagrody Treasure Hunt: tydzień w wierszu (strój, dodatek, ekran wczytywania, auto, utwór) i osobno Pirate Shop Access. */
+  /* Złote nagrody Treasure Hunt: osobna tabela w archiwum, przy złotych dropach. Tydzień w wierszu (strój, dodatek, ekran wczytywania, auto, utwór) i osobno Pirate Shop Access. */
   const gpip = (m, k, label) => { const l = gl(m.st, k), t = esc(m.name + ': ' + label + ', ' + (l ? 'mam' : 'brak')); return '<i class="pip" role="img" data-fin="gold" data-l="' + l + '" title="' + t + '" aria-label="' + t + '"></i>'; };
   const gname = (w, c) => c === 'outfit' ? w.outfit + ' (złoty strój)' : c === 'extra' ? w.extra[0] + ' (' + w.extra[1] + ')' : c === 'ls' ? w.ls + ' (ekran wczytywania)' : c === 'jam' ? w.jam[0] + ' (utwór)' : w.car + ' z naklejką ' + (w.decal || 'Golden Llama Crew');
-  const goldBody = '<tbody class="sq-gold"><tr><th scope="rowgroup" class="sq-sec" colspan="' + (list.length + 1) + '">Złote nagrody Treasure Hunt <small>strój, dodatek, ekran wczytywania, auto, utwór</small></th></tr>' +
+  const goldHead = '<thead><tr><th scope="col">Nagroda</th>' + list.map(m => '<th scope="col" data-cur="' + (m.id === cur) + '"><b title="' + esc(m.name) + '">' + esc(m.name) + '</b><small>złote ' + GOLD_ITEMS.filter(x => gl(m.st, x.k)).length + ' z ' + GOLD_ITEMS.length + '</small></th>').join('') + '</tr></thead>';
+  const goldBody = '<tbody class="sq-gold">' +
     WEEKS.map(w => { const [wk, who] = w.n.split(': '); return '<tr><th scope="row" title="' + esc(w.n) + '"><img class="gimg" src="img/zloto/' + w.k + '_outfit.webp" alt="" width="320" height="320" loading="lazy"><span class="gl">' + esc(wk) + '<small>' + esc(who || '') + '</small></span></th>' + list.map(m => '<td><span class="mg">' + WCATS.map(c => gpip(m, 't_' + w.k + '_' + c, gname(w, c))).join('') + '</span></td>').join('') + '</tr>'; }).join('') +
     '<tr><th scope="row"><img class="gimg" src="img/zloto/pirateshop.webp" alt="" width="320" height="320" loading="lazy">Pirate Shop Access</th>' + list.map(m => '<td><span class="mg">' + gpip(m, 't_psa', 'Pirate Shop Access') + '</span></td>').join('') + '</tr></tbody>';
   let any = 0; TRF().forEach(f => f.vars.forEach(v => { if (list.some(m => dl(m.st, v.key))) any++; }));
@@ -3657,11 +3662,14 @@ const renderSquadTable = () => {
   /* Jedna kolekcja to nie porównanie: zamiast długiej tabeli z jedną kolumną krótka wskazówka. */
   const solo = list.length < 2;
   $('#sq-table').parentElement.hidden = solo;
+  $('#zl-team').hidden = solo;
   renderTrades(list);
   renderSolo(list);
-  if (solo) { $('#sq-table').innerHTML = ''; $('#sq-sum').textContent = 'W drużynie jest na razie ' + (list.length ? 'tylko jedna kolekcja' : 'pusto') + '. Wklej wyżej link od znajomego, a pojawi się tu tabela: kto ma które warianty i złote nagrody.'; return; }
-  $('#sq-table').innerHTML = head + body + goldBody;
-  $('#sq-sum').textContent = 'Razem w tym zestawieniu: ' + any + ' z ' + TRF().reduce((a, f) => a + f.vars.length, 0) + ' duszków, które da się teraz zdobyć, i ' + anyGold + ' z ' + GOLD_ITEMS.length + ' złotych nagród Treasure Hunt ma co najmniej jedna osoba.' + (list.length < 2 ? (isOwnerAcc() || !hasSite() ? ' Dodaj znajomego, żeby porównać.' : ' Dodaj znajomego albo zacznij własną kolekcję, żeby porównać.') : '');
+  if (solo) { $('#sq-table').innerHTML = ''; $('#zl-sq').innerHTML = ''; $('#sq-sum').textContent = 'W drużynie jest na razie ' + (list.length ? 'tylko jedna kolekcja' : 'pusto') + '. Wklej wyżej link od znajomego, a pojawi się tu tabela: kto ma które warianty.'; return; }
+  $('#sq-table').innerHTML = head + body;
+  $('#zl-sq').innerHTML = goldHead + goldBody;
+  $('#zl-team-sum').textContent = 'Przy każdym tygodniu kolejno: strój, dodatek, ekran wczytywania, auto i utwór. Co najmniej jedna osoba ma ' + anyGold + ' z ' + GOLD_ITEMS.length + ' złotych nagród.';
+  $('#sq-sum').textContent = 'Razem w tym zestawieniu: ' + any + ' z ' + TRF().reduce((a, f) => a + f.vars.length, 0) + ' duszków, które da się teraz zdobyć, ma co najmniej jedna osoba.' + (list.length < 2 ? (isOwnerAcc() || !hasSite() ? ' Dodaj znajomego, żeby porównać.' : ' Dodaj znajomego albo zacznij własną kolekcję, żeby porównać.') : '');
 };
 /* Statystyki skrzyń: liczniki z zakładki Treasure Hunt, wpisane ręcznie i zapisane razem z kolekcją. */
 const dec = (x, d) => x.toFixed(d).replace('.', ',');
@@ -4313,7 +4321,7 @@ if (window.matchMedia && matchMedia('(hover:hover) and (pointer:fine)').matches 
   document.documentElement.addEventListener('pointerleave', reset);
 }
 
-/* Po finale: od 21:00 5 grudnia strona pokazuje podsumowanie mini-sezonu (w zakładce Statystyki) i chowa sekcje, które przestały mieć sens. */
+/* Po finale: od 21:00 5 grudnia strona pokazuje podsumowanie mini-sezonu (w zakładce Statystyki, która wtedy nazywa się „Archiwum”) i chowa sekcje, które przestały mieć sens. */
 const AFTER = Date.UTC(2026, 11, 5, 20, 0);
 const renderSummary = () => {
   if (!document.body.classList.contains('after')) return;
@@ -4898,12 +4906,14 @@ if (window.ResizeObserver) { const ro = new ResizeObserver(fitSoon); ro.observe(
 else window.addEventListener('resize', fitSoon);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSoon);
 
-/* Zakładki: Kolekcja, Łowy, Drużyna, Statystyki, Info. Widok i podzakładka są w atrybutach data-tab i data-sub na <html> (pierwszy raz ustawia je skrypt w <head>),
+/* Zakładki: Kolekcja, Łowy, Drużyna, Statystyki, Info. Po finale Łowów nie ma, a Statystyki to „Archiwum” mini-sezonu: podsumowanie, statystyki skrzyń i złote dropy.
+   Widok i podzakładka są w atrybutach data-tab i data-sub na <html> (pierwszy raz ustawia je skrypt w <head>),
    a CSS pokazuje tylko je. Adres #sekcja prowadzi do jej zakładki, więc stare linki (#album, #druzyna, #mapa) działają, a link do kolekcji (#k=, #u=) otwiera Kolekcję.
    Każda zmiana zakładki to nowy wpis w historii: Wstecz wraca do poprzedniej, a przeglądarka przywraca tam przewinięcie (po zdarzeniu popstate, więc na już pokazanym widoku). */
-const TABS = {kolekcja:['album', 'kalendarz', 'opanowanie'], lowy:['plan', 'mapa', 'zloto'], druzyna:['druzyna'], statystyki:['statystyki'], info:['jak', 'zrodla']};
-const TAB_OF = Object.create(null);
-TAB_OF.podsumowanie = 'statystyki';
+const TABS = {kolekcja:['album', 'kalendarz', 'opanowanie'], lowy:['plan', 'mapa'], druzyna:['druzyna'], statystyki:['statystyki'], info:['jak', 'zrodla']};
+/* Części widoku bez własnej podzakładki: adres przewija do nich. */
+const SECS = {podsumowanie:'statystyki', zloto:'statystyki'};
+const TAB_OF = Object.assign(Object.create(null), SECS);
 Object.keys(TABS).forEach(t => { TAB_OF[t] = t; TABS[t].forEach(s => { TAB_OF[s] = t; }); });
 const ROOT = document.documentElement, tabY = {}, tabSub = {};
 let TAB = TABS[ROOT.dataset.tab] ? ROOT.dataset.tab : 'kolekcja', SUB = ROOT.dataset.sub || '';
@@ -4920,7 +4930,9 @@ const pushUrl = url => {
   if (full === location.pathname + location.search + location.hash) return;
   try { history.pushState(null, '', url); } catch (e) {}
 };
+/* Po finale Łowy są puste (plan i mapa się skończyły), więc ich adresy otwierają archiwum. */
 const showTab = (tab, want) => {
+  if (tab === 'lowy' && Date.now() >= AFTER) tab = 'statystyki';
   const sub = subFor(tab, want);
   TAB = tab; SUB = sub; tabSub[tab] = sub;
   if (ROOT.dataset.tab !== tab) ROOT.dataset.tab = tab;
@@ -4939,7 +4951,7 @@ const showTab = (tab, want) => {
 const tabsSync = () => {
   showTab(TAB, SUB);
   const h = location.hash.slice(1);
-  if (h !== SUB && TABS[TAB].includes(h)) try { history.replaceState(history.state, '', tabUrl(TAB, SUB)); } catch (e) {}
+  if (h !== SUB && (TABS[TAB].includes(h) || TAB_OF[h] === 'lowy' && TAB !== 'lowy')) try { history.replaceState(history.state, '', tabUrl(TAB, SUB)); } catch (e) {}
 };
 /* Kliknięcie zakładki: wraca w niej tam, gdzie było, a ponowne kliknięcie bieżącej przewija na górę. */
 const tabClick = tab => {
@@ -4963,7 +4975,7 @@ const subClick = sub => {
 };
 /* Przejście z linku albo z przycisku (np. „Pokaż drużynę”, „na mapie”): zakładka, podzakładka i przewinięcie do celu. */
 const goTo = (id, el, block) => {
-  const tab = TAB_OF[id] || 'kolekcja', isSec = id === 'podsumowanie' || TABS[tab].includes(id), want = TABS[tab].includes(id) ? id : null;
+  const tab = TAB_OF[id] || 'kolekcja', isSec = id in SECS || TABS[tab].includes(id), want = TABS[tab].includes(id) ? id : null;
   const fresh = tab !== TAB || subFor(tab, want) !== SUB;
   if (tab !== TAB) tabY[TAB] = scrollY;
   pushUrl(isSec ? '#' + id : tabUrl(tab, subFor(tab, want)));
@@ -4985,6 +4997,8 @@ window.addEventListener('popstate', () => {
   const h = location.hash.slice(1), tab = TAB_OF[h] || 'kolekcja';
   if (tab !== TAB) tabY[TAB] = scrollY;
   showTab(tab, TABS[tab].includes(h) ? h : null);
+  /* Adres Łowów po finale: widok to archiwum, więc adres też. */
+  if (TAB !== tab) try { history.replaceState(history.state, '', tabUrl(TAB, SUB)); } catch (e) {}
 });
 
 /* Na starcie: bez kolekcji strony każdy widzi swoją (pustą, jeśli zaczyna); z kolekcją strony ostatnio oglądaną. */
