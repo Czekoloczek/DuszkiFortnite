@@ -9,8 +9,10 @@
  *     Epic zawsze prosi tam o logowanie od nowa (PROMPT niżej).
  *  2. Osoba loguje się na stronie Epic i potwierdza.
  *  3. poll: serwer odbiera token, wymienia go na token klienta PC (tylko ten przyjmuje usługa z duszkami), bierze token EOS
- *     i czyta inwentarz duszków („relics” w usłudze magpie). Z profilu gry (athena) bierze misje ze skrzyniami, bo z nich gra liczy
- *     skrzynie w zakładce Treasure Hunt, a ze statystyk liczbę meczów od początku mini-sezonu. Potem od razu zamyka obie sesje Epic.
+ *     i czyta inwentarz duszków („relics” w usłudze magpie): znane moduły (MODULES), a drugim zapytaniem bez filtra także pozostałe,
+ *     bo nowy sezon duszków to nowy moduł, którego id jeszcze tu nie ma. Z profilu gry (athena) bierze misje ze skrzyniami, bo z nich
+ *     gra liczyła skrzynie w zakładce Treasure Hunt, a ze statystyk liczbę meczów mini-sezonu (od SEASON_START do SEASON_END).
+ *     Potem od razu zamyka obie sesje Epic.
  *     Kod urządzenia działa tylko raz, więc wynik (albo błąd) czeka na stronę jeszcze przez KEEP: gdy odpowiedź nie dotrze
  *     (np. telefon uśpi kartę), następne pytanie strony dostaje ten sam wynik zamiast „logowanie wygasło”. Gdy strona potwierdzi
  *     odbiór wyniku albo błędu (poll z ack), znika on z pamięci od razu.
@@ -33,6 +35,9 @@ const MAGPIE = $os.getenv("DUSZKI_EPIC_MAGPIE") || "https://fngw-svc-gc-livefn.o
 const MCP = $os.getenv("DUSZKI_EPIC_MCP") || "https://fngw-mcp-gc-livefn.ol.epicgames.com";
 const STATS = $os.getenv("DUSZKI_EPIC_STATS") || "https://statsproxy-public-service-live.ol.epicgames.com";
 const SEASON_START = Date.UTC(2026, 10, 1) / 1000; // mini-sezon Treasure Hunters od 1 listopada 2026
+/* Koniec mini-sezonu: 5 grudnia 2026 po finale, przed aktualizacją 44.00 (Rozdział 8). Licznik meczów na stronie dotyczy mini-sezonu,
+ * więc mecze z nowego sezonu się do niego nie liczą. Odpowiedź podaje tę chwilę (mend), żeby strona wiedziała, że mecze są ucięte. */
+const SEASON_END = Date.UTC(2026, 11, 5, 21, 0) / 1000;
 const DEPLOYMENT = "62a9473a2dca46b29ccf17577fcf42d7"; // Fortnite na żywo
 
 /* Publiczne identyfikatory klientów gry („id:sekret” w base64). Są w plikach gry i w każdym takim trackerze, to nie są sekrety tej strony.
@@ -42,6 +47,7 @@ const PC = "ZWM2ODRiOGM2ODdmNDc5ZmFkZWEzY2IyYWQ4M2Y1YzY6ZTFmMzFjMjExZjI4NDEzMTg2
 
 /* Moduły duszków w magpie: mini-sezon Treasure Hunters, sezon 4 (Override) i moduł „Sprite Garden” (prawdopodobnie sezon 3). */
 const MODULES = ["05b7e211-c684-4622-a9e2-10e6ede94d60", "828c9446-3eb8-497e-a282-d95b92243c14", "70329e8f-f377-4a73-90cf-76b7ace87a07"];
+const EXTRA_MAX = 8; // najwyżej tyle pozostałych modułów z drugiego zapytania (bez filtra) trafia do strony
 
 const FORM = "application/x-www-form-urlencoded";
 const KEY = "duszki-epic:";      // + id: stan logowania, a potem jego wynik albo błąd (JSON, z własnym terminem exp)
@@ -116,13 +122,28 @@ function eosToken(pc) {
   return r.data;
 }
 
-function inventory(eos, accountId) {
+/* all: bez filtra modułów, czyli cały inwentarz (do wykrycia modułu nowego sezonu). */
+function inventory(eos, accountId, all) {
   const flt = MODULES.map(m => m + ":*").join(",");
   const url = MAGPIE + "/api/magpie/v2/deployment/" + DEPLOYMENT + "/domain/FN1/account/" + encodeURIComponent(accountId) +
-    "/workspace/default/linkMode/live/inventory?moduleFilters=" + encodeURIComponent(flt) + "&includeMetadata=true";
+    "/workspace/default/linkMode/live/inventory?" + (all ? "" : "moduleFilters=" + encodeURIComponent(flt) + "&") + "includeMetadata=true";
   const r = call("GET", url, {"Authorization": "Bearer " + eos.access_token}); // magpie chce „Bearer” wielką literą
-  if (r.status !== 200 || !r.data) throw epicFail("lista duszków", r);
+  if (r.status !== 200 || !r.data) throw epicFail(all ? "lista wszystkich modułów" : "lista duszków", r);
   return r.data.inventory || [];
+}
+
+/* Moduły spoza MODULES: drugie zapytanie, bez filtra. Które z nich mają duszki nowego sezonu, rozpoznaje strona po nazwach duszków.
+ * Ponad limit EXTRA_MAX pierwszeństwo mają moduły z metadanymi duszków (PD, opanowanie), potem te z większą liczbą wpisów.
+ * Błąd tu nie przerywa pobierania: wtedy wraca pusto, a krótki opis trafia do diag. */
+function extraModules(eos, accountId, diag) {
+  let inv;
+  try { inv = inventory(eos, accountId, true); }
+  catch (err) { if (diag) diag.push("moduły: " + String((err && err.detail) || "błąd")); return {}; }
+  const all = pack(inv, true), out = {}, size = mod => Object.keys(all[mod].n).length, meta = mod => Object.keys(all[mod].m).length > 0 ? 1 : 0;
+  const mods = Object.keys(all).filter(mod => MODULES.indexOf(mod) < 0).sort((a, b) => meta(b) - meta(a) || size(b) - size(a));
+  mods.slice(0, EXTRA_MAX).forEach(mod => { out[mod] = all[mod]; });
+  if (mods.length > EXTRA_MAX && diag) diag.push("moduły: pominięto " + (mods.length - EXTRA_MAX) + " ponad limit " + EXTRA_MAX);
+  return out;
 }
 
 /* Misje z profilu gry (athena), w których jest mowa o skrzyniach: w nazwie misji, jej celów albo paczki misji (challenge bundle).
@@ -166,12 +187,12 @@ function chestQuests(tok, accountId, diag) {
   return {list: out, other: other};
 }
 
-/* Mecze Battle Royale od początku mini-sezonu ze statystyk gry: suma wszystkich trybów i sterowań. Gdy Epic ich nie poda
+/* Mecze Battle Royale z mini-sezonu ze statystyk gry: suma wszystkich trybów i sterowań. Gdy Epic ich nie poda
  * (np. statystyki ukryte w ustawieniach konta), wraca null, a krótki opis trafia do diag. */
 function matches(tok, accountId, diag) {
   let r;
   try {
-    r = call("GET", STATS + "/statsproxy/api/statsv2/account/" + encodeURIComponent(accountId) + "?startTime=" + SEASON_START + "&endTime=" + Math.floor(Date.now() / 1000),
+    r = call("GET", STATS + "/statsproxy/api/statsv2/account/" + encodeURIComponent(accountId) + "?startTime=" + SEASON_START + "&endTime=" + Math.min(Math.floor(Date.now() / 1000), SEASON_END),
       {"Authorization": "bearer " + tok.access_token});
   } catch (err) { if (diag) diag.push("statystyki: " + ((err && err.detail) || "brak połączenia")); return null; }
   if (r.status !== 200 || !r.data || !r.data.stats) { const f = epicFail("statystyki", r); if (diag) diag.push(f.detail); return null; }
@@ -191,12 +212,13 @@ function kill(tok) {
   try { call("DELETE", ACCOUNT + "/account/api/oauth/sessions/kill/" + encodeURIComponent(tok.access_token), {"Authorization": "bearer " + tok.access_token}); } catch (err) {}
 }
 
-/* Z odpowiedzi magpie tylko to, czego potrzebuje strona: {moduł: {n: {duszek: liczba}, m: {duszek: [opanowany 0/1, PD]}}}. */
-function pack(inv) {
+/* Z odpowiedzi magpie tylko to, czego potrzebuje strona: {moduł: {n: {duszek: liczba}, m: {duszek: [opanowany 0/1, PD]}}}.
+ * all: wszystkie moduły, nie tylko MODULES (id modułu tylko z liter, cyfr i myślników). */
+function pack(inv, all) {
   const out = {};
   for (let i = 0; i < inv.length; i++) {
     const m = inv[i] || {}, mod = String(m.moduleId || "").split(":")[0];
-    if (MODULES.indexOf(mod) < 0) continue;
+    if (all ? !/^[A-Za-z0-9-]{1,64}$/.test(mod) : MODULES.indexOf(mod) < 0) continue;
     const o = out[mod] || (out[mod] = {n: {}, m: {}});
     const counts = m.counts || {}, meta = m.entitlementMetadata || {};
     Object.keys(counts).forEach(r => {
@@ -319,7 +341,7 @@ function sweeping() {
 
 /* keep: czy serwer trzyma wynik na wypadek zgubionej odpowiedzi (KONTA.md każe to sprawdzić po aktualizacji). */
 function info() {
-  return {ok: true, v: 1, modules: MODULES, chests: true, keep: sweeping()};
+  return {ok: true, v: 1, modules: MODULES, chests: true, extra: true, keep: sweeping()};
 }
 
 function start(e) {
@@ -388,9 +410,10 @@ function poll(e) {
     pc = exchangeTo(sw, PC);
     const eos = eosToken(pc);
     const acc = sw.account_id || pc.account_id, mods = pack(inventory(eos, acc)), diag = [];
+    Object.assign(mods, extraModules(eos, acc, diag));
     const q = chestQuests(pc, acc, diag), m = matches(pc, acc, diag);
     const out = {state: "done", name: String(sw.displayName || pc.displayName || "").slice(0, 64), mods: mods,
-      quests: q ? q.list : null, qx: q ? q.other : null, matches: m, diag: diag.map(d => String(d).slice(0, 200))};
+      quests: q ? q.list : null, qx: q ? q.other : null, matches: m, mend: SEASON_END, diag: diag.map(d => String(d).slice(0, 200))};
     /* Bez sprzątania co minutę (stary duszki_epic.pb.js) wynik nie czeka na stronę: logowanie kończy się tu, jak dawniej. */
     settle(id, mine, sweeping() ? {done: out, exp: Date.now() + KEEP} : null);
     saved = true; // błąd przy wysyłaniu odpowiedzi nie może zastąpić zapisanego wyniku
