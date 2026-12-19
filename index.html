@@ -4056,7 +4056,7 @@ const renderSquadTable = () => {
   const goldBody = '<tbody class="sq-gold">' +
     WEEKS.map(w => { const [wk, who] = w.n.split(': '); return '<tr><th scope="row" title="' + esc(w.n) + '"><img class="gimg" src="img/zloto/' + w.k + '_outfit.webp" alt="" width="320" height="320" loading="lazy"><span class="gl">' + esc(wk) + '<small>' + esc(who || '') + '</small></span></th>' + list.map(m => '<td><span class="mg">' + WCATS.map(c => gpip(m, 't_' + w.k + '_' + c, gname(w, c))).join('') + '</span></td>').join('') + '</tr>'; }).join('') +
     '<tr><th scope="row"><img class="gimg" src="img/zloto/pirateshop.webp" alt="" width="320" height="320" loading="lazy">Pirate Shop Access</th>' + list.map(m => '<td><span class="mg">' + gpip(m, 't_psa', 'Pirate Shop Access') + '</span></td>').join('') + '</tr></tbody>';
-  let any = 0; TRF().forEach(f => f.vars.forEach(v => { if (list.some(m => dl(m.st, v.key))) any++; }));
+  let any = 0; TRF().forEach(f => f.vars.filter(v => obtainable(f, v)).forEach(v => { if (list.some(m => dl(m.st, v.key))) any++; }));
   const anyGold = GOLD_ITEMS.filter(x => list.some(m => gl(m.st, x.k))).length;
   renderStatsOut();
   /* Jedna kolekcja to nie porównanie: zamiast długiej tabeli z jedną kolumną krótka wskazówka. */
