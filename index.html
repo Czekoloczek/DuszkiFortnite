@@ -1592,7 +1592,7 @@ html:where([data-theme="b"])[data-lang="pl"] .lang [data-lang="pl"]::before,html
   <h2 id="h-how">Skąd biorą się duszki</h2>
   <p class="lede">Rozdział 8, sezon 1: Infinite trwa od 5 grudnia 2026 do 4 marca 2027. Na wyspie jest 14 nowych duszków (#70–#83), każdy w wersji bazowej i Bezkresnej, a z kolejnymi aktualizacjami dochodzą następne. Duszki z poprzednich sezonów wracają po kolei, każde na kilka tygodni.</p>
   <div class="key">
-    <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-chest"/></svg><div><h3>Skrzynie i mapa</h3><p>Nowe duszki wypadają ze skrzyń duszków i ze zwykłych i rzadkich skrzyń, a według plików gry pojawiają się też na mapie. Pliki gry 44.10 podają ich wagi w tych pulach: w skrzyni duszków najczęściej trafiają się epickie, w zwykłych skrzyniach i na mapie rzadkie, a Fin prawie nigdy. Duszki dochodzą na kolejnych poziomach świata: Specks i Stitchup znikają z puli na 10. poziomie, a Glitch jest dopiero od 9. Udział każdego duszka jest w jego oknie. Nox to duszek na start i w tych pulach go nie ma.</p></div></div>
+    <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-chest"/></svg><div><h3>Skrzynie i mapa</h3><p>Nowe duszki wypadają ze skrzyń duszków i ze zwykłych i rzadkich skrzyń, a według plików gry pojawiają się też na mapie. Pliki gry 44.10 podają ich wagi w tych pulach: w skrzyni duszków najczęściej trafiają się epickie, w zwykłych skrzyniach i na mapie rzadkie, a Fin prawie nigdy. Duszki dochodzą na kolejnych poziomach świata: Glitch jest dopiero od 9. poziomu. Na 10. poziomie plik gry wymienia tylko 81% puli, więc udziały Specksa i Stitchupa są tam wyliczone z brakującej wagi, a nie podane wprost. Udział każdego duszka jest w jego oknie. Nox to duszek na start i w tych pulach go nie ma.</p></div></div>
     <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-crown"/></svg><div><h3>Bezkres i Bezkresne warianty</h3><p>Bezkres to gracz, który wygrał mecz i wskakuje do innego, trwającego meczu. Według opisu aktualizacji taki mecz się zmienia: otwierają się zamknięte skrzynie i skarbce, pojawia się lepszy łup i Bezkresne warianty duszków. Im wyższy poziom Bezkresu, tym lepsze nagrody. W plikach gry taki mecz ma poziom świata od 1 do 10. Z kolejnymi poziomami dochodzą Bezkresne warianty następnych duszków (na 1. poziomie dwóch rzadkich, na 10. Fina), a wypadają ze skrzyni duszków, która zawsze daje jeden taki wariant. Szanse są w oknie każdego duszka.</p></div></div>
     <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-pin"/></svg><div><h3>Lokalizator Duszków</h3><p>Gadżet, który tworzy w pobliżu zakopaną skrzynię z losowym duszkiem.</p></div></div>
     <div><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-box"/></svg><div><h3>Mobilny ekstraktor</h3><p>Nowy gadżet: rzucony wzywa w dowolne miejsce skrzynię ekstrakcji, która ekstrahuje wszystkie niesione duszki, zanim odleci. Przenośny ekstraktor dalej ekstrahuje tylko założonego duszka.</p></div></div>
@@ -1914,10 +1914,11 @@ const POOL8 = {
 };
 /* Tabela z plików gry 44.10. Bezkresne warianty mają w zwykłych pulach wagę 0. Wypadają ze skrzyni duszków w meczu z Bezkresem (BrightCalm_SpriteChest_WL1–10),
    która zawsze daje jeden Bezkresny wariant. Jej pula zależy od poziomu świata meczu (1–10). Szansa w procentach na poziomach 1–10,
-   0: na tym poziomie go nie ma. Bezkresny Nox nie jest w żadnej puli. */
+   0: na tym poziomie go nie ma. Na 10. poziomie plik gry (WL10) wymienia tylko 81% puli, a brakująca waga to dokładnie dwa duszki po 9,46%. Suma wag nie zmalała
+   (wtedy reszta urosłaby do 11,67%), więc Specks i Stitchup zostają w puli z tym samym udziałem co na 9. poziomie: to wniosek z liczb, plik ich tam nie wymienia. Bezkresny Nox nie jest w żadnej puli. */
 const INF = {
-  specks:   [50, 25, 20, 16.67, 12.63, 11.48, 10.53, 9.84, 9.46, 0],
-  stitchup: [50, 25, 20, 16.67, 12.63, 11.48, 10.53, 9.84, 9.46, 0],
+  specks:   [50, 25, 20, 16.67, 12.63, 11.48, 10.53, 9.84, 9.46, 9.46],
+  stitchup: [50, 25, 20, 16.67, 12.63, 11.48, 10.53, 9.84, 9.46, 9.46],
   fixem:    [0, 25, 20, 16.67, 12.63, 11.48, 10.53, 9.84, 9.46, 9.46],
   pepp:     [0, 25, 20, 16.67, 12.63, 11.48, 10.53, 9.84, 9.46, 9.46],
   burdie:   [0, 0, 20, 16.67, 12.63, 11.48, 10.53, 9.84, 9.46, 9.46],
@@ -2222,7 +2223,7 @@ const costOf = (f, v) => v.code === 'b' ? TIER[f.r].cost[0] : TIER[f.r].cost[1];
 const cost8 = (f, v) => f.starter && v.code === 'b' ? 100 : C8D[f.r].cost[v.code === 'b' ? 0 : 1];
 const head8 = (f, v) => f.key === 'nox' ? (v.code === 'b' ? 'na start' : 'brak danych') : pct(v.code === 'b' ? POOL8[f.key][0] : Math.max(...INF[f.key]));
 const from8 = f => INF[f.key].findIndex(x => x > 0) + 1;
-/* Na których poziomach świata wariant jest w skrzyni: od 44.10 Specks i Stitchup znikają z niej na 10. poziomie. */
+/* Na których poziomach świata wariant jest w skrzyni: od którego poziomu do 10. (poziom 10 liczy się, bo tam plik gry wymienia tylko część puli). */
 const span8 = f => { const a = INF[f.key], n = from8(f), e = a.reduce((m, x, i) => x > 0 ? i + 1 : m, 0); return n === e ? 'tylko na ' + n + '. poziomie' : e === 10 ? 'od ' + n + '. poziomu' : 'od ' + n + '. do ' + e + '. poziomu'; };
 const headline = (f, c) => {
   const T = TIER[f.r];
