@@ -1953,6 +1953,8 @@ const INF = {
 /* Wariant Frozen: Nox ma go w grze od 17 grudnia, pozostałe 13 duszków dostaje go 24 grudnia o 16:00 czasu polskiego (pliki gry 44.10). */
 const FROZEN_FROM = Date.UTC(2026, 11, 24, 15);
 const frozenSoon = f => f.key !== 'nox' && Date.now() < FROZEN_FROM;
+/* Czy wariant da się już dostać w grze: licznik „które da się teraz zdobyć” nie liczy Frozen, który dopiero wejdzie. */
+const obtainable = (f, v) => v.code !== 'f' || !frozenSoon(f);
 const C8_START = Date.UTC(2026, 11, 6, 0, 30), C8_END = Date.UTC(2027, 2, 4, 7);
 const ROT = [
   {from:C8_START, to:Date.UTC(2027, 0, 8, 9), fams:['3_ghost', '3_water', '3_peekypeely']},
@@ -2582,7 +2584,7 @@ const modalHtml = (f, v) => {
     const src = nox || frz ? [] : inf ? ['Skrzynia duszków w meczu z Bezkresem'] : [SC, CH, 'Na mapie', 'Lokalizator Duszków'];
     const notes = (nox || frz ? [] : inf ? ['Według opisu aktualizacji Bezkresne warianty duszków pojawiają się w meczu, do którego wchodzi Bezkres, czyli gracz, który wygrał poprzedni mecz. Mecz się wtedy zmienia: otwierają się zamknięte skrzynie i skarbce.',
         'Poziom świata to poziom meczu z Bezkresem w plikach gry: z kolejnymi poziomami dochodzą Bezkresne warianty następnych duszków, Bezkresne bronie, otwarte wieże i świątynie. Jak ma się do poziomu Bezkresu, pliki nie mówią.']
-      : ['Lokalizator Duszków tworzy w pobliżu zakopaną skrzynię z losowym duszkiem.']).concat(f.notes || []);
+      : ['Lokalizator Duszków tworzy w pobliżu zakopaną skrzynię z losowym duszkiem.']).concat(frz ? [] : f.notes || []);
     return h + '<p class="m-ab">' + esc(f.ab) + '</p>' + (f.lv ? '<p class="m-fx">' + esc(f.lv) + '</p>' : '') + (FXI[v.code] ? '<p class="m-fx">' + esc(FXI[v.code]) + '</p>' : '') +
       '<h3>Szansa na drop</h3>' + drop +
       '<h3>Koszt przywołania</h3><div class="boxes">' + box('Pełna cena', '✦ ' + num(cost8(f, v)), nox && v.code === 'b' ? 'Pył duszków, duszek na start' : 'Pył duszków') + '</div>' +
@@ -3227,7 +3229,7 @@ const MREW = [
 const renderMrew = () => {
   const fams = TRF();
   let m = 0, all = 0;
-  fams.forEach(f => f.vars.forEach(v => { all++; if (lv(v.key) >= 5) m++; }));
+  fams.forEach(f => f.vars.filter(v => obtainable(f, v)).forEach(v => { all++; if (lv(v.key) >= 5) m++; }));
   $('#mrew-top').innerHTML = 'Opanowane w tej kolekcji: <b>' + m + '</b> z ' + all + ' duszków, które da się teraz zdobyć. Progów nowego toru nagród za opanowanie wiki jeszcze nie podaje.';
 };
 const MX = {el:2, kn:2, as:1, co:10, bots:false, gw:true};
@@ -4043,7 +4045,7 @@ const renderSquadTable = () => {
   const dl = (st, k) => { const l = st.levels[k] || 0; return l >= 5 ? 5 : l >= 1 ? 1 : 0; };
   const gl = (st, k) => st.gold && st.gold[k] ? 1 : 0;
   const head = '<thead><tr><th scope="col">Duszek</th>' + list.map(m => {
-    let own = 0, all = 0; TRF().forEach(f => f.vars.forEach(v => { all++; if (dl(m.st, v.key)) own++; }));
+    let own = 0, all = 0; TRF().forEach(f => f.vars.filter(v => obtainable(f, v)).forEach(v => { all++; if (dl(m.st, v.key)) own++; }));
     return '<th scope="col" data-cur="' + (m.id === cur) + '"' + (m.id === cur ? ' tabindex="-1"' : '') + '><b title="' + esc(m.name) + '">' + esc(m.name) + '</b><small>' + m.tag + ', ' + own + ' z ' + all + '</small>' + (chestsOf(statsOf(m.st)) ? '<small>skrzynie ' + num(chestsOf(statsOf(m.st))) + '</small>' : '') + '<span class="who-acts">' + (m.id === cur ? '' : '<button type="button" data-who="' + esc(m.id) + '" aria-label="' + esc('Pokaż kolekcję: ' + m.name) + '">pokaż</button>') + (m.sq ? '<button type="button" data-sqdel="' + esc(m.sq) + '" aria-label="' + esc('Usuń z drużyny: ' + m.name) + '">usuń</button>' : '') + '</span></th>';
   }).join('') + '</tr></thead>';
   const body = '<tbody>' + TRF().map(f => '<tr><th scope="row">' + tile(f, f.vars[0]) + famTag(f) + esc(nm(f)) + '</th>' + list.map(m => '<td><span class="mg">' + f.vars.map(v => { const l = dl(m.st, v.key); const t = esc(m.name + ': ' + full(f, v) + (v.no ? ' #' + v.no : '') + ', ' + STATE[l].toLowerCase()); return '<i class="pip" role="img" data-fin="' + finOf(f, v) + '" data-l="' + l + '" title="' + t + '" aria-label="' + t + '"></i>'; }).join('') + '</span></td>').join('') + '</tr>').join('') + '</tbody>';
@@ -4067,7 +4069,7 @@ const renderSquadTable = () => {
   $('#sq-table').innerHTML = head + body;
   $('#zl-sq').innerHTML = goldHead + goldBody;
   $('#zl-team-sum').textContent = 'Przy każdym tygodniu kolejno: strój, dodatek, ekran wczytywania, auto i utwór. Co najmniej jedna osoba ma ' + anyGold + ' z ' + GOLD_ITEMS.length + ' złotych nagród.';
-  $('#sq-sum').textContent = 'Razem w tym zestawieniu: ' + any + ' z ' + TRF().reduce((a, f) => a + f.vars.length, 0) + ' duszków, które da się teraz zdobyć, ma co najmniej jedna osoba.' + (list.length < 2 ? (isOwnerAcc() || !hasSite() ? ' Dodaj znajomego, żeby porównać.' : ' Dodaj znajomego albo zacznij własną kolekcję, żeby porównać.') : '');
+  $('#sq-sum').textContent = 'Razem w tym zestawieniu: ' + any + ' z ' + TRF().reduce((a, f) => a + f.vars.filter(v => obtainable(f, v)).length, 0) + ' duszków, które da się teraz zdobyć, ma co najmniej jedna osoba.' + (list.length < 2 ? (isOwnerAcc() || !hasSite() ? ' Dodaj znajomego, żeby porównać.' : ' Dodaj znajomego albo zacznij własną kolekcję, żeby porównać.') : '');
 };
 /* Statystyki skrzyń: liczniki z zakładki Treasure Hunt, wpisane ręcznie i zapisane razem z kolekcją. */
 const dec = (x, d) => x.toFixed(d).replace('.', ',');
