@@ -3697,7 +3697,11 @@ const acctLoad = async () => {
   /* Pusty wynik może znaczyć nową osobę albo sesję, której serwer już nie uznaje (prywatnej kolekcji wtedy nie widać). Rozstrzyga odświeżenie sesji. */
   if (r.ok && !r.data && seq === ACC.loadSeq && ACC.user && ACC.user.id === u.id) {
     try { await ACC.pb.collection('users').authRefresh(); }
-    catch (e) { if (e && e.status >= 400 && e.status < 500 && e.status !== 429) { ACC.msg = SES_OUT; ACC.pb.authStore.clear(); return; } r = {ok:false}; }
+    catch (e) {
+      if (seq !== ACC.loadSeq || !ACC.user || ACC.user.id !== u.id) return;
+      if (e && e.status >= 400 && e.status < 500 && e.status !== 429) { ACC.msg = SES_OUT; ACC.pb.authStore.clear(); return; }
+      r = {ok:false};
+    }
   }
   if (seq !== ACC.loadSeq || !ACC.user || ACC.user.id !== u.id) return;
   if (!r.ok) {
@@ -3874,10 +3878,10 @@ const acctInit = async () => {
   /* Zmiany sesji (zalogowanie, odświeżenie, wylogowanie, także w innej karcie) obsługuje onSession, osobno od biblioteki. */
   store.onChange((token, record) => { setTimeout(() => onSession(token && record && record.collectionName === 'users' ? {user:record} : null), 0); });
   if (store.token && store.record && store.isValid) {
-    const rec = store.record;
+    const rec = store.record, tok = store.token;
     setTimeout(() => onSession(rec && rec.collectionName === 'users' ? {user:rec} : null), 0);
     /* Zapamiętaną sesję potwierdza serwer; gdy konta już nie ma albo sesja jest nieważna, strona się wylogowuje. Bez sieci sesja zostaje. */
-    if (!ACC.justIn) ACC.pb.collection('users').authRefresh().catch(e => { if (e && e.status >= 400 && e.status < 500 && e.status !== 429) { ACC.msg = SES_OUT; store.clear(); } });
+    if (!ACC.justIn) ACC.pb.collection('users').authRefresh().catch(e => { if (e && e.status >= 400 && e.status < 500 && e.status !== 429 && store.token === tok) { ACC.msg = SES_OUT; store.clear(); } });
   } else {
     if (store.token) { ACC.msg = SES_OUT; store.clear(); }
     setTimeout(() => onSession(null), 0);
@@ -5327,6 +5331,7 @@ const epicApply = () => {
   if (EPIC.st !== 'plan' || !epicOk()) return;
   const P = epicPlan(EPIC.mods, EPIC.quests, EPIC.matches), rm = !!($('#epic-rm') && $('#epic-rm').checked);
   const put = c => {
+    delete lastCopy[c.k]; delete lastOwn[c.k];
     if (c.only) { if (c.to >= 1 && c.to <= 4) prog[c.k] = c.to; else delete prog[c.k]; }
     else if (!c.to) { delete levels[c.k]; delete prog[c.k]; }
     else if (c.to === 5) { levels[c.k] = 5; if (c.cp >= 1 && c.cp <= 4) prog[c.k] = c.cp; else delete prog[c.k]; }
@@ -5355,8 +5360,9 @@ const epicCheck = async () => {
     EPIC.on = !!(j && j.ok === true && j.v === 1);
   } catch (e) { EPIC.on = false; }
   if (EPIC.on) { renderWho(); renderStatsIn(); }
+  /* Wznowienie po przeładowaniu ma ten sam limit co epicPoll; czy wynik jeszcze czeka, rozstrzyga serwer kont (410, gdy już nie). */
   let w = null; try { w = JSON.parse(sessionStorage.getItem(LS_EPIC) || 'null'); } catch (e) {}
-  if (w && /^[A-Za-z0-9]{32}$/.test(w.id) && /^https:\/\//.test(w.url) && Date.now() < w.until + 9 * 60000 && epicOk() && $('#epic-modal').hidden && $('#mut-modal').hidden) {
+  if (w && /^[A-Za-z0-9]{32}$/.test(w.id) && /^https:\/\//.test(w.url) && Date.now() < w.until + 15 * 60000 && epicOk() && $('#epic-modal').hidden && $('#mut-modal').hidden) {
     $('#epic-modal').hidden = false; document.body.style.overflow = 'hidden'; setInert(true); $('#epic-sheet').focus();
     const run = ++EPIC.run;
     Object.assign(EPIC, {st:'wait', id:w.id, url:w.url, code:String(w.code || ''), every:Math.max(3, Math.min(Number(w.every) || 5, 30)), until:Number(w.until) || 0, mins:Number(w.mins) || 10, net:0});
