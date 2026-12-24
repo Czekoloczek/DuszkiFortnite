@@ -8,9 +8,11 @@ Ma cztery zakładki: Kolekcja (album, kalendarz i opanowanie), Drużyna, Archiwu
 
 Jest statyczna i działa z GitHub Pages bez budowania. Adres ustawia plik `CNAME`.
 
-## Język nazw
+## Język
 
-Przełącznik PL/EN w pasku u góry zmienia nazwy duszków i wariantów. PL pokazuje nazwy z polskiej wersji gry (Półskórek, Papluga, „Galaktyczny Duszek Łupiąca Lama”, „Duszek Jonesy – Łowca Nagród”). Nazwy duszków i wariantów ze wszystkich sezonów są z plików gry: polskie teksty z wersji 44.10, dopasowane kluczami z definicji duszków, z pisownią jak w grze, także tam, gdzie gra jest niekonsekwentna (poprawiona jest tylko literówka „Morźny Fin”, a „Duszek Łupiąca Lama” i „Bezkresny Glitch” są z poprawek Epica wydanych po aktualizacji). Epic zmienia te nazwy między wersjami, więc po większej aktualizacji warto je sprawdzić od nowa. EN pokazuje nazwy angielskie. Duszki z archiwum mają po polsku pełne nazwy z gry („Duszek Przygody”, „Batduszek”). Szukanie w albumie działa po obu nazwach duszka i po pełnych nazwach wariantów, z polskimi znakami i bez. Wybór zostaje w przeglądarce, a domyślnie strona bierze język przeglądarki. Klucze w zapisanych kolekcjach i linkach się nie zmieniają, więc stare linki działają w obu językach.
+Przełącznik PL/EN w pasku u góry zmienia język całej strony. Przeglądarka ustawiona na inny język niż polski pokazuje od razu wersję angielską, a wybór z przełącznika jest zapamiętany. Teksty są w `index.html` po polsku, a angielskie tłumaczenia w `en.js`, który wczytuje się tylko po angielsku. Nowy albo zmieniony polski tekst wymaga wpisu w `en.js` (klucz to polski tekst) i nowej wartości `v=` przy `en.js` w `index.html`. Bez wpisu tekst zostaje po polsku. Godziny po angielsku też są czasu polskiego (CET). Ukryte części mini-sezonu (plan łowów i mapa) nie mają tłumaczenia.
+
+Razem z językiem zmieniają się nazwy duszków i wariantów. PL pokazuje nazwy z polskiej wersji gry (Półskórek, Papluga, „Galaktyczny Duszek Łupiąca Lama”, „Duszek Jonesy – Łowca Nagród”). Nazwy duszków i wariantów ze wszystkich sezonów są z plików gry: polskie teksty z wersji 44.10, dopasowane kluczami z definicji duszków, z pisownią jak w grze, także tam, gdzie gra jest niekonsekwentna (poprawiona jest tylko literówka „Morźny Fin”, a „Duszek Łupiąca Lama” i „Bezkresny Glitch” są z poprawek Epica wydanych po aktualizacji). Epic zmienia te nazwy między wersjami, więc po większej aktualizacji warto je sprawdzić od nowa. EN pokazuje nazwy angielskie. Duszki z archiwum mają po polsku pełne nazwy z gry („Duszek Przygody”, „Batduszek”). Szukanie w albumie działa po obu nazwach duszka i po pełnych nazwach wariantów, z polskimi znakami i bez. Wybór zostaje w przeglądarce, a domyślnie strona bierze język przeglądarki. Klucze w zapisanych kolekcjach i linkach się nie zmieniają, więc stare linki działają w obu językach.
 
 ## Twoja kolekcja
 
@@ -55,6 +57,7 @@ Opcjonalne logowanie przez Discord: kolekcja na każdym urządzeniu. Domyślnie 
 ## Pliki
 
 - `index.html`: cała strona (wygląd, dane o duszkach, logika).
+- `en.js`: angielskie tłumaczenia tekstów strony.
 - `kolekcja.js`: kolekcja strony; jest pusta, więc strona pokazuje tylko kolekcje odwiedzających.
 - `konfiguracja.js`: ustawienia kont (puste = konta wyłączone).
 - `pocketbase/`: serwer kont na VPS (PocketBase w Dockerze), pliki zakładające tabelę z regułami dostępu i opcjonalne pobieranie z konta Epic (`pb_hooks/`).
