@@ -1818,8 +1818,10 @@ const fold = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u03
    teksty, które po polsku są takie same, a po angielsku nie. Bez tłumaczenia (albo bez pliku en.js) zostaje polski tekst.
    Nicków i nazw kolekcji _() nie dostaje. */
 const LS_LANG = 'duszki-jezyk', SS_VIEW = 'duszki-widok';
+/* Nie ma słownika (błąd pobierania): cała strona po polsku, z polskimi nazwami i liczbami. Zapisany wybór zostaje na następne wejście. */
+if (!window.DUSZKI_EN) document.documentElement.dataset.lang = 'pl';
 const LANG = document.documentElement.dataset.lang === 'en' ? 'en' : 'pl', LOC = LANG === 'en' ? 'en-GB' : 'pl-PL';
-const DICT = LANG === 'en' && window.DUSZKI_EN || null;
+const DICT = LANG === 'en' ? window.DUSZKI_EN : null;
 const _ = (s, c) => {
   if (!DICT) return s;
   const t = DICT[(c ? c + '|' : '') + s.replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim()];
