@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/* Język przed pierwszym rysowaniem strony, żeby nie mignęła druga wersja. Domyślnie język przeglądarki. */(function(){var l;try{l=localStorage.getItem('duszki-jezyk')}catch(e){}document.documentElement.setAttribute('data-lang',l==='pl'||l==='en'?l:/^pl\b/i.test(navigator.language||'')?'pl':'en');
+<script>/* Język przed pierwszym rysowaniem strony, żeby nie mignęła druga wersja. Domyślnie polski, gdy polski jest na liście języków przeglądarki, a w przeciwnym razie angielski. */(function(){var l;try{l=localStorage.getItem('duszki-jezyk')}catch(e){}document.documentElement.setAttribute('data-lang',l==='pl'||l==='en'?l:/(^|,)pl\b/i.test([navigator.language||''].concat(navigator.languages||[]).join())?'pl':'en');
 /* Po angielsku treść czeka ukryta na tłumaczenie (początek skryptu strony), ale najwyżej 4 sekundy. */
 var d=document.documentElement;if(d.getAttribute('data-lang')==='en'){d.lang='en';d.classList.add('tl');setTimeout(function(){d.classList.remove('tl')},4000)}})();</script>
 <script>/* Wygląd strony (A albo B) też przed pierwszym rysowaniem, żeby nie mignął drugi. Domyślnie A. */(function(){var t;try{t=localStorage.getItem('duszki-wyglad')}catch(e){}document.documentElement.setAttribute('data-theme',t==='b'?'b':'a')})();</script>
