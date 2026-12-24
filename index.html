@@ -2352,7 +2352,7 @@ const cost8 = (f, v) => f.starter && v.code === 'b' ? 100 : C8D[f.r].cost[v.code
 const head8 = (f, v) => v.code === 'f' ? (f.key === 'nox' ? _('nagroda') : frozenSoon(f) ? _('od 24.12') : _('brak danych')) : f.key === 'nox' ? (v.code === 'b' ? _('na start') : _('brak danych')) : pct(v.code === 'b' ? POOL8[f.key][0] : Math.max(...INF[f.key]));
 const from8 = f => INF[f.key].findIndex(x => x > 0) + 1;
 /* Na których poziomach świata wariant jest w skrzyni: od którego poziomu do 10. */
-const span8 = f => { const a = INF[f.key], n = from8(f), e = a.reduce((m, x, i) => x > 0 ? i + 1 : m, 0); 
+const span8 = f => { const a = INF[f.key], n = from8(f), e = a.reduce((m, x, i) => x > 0 ? i + 1 : m, 0);
   if (LANG === 'en') return n === e ? 'only at world level ' + n : e === 10 ? 'from world level ' + n : 'from world level ' + n + ' to ' + e;
   return n === e ? 'tylko na ' + n + '. poziomie' : e === 10 ? 'od ' + n + '. poziomu' : 'od ' + n + '. do ' + e + '. poziomu'; };
 const headline = (f, c) => {
