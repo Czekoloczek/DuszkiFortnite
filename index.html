@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/* Język przed pierwszym rysowaniem strony, żeby nie mignęła druga wersja. Domyślnie polski, gdy polski jest na liście języków przeglądarki, a w przeciwnym razie angielski. */(function(){var l,s='duszki-bez-en';try{l=localStorage.getItem('duszki-jezyk');if(sessionStorage.getItem(s)){sessionStorage.removeItem(s);l='pl'}}catch(e){}document.documentElement.setAttribute('data-lang',l==='pl'||l==='en'?l:/(^|,)pl\b/i.test([navigator.language||''].concat(navigator.languages||[]).join())?'pl':'en');
+<script>/* Język przed pierwszym rysowaniem strony, żeby nie mignęła druga wersja. Domyślnie polski, gdy polski jest na liście języków przeglądarki, a w przeciwnym razie angielski. */(function(){var l;try{l=localStorage.getItem('duszki-jezyk')}catch(e){}if(window.name==='duszki-bez-en'){window.name='';l='pl'}document.documentElement.setAttribute('data-lang',l==='pl'||l==='en'?l:/(^|,)pl\b/i.test([navigator.language||''].concat(navigator.languages||[]).join())?'pl':'en');
 /* Po angielsku treść czeka ukryta na tłumaczenie (początek skryptu strony), ale najwyżej 4 sekundy. */
 var d=document.documentElement;if(d.getAttribute('data-lang')==='en'){d.lang='en';d.classList.add('tl');setTimeout(function(){d.classList.remove('tl')},4000)}})();</script>
 <script>/* Wygląd strony (A albo B) też przed pierwszym rysowaniem, żeby nie mignął drugi. Domyślnie A. */(function(){var t;try{t=localStorage.getItem('duszki-wyglad')}catch(e){}document.documentElement.setAttribute('data-theme',t==='b'?'b':'a')})();</script>
@@ -1801,8 +1801,9 @@ html:where([data-theme="b"])[data-lang="pl"] .lang [data-lang="pl"]::before,html
 <!-- kolekcja.js z numerem minuty w adresie: GitHub Pages trzyma pliki w pamięci podręcznej 10 minut, a tak nowy stan widać zaraz po publikacji. -->
 <script>document.write('<script src="kolekcja.js?v=' + Math.floor(Date.now() / 60000) + '"><\/script>');</script>
 <!-- Słownik angielskiej wersji, tylko po angielsku. Po każdej zmianie en.js trzeba zmienić v=.
-     Skrypt strony czeka na ten plik. Gdy nie ma go po 8 sekundach, strona wczytuje się raz po polsku (duszki-bez-en w skrypcie w <head>). -->
-<script>if(document.documentElement.getAttribute('data-lang')==='en'){document.write('<script src="en.js?v=1"><\/script>');setTimeout(function(){if(!window.DUSZKI_EN&&document.readyState==='loading')try{sessionStorage.setItem('duszki-bez-en','1');location.reload()}catch(e){}},8000)}</script>
+     Skrypt strony czeka na ten plik. Gdy nie ma go po 8 sekundach, strona wczytuje się raz po polsku. Znak dla skryptu
+     w <head> jest w window.name, bo działa też przy zablokowanej pamięci przeglądarki. -->
+<script>if(document.documentElement.getAttribute('data-lang')==='en'){document.write('<script src="en.js?v=1"><\/script>');setTimeout(function(){if(!window.DUSZKI_EN&&document.readyState==='loading'){window.name='duszki-bez-en';location.reload()}},8000)}</script>
 <script>
 (() => {
 'use strict';
@@ -5655,7 +5656,7 @@ document.addEventListener('click', e => { const b = e.target.closest('.look butt
 showLook();
 document.querySelector('.skip').addEventListener('click', e => { e.preventDefault(); const m = document.querySelector('main'); m.focus({preventScroll:true}); m.scrollIntoView(); });
 langUi();
-applyView(); if (keepView.startsWith('f:') || fromLink && (keepView === 'me' || keepView === 'owner')) switchTo(keepView);
+applyView(); if (/^(f:|me$|owner$)/.test(keepView) && curId() !== keepView) switchTo(keepView);
 fitTables(); tick(); setInterval(tick, 30000);
 if (fromLink) mutOnLink(); else if (isKLink()) toast(BADLINK);
 acctInit();
