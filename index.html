@@ -2472,6 +2472,7 @@ const renderHero = () => {
   $('#h-own').textContent = own; $('#h-tot').textContent = total; $('#h-mast').textContent = mast;
   $('#h-mast-l').textContent = plural(mast, _('okiełznany'), _('okiełznane'), _('okiełznanych'));
   if (typeof renderSummary === 'function') renderSummary();
+  renderClock();
   $('#h-bar .b-mast').style.width = (mast / total * 100) + '%';
   $('#h-bar .b-own').style.width = ((own - mast) / total * 100) + '%';
   $('#h-split').innerHTML = [['base', _('Bazowe'), 'var(--subtext)'], ['infinite', LANG === 'pl' ? 'Bezkresne' : 'Infinite', 'linear-gradient(150deg,var(--infinite2),var(--infinite))'], ['frozen', LANG === 'pl' ? 'Mroźne' : 'Frozen', 'linear-gradient(150deg,var(--frozen2),var(--frozen))'], ['other', LANG === 'pl' ? 'Wyścig z Czasem' : 'Out of Time', 'var(--other)']]
@@ -5441,19 +5442,25 @@ const heroCal = () => {
 let calSeen = '';
 const calSig = () => { const n = Date.now(); return ROT.map(w => (n >= w.from ? 1 : 0) + '' + (n >= w.to ? 1 : 0)).join('') + DROPS.map(d => n >= d.at ? 1 : 0).join('') + (n >= C8_END ? 1 : 0); };
 const liveLeft = () => document.querySelectorAll('.left[data-t]').forEach(el => { el.textContent = leftTxt(Number(el.dataset.t) - Date.now()); });
+/* Zdanie pod tytułem po mini-sezonie: ile zostało do końca Rozdziału 8, sezonu 1 (pliki gry: 4 marca 2027, 8:00) i co z kalendarza duszków
+   jest najbliżej. Liczy brakujące warianty z oglądanej kolekcji, więc rysuje je też renderHero, a nie tylko tick. */
+const renderClock = () => {
+  const now = Date.now(), el = $('#clock');
+  if (now < END) return;
+  const d = Math.max(1, Math.ceil((C8_END - now) / 864e5));
+  const ht = now >= C8_END ? _('Rozdział 8, sezon 1 skończył się 4 marca 2027. ') + '<a href="#kalendarz">' + _('Kalendarz duszków') + '</a>' : _('Sezon trwa do 4 marca 2027, zostało ') + '<b>' + d + ' ' + plural(d, _('dzień'), _('dni'), _('dni')) + '</b>' + (LANG === 'en' ? ' left.' : '.') + heroCal();
+  if (el.dataset.h !== ht) { el.innerHTML = ht; el.dataset.h = ht; }
+};
 const tick = () => {
   renderDay(); syncPhase(); tabsSync();
   const now = Date.now(), ms = END - now, el = $('#clock');
   $('#gw').hidden = now >= GOLD_END;
   const gwNow = now < GOLD_END;
   if (gwNow !== gwPhase) { gwPhase = gwNow; renderMast(); if (!gwNow && zMode === 'gw') { zMode = now >= DAY[3].t && now < DAY[3].end ? 'th' : 'n'; renderCalc(); } }
-  /* Po mini-sezonie: ile zostało do końca Rozdziału 8, sezonu 1 (pliki gry: 4 marca 2027, 8:00) i co z kalendarza duszków jest najbliżej. */
   if (ms <= 0) {
-    const d = Math.max(1, Math.ceil((C8_END - now) / 864e5)), cs = calSig();
+    const cs = calSig();
     if (cs !== calSeen) { if (calSeen) render(); calSeen = cs; }
-    const ht = now >= C8_END ? _('Rozdział 8, sezon 1 skończył się 4 marca 2027. ') + '<a href="#kalendarz">' + _('Kalendarz duszków') + '</a>' : _('Sezon trwa do 4 marca 2027, zostało ') + '<b>' + d + ' ' + plural(d, _('dzień'), _('dni'), _('dni')) + '</b>' + (LANG === 'en' ? ' left.' : '.') + heroCal();
-    if (el.dataset.h !== ht) { el.innerHTML = ht; el.dataset.h = ht; }
-    liveLeft();
+    renderClock(); liveLeft();
     $('#plan').hidden = true; tabsSync(); return;
   }
   const m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24;
