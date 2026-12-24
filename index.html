@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/* Język przed pierwszym rysowaniem strony, żeby nie mignęła druga wersja. Domyślnie polski, gdy polski jest na liście języków przeglądarki, a w przeciwnym razie angielski. */(function(){var l;try{l=localStorage.getItem('duszki-jezyk')}catch(e){}document.documentElement.setAttribute('data-lang',l==='pl'||l==='en'?l:/(^|,)pl\b/i.test([navigator.language||''].concat(navigator.languages||[]).join())?'pl':'en');
+<script>/* Język przed pierwszym rysowaniem strony, żeby nie mignęła druga wersja. Domyślnie polski, gdy polski jest na liście języków przeglądarki, a w przeciwnym razie angielski. */(function(){var l,s='duszki-bez-en';try{l=localStorage.getItem('duszki-jezyk');if(sessionStorage.getItem(s)){sessionStorage.removeItem(s);l='pl'}}catch(e){}document.documentElement.setAttribute('data-lang',l==='pl'||l==='en'?l:/(^|,)pl\b/i.test([navigator.language||''].concat(navigator.languages||[]).join())?'pl':'en');
 /* Po angielsku treść czeka ukryta na tłumaczenie (początek skryptu strony), ale najwyżej 4 sekundy. */
 var d=document.documentElement;if(d.getAttribute('data-lang')==='en'){d.lang='en';d.classList.add('tl');setTimeout(function(){d.classList.remove('tl')},4000)}})();</script>
 <script>/* Wygląd strony (A albo B) też przed pierwszym rysowaniem, żeby nie mignął drugi. Domyślnie A. */(function(){var t;try{t=localStorage.getItem('duszki-wyglad')}catch(e){}document.documentElement.setAttribute('data-theme',t==='b'?'b':'a')})();</script>
@@ -1800,8 +1800,9 @@ html:where([data-theme="b"])[data-lang="pl"] .lang [data-lang="pl"]::before,html
 <script>document.write('<script src="konfiguracja.js?v=' + Math.floor(Date.now() / 60000) + '"><\/script>');</script>
 <!-- kolekcja.js z numerem minuty w adresie: GitHub Pages trzyma pliki w pamięci podręcznej 10 minut, a tak nowy stan widać zaraz po publikacji. -->
 <script>document.write('<script src="kolekcja.js?v=' + Math.floor(Date.now() / 60000) + '"><\/script>');</script>
-<!-- Słownik angielskiej wersji, tylko po angielsku. Po każdej zmianie en.js trzeba zmienić v=. -->
-<script>if(document.documentElement.getAttribute('data-lang')==='en')document.write('<script src="en.js?v=1"><\/script>');</script>
+<!-- Słownik angielskiej wersji, tylko po angielsku. Po każdej zmianie en.js trzeba zmienić v=.
+     Skrypt strony czeka na ten plik. Gdy nie ma go po 8 sekundach, strona wczytuje się raz po polsku (duszki-bez-en w skrypcie w <head>). -->
+<script>if(document.documentElement.getAttribute('data-lang')==='en'){document.write('<script src="en.js?v=1"><\/script>');setTimeout(function(){if(!window.DUSZKI_EN&&document.readyState==='loading')try{sessionStorage.setItem('duszki-bez-en','1');location.reload()}catch(e){}},8000)}</script>
 <script>
 (() => {
 'use strict';
@@ -2666,7 +2667,7 @@ const chanceBoxes = (f, v) => {
       box(_('Pula „pity”'), pct(T.pity[c]), _('nie wiadomo, kiedy gra z niej losuje')) +
       box(LANG === 'pl' ? 'Pula efektu przeklętego wariantu' : _('Pula efektu Cursed'), pct(T.fx[c]), _('nie wiadomo, kiedy gra z niej losuje'));
   }
-  if (f.pool === 'snail') return box(_('Skrzynia duszków'), '4,427%', oneIn(4.427) + _(' skrzyń')) + box(_('Zwykłe i rzadkie skrzynie'), '1,254%', share);
+  if (f.pool === 'snail') return box(_('Skrzynia duszków'), pct(4.427), oneIn(4.427) + _(' skrzyń')) + box(_('Zwykłe i rzadkie skrzynie'), pct(1.254), share);
   if (f.pool === 'sweet') return box(_('Skrzynia duszków'), '&lt;' + pct('0.0001'), tx({pl:'praktycznie tylko przez Szczęśliwy Lokalizator', en:'practically only with the Lucky Locator'})) + box(_('Zwykłe i rzadkie skrzynie'), '&lt;' + pct('0.0001'), share);
   return box(_('Brak wag'), _('nie wiadomo'), _('Wiki podaje skrzynie, rzadkie skrzynie i skrzynie duszków, ale Royal Arena nie znalazło tego duszka w żadnej odczytanej puli.'), 1);
 };
@@ -5620,7 +5621,8 @@ window.addEventListener('popstate', () => {
 
 /* Na starcie: bez kolekcji strony każdy widzi swoją (pustą, jeśli zaczyna); z kolekcją strony ostatnio oglądaną. */
 const fromLink = readHash();
-/* Po zmianie języka strona wczytuje się od nowa, a oglądana kolekcja znajomego albo z linku ma zostać na ekranie. */
+/* Po zmianie języka strona wczytuje się od nowa, a oglądana kolekcja ma zostać na ekranie,
+   także wtedy, gdy w adresie jest jeszcze link do innej. */
 const keepView = (() => { try { const v = sessionStorage.getItem(SS_VIEW); sessionStorage.removeItem(SS_VIEW); return v || ''; } catch (e) { return ''; } })();
 if (!fromLink) { if (!hasSite()) VIEW = homeView(); else if (ui.who === 'me' && me) VIEW = {who:'me'}; if (keepView.startsWith('#')) readHash(keepView); }
 /* Język: przyciski w pasku i nazwy wariantów w filtrze albumu. Zmiana języka wczytuje stronę od nowa: słownik angielski jest w osobnym
@@ -5634,7 +5636,7 @@ const setLang = l => {
   if (l === LANG || (l !== 'pl' && l !== 'en')) return;
   try { localStorage.setItem(LS_LANG, l); } catch (e) { return; }
   const id = curId(), n = '&n=' + encodeURIComponent(VIEW.name || '');
-  try { if (VIEW.who === 'friend') sessionStorage.setItem(SS_VIEW, id !== 'link' ? id : VIEW.uid ? '#u=' + VIEW.uid + n : '#k=' + VIEW.code + n); } catch (e) {}
+  try { sessionStorage.setItem(SS_VIEW, id !== 'link' ? id : VIEW.uid ? '#u=' + VIEW.uid + n : '#k=' + VIEW.code + n); } catch (e) {}
   location.reload();
 };
 document.addEventListener('click', e => { const b = e.target.closest('.lang button[data-lang]'); if (b) setLang(b.dataset.lang); });
@@ -5653,7 +5655,7 @@ document.addEventListener('click', e => { const b = e.target.closest('.look butt
 showLook();
 document.querySelector('.skip').addEventListener('click', e => { e.preventDefault(); const m = document.querySelector('main'); m.focus({preventScroll:true}); m.scrollIntoView(); });
 langUi();
-applyView(); if (!fromLink && keepView.startsWith('f:')) switchTo(keepView);
+applyView(); if (keepView.startsWith('f:') || fromLink && (keepView === 'me' || keepView === 'owner')) switchTo(keepView);
 fitTables(); tick(); setInterval(tick, 30000);
 if (fromLink) mutOnLink(); else if (isKLink()) toast(BADLINK);
 acctInit();
