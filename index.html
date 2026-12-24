@@ -3821,6 +3821,7 @@ const onSession = async session => {
   ACC.user = u; ACC.name = accName(u); ACC.avatar = accAvatar(u); ACC.state = 'on'; ACC.msg = ''; ACC.ready = false; ACC.retry = 0; ACC.fails = 0;
   ACC.fresh = !!ACC.justIn; ACC.justIn = false;
   renderAcct(); renderSync();
+  if (isOwnerAcc()) epicBack();
   await acctLoad();
 };
 /* Logowanie: przejście na Discorda i powrót na tę stronę z kodem. Stan i weryfikator PKCE zostają w przeglądarce do sprawdzenia po powrocie. */
@@ -5405,7 +5406,12 @@ const epicCheck = async () => {
     EPIC.on = !!(j && j.ok === true && j.v === 1);
   } catch (e) { EPIC.on = false; }
   if (EPIC.on) { renderWho(); renderStatsIn(); }
-  /* Wznowienie po przeładowaniu ma ten sam limit co epicPoll; czy wynik jeszcze czeka, rozstrzyga serwer kont (410, gdy już nie). */
+  epicBack();
+};
+/* Wznowienie logowania Epic po przeładowaniu. Kolekcję właściciela strony można pobierać dopiero po wczytaniu jego konta, więc onSession
+   próbuje jeszcze raz. */
+const epicBack = () => {
+  /* Ma ten sam limit co epicPoll; czy wynik jeszcze czeka, rozstrzyga serwer kont (410, gdy już nie). */
   let w = null; try { w = JSON.parse(sessionStorage.getItem(LS_EPIC) || 'null'); } catch (e) {}
   if (w && /^[A-Za-z0-9]{32}$/.test(w.id) && /^https:\/\//.test(w.url) && Date.now() < w.until + 15 * 60000 && epicOk() && $('#epic-modal').hidden && $('#mut-modal').hidden) {
     $('#epic-modal').hidden = false; document.body.style.overflow = 'hidden'; setInert(true); $('#epic-sheet').focus();
