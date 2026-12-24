@@ -1822,7 +1822,7 @@ const _ = (s, c) => {
   if (!DICT) return s;
   const t = DICT[(c ? c + '|' : '') + s.replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim()];
   if (typeof t !== 'string') return s;
-  return (/^[\s,.;:)”]/.test(t) ? '' : /^(?:\s|&nbsp;)*/.exec(s)[0]) + t + /(?:\s|&nbsp;)*$/.exec(s)[0];
+  return (/^[\s,.;:)”]/.test(t) ? '' : /^(?:\s|&nbsp;)*/.exec(s)[0]) + t + (t.endsWith('(') ? '' : /(?:\s|&nbsp;)*$/.exec(s)[0]);
 };
 /* Stałe teksty z HTML po angielsku, zanim reszta skryptu coś z nich odczyta. Do tego czasu treść jest ukryta (klasa tl z <head>),
    żeby nie mignęła polska wersja. */
